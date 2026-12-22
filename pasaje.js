@@ -26,9 +26,9 @@ function lugares(txt){
   const orig=plano(txt);let t=orig.toLowerCase();const hits=[];
   for(const [n,c] of NOMBRES){
     const re=new RegExp('(^|[^a-z])('+n.replace(/ /g,'\\s+')+')(?![a-z])','g');
-    t=t.replace(re,(m,pre,x,i)=>{hits.push({i:i+pre.length,c});return pre+'#'.repeat(x.length)});
+    t=t.replace(re,(m,pre,x,i)=>{hits.push({i:i+pre.length,c,cod:n==='ezeiza'?'EZE':n==='aeroparque'?'AEP':null});return pre+'#'.repeat(x.length)});
   }
-  for(const m of orig.matchAll(/\b[A-Z]{3}\b/g))if(IATA[m[0]])hits.push({i:m.index,c:IATA[m[0]],iata:true});
+  for(const m of orig.matchAll(/\b[A-Z]{3}\b/g))if(IATA[m[0]])hits.push({i:m.index,c:IATA[m[0]],iata:true,cod:m[0]});
   return hits.sort((a,b)=>a.i-b.i);
 }
 const par=hs=>{const a=hs[0],b=a&&hs.find(x=>x.c!==a.c);return b?[a.c,b.c]:null};
@@ -55,6 +55,47 @@ function ruta(txt){
   return [o||(d&&una!==d?una:null)||null,d||(o&&una!==o?una:null)||null];
 }
 
+// Todos los números de vuelo de la captura, sin repetir
+function vuelosDe(txt){
+  const cods=EMPRESAS.map(e=>e[3]).filter(Boolean).join('|');
+  return [...new Set([...txt.matchAll(new RegExp(`\\b(${cods})[ -]?(\\d{3,4})\\b`,'g'))].map(m=>m[1]+m[2]))];
+}
+// Origen, destino y escalas. fijo = [origen, destino] cuando el tramo ya se conoce por el recorrido
+function rutaEscalas(txt,fijo){
+  const hs=lugares(txt),t=bajo(txt),dist=l=>[...new Set(l.map(x=>x.c))],simple=()=>[...ruta(txt),[]];
+  const pista=dist(hs.filter(x=>x.iata)).length>2||vuelosDe(txt).length>1||(/\b(escalas?|conexion(es)?|transbordo|stops?|layover)\b/.test(t)&&!/\b(sin|0) escalas?\b/.test(t));
+  if(!pista||dist(hs).length<3)return simple();
+  // ciudades nombradas como escala: "1 escala en Santiago", "Escala SCL 3h"
+  const esEsc=x=>/\b(escalas?|conexion|transbordo|espera)\b[^\d\n]*$/.test(t.slice(t.lastIndexOf('\n',x.i)+1,x.i));
+  let resto=hs.filter(x=>!esEsc(x));if(dist(resto).length<2)resto=hs;
+  const sec=resto.map(x=>x.c).filter((c,i,a)=>c!==a[i-1]);
+  let O,D;const cad=cadena(txt);
+  const f=fijo&&fijo.map(n=>hs.find(x=>bajo(x.c)===canon(n))?.c);
+  if(f&&f[0]&&f[1]&&f[0]!==f[1])[O,D]=f;
+  else if(cad){O=cad[0];D=cad[cad.length-1]}
+  else{O=sec[0];D=sec.lastIndexOf(sec[1])>1?sec[1]:sec[sec.length-1];if(D===O)return simple()}
+  // lo que aparece entre el origen y el destino
+  let mids=cad&&cad[0]===O&&cad[cad.length-1]===D?cad.slice(1,-1):[];
+  for(let i=0;i<sec.length&&!mids.length;i++){if(sec[i]!==O)continue;const j=sec.indexOf(D,i+1);if(j>i+1)mids=[...new Set(sec.slice(i+1,j))].filter(c=>c!==O&&c!==D)}
+  if(!mids.length)mids=dist(hs.filter(esEsc)).filter(c=>c!==O&&c!==D);
+  if(!mids.length||mids.length>3)return simple();
+  return [O,D,mids.map(c=>{const a=[...new Set(hs.filter(x=>x.c===c&&x.cod&&x.cod!=='BUE').map(x=>x.cod))];return {ciudad:c,cambio:a.length>1?a.slice(0,2).join(' → '):''}})];
+}
+// Vuelos encadenados, cada uno en su fila: LIM→SCL, SCL→MDZ, MDZ→SLA
+function cadena(txt){
+  const ps=[];
+  for(const l of txt.split('\n')){const c=lugares(l).map(x=>x.c).filter((x,i,a)=>x!==a[i-1]);
+    if(c.length===2&&!ps.some(p=>p[0]===c[0]&&p[1]===c[1]))ps.push(c)}
+  for(const ini of ps){
+    const via=[...ini];let sig;
+    while((sig=ps.find(p=>p[0]===via[via.length-1]&&!via.includes(p[1]))))via.push(sig[1]);
+    if(via.length>2&&!ps.some(p=>p[1]===via[0]))return via;
+  }
+  return null;
+}
+// Cuántos días pasan a lo largo de una serie de horarios
+const saltos=hs=>{let d=0;hs=hs.filter(Boolean);for(let i=1;i<hs.length;i++)if(hs[i]<hs[i-1])d++;return d};
+
 function fechas(txt,ref){
   const t=bajo(txt),out=[];
   const add=(i,d,m,y)=>{d=+d;m=+m;if(!(d>=1&&d<=31&&m>=1&&m<=12))return;
@@ -64,28 +105,35 @@ function fechas(txt,ref){
       y=[-1,0,1].map(k=>r.getFullYear()+k).sort((a,b)=>Math.abs(new Date(a,m-1,d)-r)-Math.abs(new Date(b,m-1,d)-r))[0]}
     if(y<2020||y>2100||new Date(y,m-1,d).getDate()!==d)return;
     const antes=t.slice(Math.max(0,i-28),i).split('\n').pop();
-    out.push({i,f:`${y}-${p2(m)}-${p2(d)}`,llega:/(llega|llegada|arribo)[^\d]*$/.test(antes),mal:/(disponible|check.?in|emision|emitido|compra|vence|vencimiento|nacimiento|hasta)[^\d]*$/.test(antes),bien:/(fecha|salida|ida|viaje|partida)[^\d]*$/.test(antes)})};
+    out.push({i,f:`${y}-${p2(m)}-${p2(d)}`,llega:/(llega|llegada|arribo)[^\d]*$/.test(antes),chk:/(disponible|check.?in)[^\d]*$/.test(antes),mal:/(disponible|check.?in|emision|emitido|compra|vence|vencimiento|nacimiento|hasta)[^\d]*$/.test(antes),bien:/(fecha|salida|ida|viaje|partida)[^\d]*$/.test(antes)})};
   for(const m of t.matchAll(/(^|[^\d])(20\d\d)-(\d\d)-(\d\d)(?!\d)/g))add(m.index,m[4],m[3],m[2]);
   for(const m of t.matchAll(/(^|[^\d\/.,:-])(\d{1,2})[\/.-](\d{2})[\/.-](20\d\d|\d\d)(?!\d)/g))add(m.index,m[2],m[3],m[4]);
   for(const m of t.matchAll(/(^|[^\d\/.,:-])(\d{1,2})\/(\d{2})(?![\d\/])/g))add(m.index,m[2],m[3]);
   for(const m of t.matchAll(new RegExp(`(^|[^\\d:.,/])(\\d{1,2})[ \\t.\\-/]*(?:de[ \\t]+)?(${meses})\\b\\.?(?:[ \\t,\\-/]*(?:de[l]?[ \\t]+)?['’]?(20\\d\\d|\\d\\d)(?![\\d:.,]*\\d|[ \\t]*(?:hs?|:)))?`,'g')))add(m.index,m[2],MES[m[3]],m[4]);
   for(const m of t.matchAll(new RegExp(`\\b(${meses})\\.?[ \\t]+(\\d{1,2}),?[ \\t]+(20\\d\\d)`,'g')))add(m.index,m[2],MES[m[1]],m[3]);
   out.sort((a,b)=>a.i-b.i);
+  const chk=out.filter(x=>x.chk).map(x=>x.f).sort()[0]||null;
   const ok=out.filter(x=>!x.mal);
   const el=ok.find(x=>x.bien)||ok[0]||null;
-  return {fecha:el&&el.f,llegadas:ok.filter(x=>x.llega).map(x=>x.f),otras:[...new Set(ok.map(x=>x.f))].filter(f=>el&&f!==el.f)};
+  return {checkin:el&&chk&&chk<=el.f?chk:null,fecha:el&&el.f,llegadas:ok.filter(x=>x.llega).map(x=>x.f),otras:[...new Set(ok.map(x=>x.f))].filter(f=>el&&f!==el.f)};
 }
 
-function horas(txt){
+function horas(txt,nEsc=0){
   let t=bajo(txt);const lines=t.split('\n');
   const todas=s=>[...s.matchAll(/(^|[^\d:])([01]?\d|2[0-3])(?::([0-5]\d)|\.([0-5]\d)(?=[ \t]*hs?\b))(?!\d)(?:[ \t]*([ap])\.?[ \t]?m\b)?/g)]
-    .filter(m=>!/(duracion|demora)[^\d]*$/.test(s.slice(Math.max(0,m.index-20),m.index+1)))
+    .filter(m=>!/(duracion|demora|espera|escala de)[^\d]*$/.test(s.slice(Math.max(0,m.index-20),m.index+1)))
     .map(m=>{let h=+m[2];if(m[5]==='p'&&h<12)h+=12;if(m[5]==='a'&&h===12)h=0;return p2(h)+':'+(m[3]||m[4])});
   // la hora de la barra de estado del teléfono no es del pasaje
   const i0=lines.findIndex(l=>l.trim());
   if(i0>=0&&/^\s*\d{1,2}:\d\d\b/.test(lines[i0])&&!lugares(txt.split('\n')[i0]).length&&todas(lines[i0]).length===1&&(/%|lte|[45]g|wifi/.test(lines[i0])||todas(t).length>=3))t=lines.filter((_,i)=>i!==i0).join('\n');
   const eti=re=>{const m=t.match(re);return m?todas(t.slice(m.index+m[0].length,m.index+m[0].length+30))[0]:null};
   const hs=todas(t);
+  if(nEsc){ // sale, llega a la escala, sale de la escala… llega
+    const k=2*(nEsc+1);let v=hs;
+    if(v.length===k+2&&v[0]===v[2]&&v[1]===v[v.length-1])v=v.slice(2); // resumen arriba + detalle abajo
+    if(v.length===k)return {sale:v[0],llega:v[k-1],esc:Array.from({length:nEsc},(_,i)=>[v[2*i+1],v[2*i+2]])};
+    return {sale:v[0]||null,llega:v.length>1?v[v.length-1]:null,esc:[]};
+  }
   // Salida + duración = llegada: así se distingue "08:00 hs" de viaje de un horario
   const min=x=>+x.slice(0,2)*60+ +x.slice(3),ls=t.split('\n').map(todas),u=[...new Set(hs)],tri=[];
   for(const s of u)for(const l of u)for(const d of u)if(s!==l&&d!==s&&d!==l&&hs.indexOf(s)>=0&&(min(s)+min(d))%1440===min(l))
@@ -128,8 +176,8 @@ function tarifas(txt){
   }
   return out.length>1?out.sort((a,b)=>a.precio-b.precio):[];
 }
-function interpretar(txt,ref){
-  txt=txt.replace(/\r/g,'').replace(/[–—]/g,'-');
+function interpretar(txt,ref,fijo){
+  txt=txt.replace(/\r/g,'').replace(/\bF0(?=[ -]?\d{4}\b)/g,'FO').replace(/[–—]/g,'-');
   const t=bajo(txt);let emp=EMPRESAS.find(e=>new RegExp('\\b'+e[0].replace(/ /g,'\\s+')+'\\b').test(t)),vuelo=null;
   for(const e of EMPRESAS){if(!e[3])continue;
     const m=txt.match(new RegExp(`\\b(${e[3]})[ -]?(\\d{3,4})\\b`));
@@ -137,17 +185,20 @@ function interpretar(txt,ref){
   if(!vuelo){const m=txt.match(/\b[Vv]uelo\s*:?\s*(?:N[°º.]*\s*)?([A-Z][A-Z0-9]\s?\d{3,4})\b/);if(m)vuelo=m[1].replace(/\s/,'')}
   // sin el nombre de la empresa, para que "Vía Bariloche" no cuente como destino
   let limpio=txt;if(emp){const i=t.indexOf(emp[0]);if(i>=0)limpio=t.split(emp[0]).length>1?quitar(txt,emp[0]):txt}
-  const [origen,destino]=ruta(limpio),{fecha,llegadas,otras}=fechas(txt,ref),{sale,llega}=horas(txt),tar=tarifas(txt);
+  const [origen,destino,escalas]=rutaEscalas(limpio,fijo),vs=vuelosDe(txt);
+  const {checkin,fecha,llegadas,otras}=fechas(txt,ref),{sale,llega,esc}=horas(txt,escalas.length),tar=tarifas(txt);
   const pr=tar.length?{v:tar[0].precio,mon:tar[0].moneda}:precio(txt);
   // día de llegada: el que diga la captura o, si llega "antes" de salir, el siguiente
   let fechaFin=null;
   if(fecha&&llega){const mas=n=>{const d=new Date(fecha+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-    fechaFin=llegadas.find(f=>f>=fecha&&f<=mas(3))||(sale&&llega<=sale?mas(1):fecha)}
+    fechaFin=llegadas.find(f=>f>=fecha&&f<=mas(3))||(escalas.length&&esc.length?mas(saltos([sale,...esc.flat(),llega])):sale&&llega<=sale?mas(1):fecha)}
+  escalas.forEach((e,i)=>{e.llega=esc[i]?.[0]||'';e.sale=esc[i]?.[1]||''});
   let tipo=emp&&emp[2];
   if(!tipo)tipo=vuelo||/\b(vuelo|aeropuerto|aerolinea|boarding|flight)\b/.test(t)?'avion':/\b(butaca|semi ?cama|cama ejecutivo|micro|omnibus|terminal|plataforma|bus)\b/.test(t)?'bus':/\b(ferry|buque)\b/.test(t)?'barco':/\btren\b/.test(t)?'tren':null;
   const serv=t.match(/\b(cama ejecutivo|cama suite|semi ?cama|coche cama)\b/);
-  const notas=[vuelo&&'Vuelo '+vuelo,serv&&!tar.length&&serv[0]].filter(Boolean).join(' · ');
-  return {tipo,origen,destino,fecha,hora:sale,fechaFin,horaFin:llega,tarifas:tar,empresa:emp?emp[1]:null,precio:pr&&pr.v,moneda:pr&&pr.mon,porPersona:pr?pr.pp?true:pr.total?false:null:null,notas,otras:otras.filter(f=>f!==fechaFin)};
+  const notas=[vs.length>1?'Vuelos '+vs.join(', '):vuelo&&'Vuelo '+vuelo,serv&&!tar.length&&serv[0]].filter(Boolean).join(' · ');
+  const cod=c=>c&&lugares(limpio).find(x=>x.c===c&&x.cod&&x.cod!=='BUE')?.cod||'';
+  return {checkin,tipo,origen,destino,aptO:cod(origen),aptD:cod(destino),escalas,fecha,hora:sale,fechaFin,horaFin:llega,tarifas:tar,empresa:emp?emp[1]:null,precio:pr&&pr.v,moneda:pr&&pr.mon,porPersona:pr?pr.pp?true:pr.total?false:null:null,notas,otras:otras.filter(f=>f!==fechaFin&&!(fechaFin&&f>fecha&&f<fechaFin))};
 }
 function quitar(txt,aguja){let t=bajo(txt),i;while((i=t.indexOf(aguja))>=0){txt=txt.slice(0,i)+' '.repeat(aguja.length)+txt.slice(i+aguja.length);t=bajo(txt)}return txt}
 
@@ -169,32 +220,50 @@ let lib=null;
 const cargar=()=>lib||(lib=new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{lib=null;s.remove();mal(new Error('red'))};document.head.append(s)}));
 // Una sola lectura puede confundir un dígito (23:15 por 23:45): se lee tres veces, a distinto tamaño,
 // y para cada dato queda el valor que más se repite.
-const LECTURAS=[[2,'3'],[1,'3'],[1.5,'11']]; // [escala, modo de página de Tesseract]
+// Rearma el texto fila por fila según dónde está cada palabra. Tesseract a veces lee por columnas
+// y en una captura con varios vuelos eso mezcla los horarios.
+function porFilas(data){
+  const ws=(data.words||[]).filter(w=>w.text.trim()).map(w=>({t:w.text,x:w.bbox.x0,y:(w.bbox.y0+w.bbox.y1)/2,a:w.bbox.y1-w.bbox.y0}));
+  if(!ws.length)return data.text;
+  const filas=[];
+  for(const w of ws.sort((a,b)=>a.y-b.y)){
+    const f=filas[filas.length-1];
+    if(f&&Math.abs(w.y-f.y)<=.5*Math.min(w.a,f.a)){f.ws.push(w);f.y+=(w.y-f.y)/f.ws.length;f.a=Math.max(f.a,w.a)}
+    else filas.push({y:w.y,a:w.a,ws:[w]});
+  }
+  return filas.map(f=>f.ws.sort((a,b)=>a.x-b.x).map(w=>w.t).join(' ')).join('\n');
+}
+const LECTURAS=[[1.5,'11'],[2,'11'],[1.25,'3']]; // [escala, modo de página de Tesseract]
 function votar(rs){
   const elegir=f=>{const c=new Map();for(const r of rs){const v=f(r);if(v==null)continue;const k=JSON.stringify(v);c.set(k,{v,n:(c.get(k)?.n||0)+1})}
     return [...c.values()].sort((a,b)=>b.n-a.n)[0]?.v??null};
-  const par=elegir(r=>r.origen&&r.destino?[r.origen,r.destino]:null)||[elegir(r=>r.origen),elegir(r=>r.destino)];
-  const hs=elegir(r=>r.hora&&r.horaFin?[r.hora,r.horaFin]:null)||[elegir(r=>r.hora),null];
+  const via=r=>r.escalas.map(e=>e.ciudad),par=elegir(r=>r.origen&&r.destino?[r.origen,r.destino,via(r)]:null)||[elegir(r=>r.origen),elegir(r=>r.destino)];
+  // con escalas valen más las lecturas que captaron todos los horarios
+  const comp=rs.filter(r=>r.escalas.length&&r.escalas.every(e=>e.llega&&e.sale));
+  const hs=elegir(r=>r.hora&&r.horaFin&&(!comp.length||comp.includes(r))?[r.hora,r.horaFin]:null)||[elegir(r=>r.hora),null];
   const pr=elegir(r=>r.tarifas.length>1?{precio:r.precio,moneda:r.moneda,porPersona:r.porPersona,tarifas:r.tarifas}:null)
     ||elegir(r=>r.precio!=null?{precio:r.precio,moneda:r.moneda,porPersona:r.porPersona,tarifas:r.tarifas}:null)||{precio:null,moneda:null,porPersona:null,tarifas:[]};
   const fecha=elegir(r=>r.fecha);
-  return {tipo:elegir(r=>r.tipo),origen:par[0],destino:par[1],fecha,hora:hs[0],horaFin:hs[1],
+  const mia=r=>JSON.stringify([r.origen,r.destino,via(r)])===JSON.stringify(par);
+  const escalas=elegir(r=>mia(r)&&r.escalas.some(e=>e.llega)?r.escalas:null)||elegir(r=>mia(r)?r.escalas:null)||[];
+  return {checkin:elegir(r=>r.checkin),tipo:elegir(r=>r.tipo),origen:par[0],destino:par[1],aptO:elegir(r=>r.origen===par[0]&&r.aptO||null)||'',aptD:elegir(r=>r.destino===par[1]&&r.aptD||null)||'',escalas,fecha,hora:hs[0],horaFin:hs[1],
     fechaFin:elegir(r=>r.fecha===fecha&&r.hora===hs[0]&&r.horaFin===hs[1]?r.fechaFin:null),
     empresa:elegir(r=>r.empresa),notas:elegir(r=>r.notas||null)||'',...pr,otras:elegir(r=>r.fecha===fecha?r.otras:null)||[]};
 }
-async function leer(file,ref,avance){
+async function leer(file,ref,avance,fijo){
   await cargar();let n=0;
   const w=await Tesseract.createWorker('spa',1,{logger:m=>m.status==='recognizing text'&&avance&&avance(Math.round((n+m.progress)/LECTURAS.length*100))});
   try{
     const rs=[];
     for(const [escala,modo] of LECTURAS){
       await w.setParameters({tessedit_pageseg_mode:modo});
-      rs.push(interpretar((await w.recognize(await preparar(file,escala))).data.text,ref));n++;
+      rs.push(interpretar(porFilas((await w.recognize(await preparar(file,escala))).data),ref,fijo));n++;
     }
+    leer.ultimas=rs; // para revisar en la consola qué vio cada lectura
     return votar(rs);
   }finally{await w.terminate()}
 }
 // Nombre único de una ciudad: "Santiago" y "Santiago de Chile" son la misma
 const canon=n=>{const b=bajo(n||'').split(',')[0].trim(),e=NOMBRES.find(x=>x[0]===b);return e?bajo(e[1]):b};
-return {leer,interpretar,canon};
+return {leer,interpretar,canon,saltos};
 })();

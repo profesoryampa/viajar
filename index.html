@@ -89,6 +89,10 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 @media (max-width:560px){.parada{grid-template-columns:1fr 1fr} .parada .c1{grid-column:1/-1}}
 .bar.seg{display:flex} .bar i.ok{background:var(--ok)} .ley{margin-top:5px}
 .k{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--acc);margin:0 5px 0 0} .ley .k:not(:first-child){margin-left:12px} .k.ok{background:var(--ok)} .k.warn{background:var(--sun)} .k.over{background:var(--bad)}
+.escr{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px} .escr label{margin:0 0 2px;font-size:12px}
+@media (max-width:560px){.escr{grid-template-columns:1fr 1fr auto} .escr>div:first-child{grid-column:1/-1}}
+.tras{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:14px} .tras:empty{display:none} .tras .row{margin-top:6px}
+.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)}
 .scan{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;background:var(--acc-soft)}
 .scan textarea{margin:6px 0} .scan details{margin-top:8px} .scan summary{cursor:pointer}
 #scanMsg{margin-top:8px} #scanMsg:empty{display:none}
@@ -106,6 +110,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="pasaje.js"></script>
+<script src="traslados.js"></script>
 <script>
 /* ============ Estado ============ */
 const LS='viajar.v1';
@@ -184,7 +189,7 @@ function totals(t){
 }
 function cityList(t){
   const m=new Map();const add=n=>{n=(n||'').trim();if(n&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n)};
-  sorted(t.items).forEach(it=>{add(it.origen);add(it.destino);add(it.ciudad)});(t.ciudades||[]).forEach(add);
+  sorted(t.items).filter(it=>!URBANO.includes(it.tipo)).forEach(it=>{add(it.origen);add(it.destino);add(it.ciudad)});(t.ciudades||[]).forEach(add);
   return [...m.values()];
 }
 // Por fecha; en el mismo día manda el orden del recorrido y si no, la hora
@@ -252,6 +257,7 @@ function render(){
   $('#app').innerHTML=V.view==='conv'?viewConv():(t&&V.view==='trip')?viewTrip(t):viewHome();
   if(V.view==='conv')updConv();
   if(t&&V.view==='trip'&&V.tab==='ciudades')loadCity(t);
+  if(t&&V.view==='trip'&&V.tab==='itinerario')loadTras(t);
 }
 function viewHome(){
   const cards=S.trips.map(t=>{const T=totals(t),pct=t.presupuesto?Math.min(100,T.total/t.presupuesto*100):0;
@@ -263,7 +269,7 @@ function viewHome(){
     <div class="row" style="margin-top:12px"><button class="primary" data-a="open" data-id="${t.id}">Abrir</button>
     <button data-a="dup" data-id="${t.id}" title="Usar como plantilla">Duplicar</button>
     <button class="ghost danger right" data-a="delTrip" data-id="${t.id}">Borrar</button></div></div>`}).join('');
-  return `<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
+  return avisosChk(S.trips)+`<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
     <button class="primary" data-a="newTrip">+ Nuevo viaje</button></div>
   <div style="height:14px"></div>
   ${S.trips.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><div style="font-size:42px">🎒</div><p>Todavía no hay viajes.</p>
@@ -278,7 +284,7 @@ function viewTrip(t){
     <div class="mute">${t.desde?fDate(t.desde)+' → '+fDate(t.hasta,{day:'numeric',month:'short',year:'numeric'})+' · '+(nDias(t.desde,t.hasta)+1)+' días':'Sin fechas'}${t.viajeros.length?' · '+h(t.viajeros.join(', ')):''}</div></div>
     <button data-a="editTrip">Editar viaje</button></div>
   <div class="tabs">${tabs.map(([k,l])=>`<button data-a="tab" data-id="${k}" class="${V.tab===k?'on':''}">${l}</button>`).join('')}</div>
-  ${({recorrido:tabRuta,resumen:tabResumen,itinerario:tabItin,gastos:tabGastos,ciudades:tabCiudades})[V.tab](t)}`;
+  ${avisosChk([t])}${({recorrido:tabRuta,resumen:tabResumen,itinerario:tabItin,gastos:tabGastos,ciudades:tabCiudades})[V.tab](t)}`;
 }
 function tabResumen(t){
   const T=totals(t),m=x=>fmt(x,t.moneda),P=t.presupuesto||0,disp=P-T.total,pv=T.presViaje,lv=pv==null?null:pv-T.viaje.total;
@@ -330,11 +336,11 @@ function itemCard(t,it){
   return `<div class="card item"><div class="row"><h3 class="grow">${itemTitle(it)}</h3>
     <button class="badge b-${it.estado}" data-a="estado" data-id="${it.id}" title="Cambiar estado">${it.estado}${it.estado==='pagado'?(cuando(t,it)==='antes'?' antes de salir':' en viaje'):''}</button></div>
   <div class="mute small" style="margin:2px 0 8px">${it.clase==='tramo'?TIPOS[it.tipo].replace(/^\S+ /,''):''}${it.hora?' · '+it.hora+' hs':''}${it.clase==='tramo'&&llegada(it).hora?' → '+llegada(it).hora+' hs'+(llegada(it).fecha>it.fecha?' del '+fDate(llegada(it).fecha):''):''}${noches?`${noches} noche${noches>1?'s':''} · hasta el ${fDate(it.fechaFin)}`:''}${it.clase==='actividad'&&it.ciudad?h(it.ciudad):''}${it.porPersona?' · precio por persona × '+nV(t):''}${it.notas?' · '+h(it.notas):''}</div>
-  ${it.clase==='tramo'&&!it.opciones.length&&!it.hora?`<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>`:opts||'<div class="mute small">Sin precios cargados todavía.</div>'}
+  ${escDet(it)}${it.clase==='tramo'&&!it.opciones.length&&!it.hora?`<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>`:opts||'<div class="mute small">Sin precios cargados todavía.</div>'}
   ${p&&p.est&&it.opciones.length>1?'<div class="small mute" style="margin-top:4px">Todavía no elegiste: en el presupuesto cuenta la más barata.</div>':''}
   <div class="row" style="margin-top:10px"><button data-a="addOpt" data-id="${it.id}">+ ${it.opciones.length?'Comparar otra opción':'Cargar precio'}</button>${it.estado!=='pagado'?`<button data-a="yaPago" data-id="${it.id}">💳 Ya está pago</button>`:''}
     <button class="ghost right" data-a="editItem" data-id="${it.id}">Editar</button><button class="ghost danger" data-a="delItem" data-id="${it.id}">Borrar</button></div>
-  <div class="links" style="margin-top:8px"><span class="mute small">Buscar precios: </span>${searchLinks(t,it)}</div></div>`;
+  <div class="links" style="margin-top:8px"><span class="mute small">Buscar precios: </span>${searchLinks(t,it)}</div>${it.clase==='tramo'&&!URBANO.includes(it.tipo)?chkHtml(it)+`<div class="tras" data-tras="${it.id}"></div>`:''}</div>`;
 }
 /* ============ Entre un tramo y el siguiente: ¿hospedaje o conexión? ============ */
 const URBANO=['subte','taxi','pie'];
@@ -417,6 +423,7 @@ function tabRuta(t){
       <div class="parada"><div class="c1"><label for="r-ciudad-${p.id}">${l.vuelta?'Vuelven a':'Ciudad'}</label><input id="r-ciudad-${p.id}" data-r="ciudad" data-id="${p.id}" value="${h(p.ciudad)}"></div>
       <div><label for="r-medio-${p.id}">Desde ${h(l.de)} en</label>${sel(p.id,'medio',p.medio,MEDIOS)}</div>
       ${l.vuelta?'':`<div><label for="r-noches-${p.id}">Estadía</label>${sel(p.id,'noches',p.noches,noches)}</div>`}</div>
+      ${l.it&&nEsc(l.it)?`<div class="small mute" style="margin-top:8px">🔀 ${escTxt(l.it)}</div>`:''}
       <div class="row small" style="margin-top:8px">${l.propio?'':`<label class="row" style="gap:6px"><input type="checkbox" style="width:auto" id="r-noct-${p.id}" data-r="noct" data-id="${p.id}" ${p.noct?'checked':''}> 🌙 Viajan de noche y llegan al otro día</label>`}
       ${!l.it?'':l.it.estado==='pagado'?'<span class="badge b-pagado right">pagado</span>':`<button class="right" data-a="yaPago" data-id="${l.it.id}">💳 Ya está pago</button>`}
       <button class="${ok?'':'primary'}" data-a="editItem" data-id="${l.it?l.it.id:''}">${ok?'✅ Pasaje cargado':'📷 Cargar pasaje'}</button></div></div>`};
@@ -467,10 +474,67 @@ function escala(t,it){
   const link=a&&b&&a!==b?`<a href="https://www.google.com/maps/dir/?api=1&origin=${enc(a+it.destino)}&destination=${enc(b+it.destino)}&travelmode=transit" target="_blank" rel="noopener">Cómo ir: ${a.split(' ')[0].toLowerCase()} → ${b.split(' ')[0].toLowerCase()} ↗</a>`:'';
   return `<div class="card small row"><span class="grow">🔁 De paso por <b>${h(it.destino)}</b>, sin hospedaje${esp}</span>${link}<button class="ghost" data-a="hospSi" data-id="${it.id}">Al final nos hospedamos</button></div>`;
 }
+/* ============ Check-in y traslado a la estación ============ */
+const fHora=d=>d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});
+const fDia=d=>d.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});
+const chkCuando=c=>fDia(c.abre)+(c.soloDia?'':' a las '+fHora(c.abre));
+const enDias=n=>n<=0?'hoy':n===1?'mañana':`en ${n} días`;
+function chkHtml(it){
+  const c=Traslados.checkin(it);if(!c)return '';
+  return `<div class="tras">${c.hecho?'✅ Check-in hecho':c.abierto?'<b class="pos">🟢 Check-in abierto</b>':`🎫 Check-in: abre el <b>${chkCuando(c)}</b> (${enDias(c.dias)})`} <span class="mute small">· ${c.fuente}</span>
+    <div class="row">${c.hecho?`<button class="ghost" data-a="chkHecho" data-id="${it.id}">Marcar como pendiente</button>`:c.abierto?`<button data-a="chkHecho" data-id="${it.id}">Ya lo hice</button><a class="small" target="_blank" rel="noopener" href="https://www.google.com/search?q=${enc((c.emp||'aerolínea')+' check in online')}">Hacer el check-in ↗</a>`:`<a class="small" target="_blank" rel="noopener" href="${h(calLink(it,c))}">📅 Avisarme en Google Calendar ↗</a>`}</div></div>`;
+}
+const icsF=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
+const chkHoraAviso=c=>{const d=new Date(c.abre);if(c.soloDia)d.setHours(9);return d};
+function calLink(it,c){const a=chkHoraAviso(c),b=new Date(+a+18e5);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(`Hacer check-in ${it.origen} → ${it.destino}`)}&dates=${icsF(a)}/${icsF(b)}&details=${enc(`${it.notas||''} · Vuelo ${fDia(c.vuelo)} ${it.hora||''}`)}`}
+// Avisos de check-in arriba de todo: abierto, o que abre en los próximos 3 días
+function avisosChk(ts){
+  return ts.flatMap(t=>t.items.map(it=>({t,it,c:Traslados.checkin(it)}))).filter(x=>x.c&&!x.c.hecho&&(x.c.abierto||x.c.dias<=3)).sort((a,b)=>a.c.vuelo-b.c.vuelo)
+    .map(({t,it,c})=>`<div class="card aviso ${c.abierto?'ya':''} row"><span class="grow">${c.abierto?'🟢 <b>Check-in abierto</b>':`🔔 <b>El check-in abre ${enDias(c.dias)}</b> (${chkCuando(c)})`}: ${h(it.origen)} → ${h(it.destino)}, ${fDia(c.vuelo)}${it.hora?' '+it.hora:''}</span>${c.abierto?`<button data-a="chkHecho" data-id="${it.id}" data-t="${t.id}">Ya lo hice</button>`:''}</div>`).join('');
+}
+const cuantoAntes=m=>m%60?`${m} min`:`${m/60} h`;
+function trasHtml(t,it,p){
+  if(!p)return '<span class="mute small">🚕 No pude calcular cómo llegar a la estación. Indicá de dónde sale con <button class="ghost" data-a="trasEdit" data-id="'+it.id+'">este botón</button>.</span>';
+  const yaEsta=t.items.some(x=>x.de===it.id),ll=p.desde.paso&&llegada(p.desde.paso),tarde=ll&&ll.hora&&p.salir&&new Date(ll.fecha+'T'+ll.hora)>p.salir;
+  const uber=`https://m.uber.com/ul/?action=setPickup&pickup[latitude]=${p.desde.lat}&pickup[longitude]=${p.desde.lon}&pickup[nickname]=${enc(p.desde.txt)}&dropoff[latitude]=${p.est.lat}&dropoff[longitude]=${p.est.lon}&dropoff[nickname]=${enc(p.est.txt)}`;
+  const maps=`https://www.google.com/maps/dir/?api=1&origin=${p.desde.lat},${p.desde.lon}&destination=${p.est.lat},${p.est.lon}&travelmode=transit`;
+  if(p.pegado)return `📍 Ya están en ${h(p.est.txt)}. Preséntense ${cuantoAntes(p.antic)} antes. <button class="ghost" data-a="trasEdit" data-id="${it.id}">Cambiar</button>`;
+  return `<div>🚕 <b>${h(p.desde.txt)}</b>${p.desde.conf?'':' <span class="badge b-idea">a confirmar</span>'} → <b>${h(p.est.txt)}</b></div>
+    <div>${p.km<10?p.km.toFixed(1).replace('.',','):Math.round(p.km)} km · unos <b>${enHoras(p.min)}</b> en auto · Uber aprox. <b>${fmt(p.cmin,p.mon)} a ${fmt(p.cmax,p.mon)}</b>${p.mon!==t.moneda&&conv(p.costo,p.mon,t.moneda)!=null?` <span class="mute small">(≈ ${fmt(conv(p.costo,p.mon,t.moneda),t.moneda)})</span>`:''}</div>
+    ${p.salir?`<div>⏰ Salgan a más tardar <b>${iso(new Date(p.salir.getFullYear(),p.salir.getMonth(),p.salir.getDate(),12))!==it.fecha?'el '+fDia(p.salir)+' ':''}a las ${fHora(p.salir)}</b> <span class="mute small">(presentarse ${cuantoAntes(p.antic)} antes, ${p.inter?'cruza frontera':'viaje nacional'})</span></div>`:'<div class="mute small">Cargá la hora de salida para saber a qué hora ir.</div>'}
+    ${tarde?`<div class="neg"><b>¡Ojo!</b> Llegan a las ${ll.hora}: no alcanza para presentarse con esa anticipación.</div>`:''}
+    ${p.est.nota?`<div class="small mute">${h(p.est.nota)}</div>`:''}${p.falla?`<div class="small neg">No encontré «${h(p.falla)}» en el mapa: calculé desde otro punto. Probá con calle, número y ciudad.</div>`:''}${p.est.malo?`<div class="small neg">No encontré «${h(p.est.malo)}» en el mapa: usé la estación habitual.</div>`:''}
+    <div class="row"><button data-a="trasEdit" data-id="${it.id}">📍 ${p.desde.conf?'Cambiar':'Confirmar'} lugar de partida</button>${yaEsta?'<span class="small mute">✓ sumado al presupuesto</span>':`<button data-a="trasSumar" data-id="${it.id}">+ Sumar al presupuesto</button>`}<a class="small" target="_blank" rel="noopener" href="${h(uber)}">Ver en Uber ↗</a><a class="small" target="_blank" rel="noopener" href="${h(maps)}">En transporte público ↗</a></div>`;
+}
+let trasN=0;
+async function loadTras(t){
+  const n=++trasN;
+  for(const it of sorted(t.items)){
+    const d=()=>document.querySelector(`[data-tras="${it.id}"]`);if(!d())continue;
+    d().innerHTML='<span class="mute small">🚕 Calculando cómo llegar…</span>';
+  }
+  for(const it of sorted(t.items)){
+    if(n!==trasN)return;const el=()=>document.querySelector(`[data-tras="${it.id}"]`);if(!el())continue;
+    let html;try{html=trasHtml(t,it,await Traslados.calcular(t,it))}catch{html='<span class="mute small">🚕 Sin conexión o servicio ocupado: no pude calcular el traslado. Volvé a abrir el itinerario para reintentar.</span>'}
+    if(n===trasN&&el())el().innerHTML=html;
+  }
+}
+// Archivo de calendario con todos los avisos: apertura de check-in y hora de salir
+async function recordatorios(t){
+  const ev=[],x=s=>String(s).replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+  const add=(id,ini,tit,det,al)=>ev.push('BEGIN:VEVENT',`UID:${id}@viajar`,`DTSTAMP:${icsF(new Date())}`,`DTSTART:${icsF(ini)}`,`DTEND:${icsF(new Date(+ini+18e5))}`,`SUMMARY:${x(tit)}`,`DESCRIPTION:${x(det)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${x(tit)}`,`TRIGGER:-PT${al}M`,'END:VALARM','END:VEVENT');
+  for(const it of sorted(t.items)){
+    if(it.clase!=='tramo'||URBANO.includes(it.tipo)||!it.fecha||it.fecha<hoy())continue;
+    const c=Traslados.checkin(it);if(c&&!c.hecho&&!c.abierto)add(it.id+'-c',chkHoraAviso(c),`Hacer check-in ${it.origen} → ${it.destino}`,`${it.notas||''} Vuelo ${fDia(c.vuelo)} ${it.hora||''}`,0);
+    if(it.hora){let p=null;try{p=await Traslados.calcular(t,it)}catch{}
+      if(p&&p.salir&&!p.pegado)add(it.id+'-s',p.salir,`Salir hacia ${p.est.txt}`,`${it.origen} → ${it.destino} a las ${it.hora}. Unos ${enHoras(p.min)} en auto desde ${p.desde.txt}. ${it.notas||''}`,60)}
+  }
+  return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Viajar gasolero//ES',...ev,'END:VCALENDAR'].join('\r\n'):null;
+}
 function tabItin(t){
   let last=null;
   const body=sorted(t.items).map(it=>{const d=it.fecha||'';const head=d!==last?`<div class="day">${d?fLong(d):'Sin fecha'}</div>`:'';last=d;return head+itemCard(t,it)+escala(t,it)}).join('');
-  return `<div class="row"><button class="primary" data-a="addItem" data-id="tramo">+ Tramo</button><button data-a="addItem" data-id="hospedaje">+ Hospedaje</button><button data-a="addItem" data-id="actividad">+ Actividad</button></div>
+  return `<div class="row"><button class="primary" data-a="addItem" data-id="tramo">+ Tramo</button><button data-a="addItem" data-id="hospedaje">+ Hospedaje</button><button data-a="addItem" data-id="actividad">+ Actividad</button>${t.items.some(i=>i.clase==='tramo'&&i.hora)?'<button data-a="ics">🔔 Avisos al calendario</button>':''}</div>
   ${body||'<div class="card empty" style="margin-top:12px">Cargá un tramo (vuelo, bus, tren…), un hospedaje o una actividad.<br>En cada uno podés anotar varias opciones de precio y elegir la mejor.</div>'}`;
 }
 function tabGastos(t){
@@ -565,11 +629,22 @@ function updConv(){
 }
 
 /* ============ Formularios ============ */
+// Escalas: paradas técnicas dentro de un mismo tramo; no son paradas del recorrido
+const escFila=(e={})=>`<div class="escr" data-cambio="${h(e.cambio||'')}"><div><label>Escala en</label><input data-e="ciudad" aria-label="Ciudad de la escala" value="${h(e.ciudad||'')}" placeholder="Ciudad"></div><div><label>Llega</label><input type="time" data-e="llega" aria-label="Hora de llegada a la escala" value="${h(e.llega||'')}"></div><div><label>Sale</label><input type="time" data-e="sale" aria-label="Hora de salida de la escala" value="${h(e.sale||'')}"></div><button type="button" class="ghost danger" data-a="escDel" title="Quitar escala" aria-label="Quitar escala">✕</button></div>`;
+const escLeer=()=>[...document.querySelectorAll('#escs .escr')].map(r=>({...Object.fromEntries([...r.querySelectorAll('[data-e]')].map(x=>[x.dataset.e,x.value.trim()])),cambio:r.dataset.cambio}));
+const escPintar=l=>{const c=$('#escs');if(c){c.innerHTML=l.map(escFila).join('');c.querySelectorAll('input').forEach(x=>{if(x.value)x.classList.add('auto')})}};
+const espera=e=>{if(!e.llega||!e.sale)return null;const m=x=>+x.slice(0,2)*60+ +x.slice(3);return (m(e.sale)-m(e.llega)+1440)%1440};
+const enHoras=m=>[Math.floor(m/60)?Math.floor(m/60)+' h':'',m%60?m%60+' min':''].filter(Boolean).join(' ')||'0 min';
+const nEsc=it=>(it.escalas||[]).length;
+const escTxt=it=>nEsc(it)?`${nEsc(it)} escala${nEsc(it)>1?'s':''}: ${it.escalas.map(e=>h(e.ciudad)).join(', ')}`:'';
+const escDet=it=>nEsc(it)?`<div class="small" style="margin:0 0 8px">${it.escalas.map(e=>{const m=espera(e);
+  return `<div>🔀 Escala en <b>${h(e.ciudad)}</b>${e.llega?' · llega '+e.llega:''}${e.sale?' · sale '+e.sale:''}${m!=null?` · espera de ${enHoras(m)}`:''}${m!=null&&m<75&&it.tipo==='avion'?' <b class="neg">(muy justa)</b>':''}${e.cambio?` · <b class="neg">cambia de aeropuerto: ${h(e.cambio)}</b>`:''}</div>`}).join('')}</div>`:'';
 const monOpts=Object.keys(MONEDAS).map(m=>[m,m]);
 function openForm(title,fields,vals,onSave,top=''){
   const dlg=$('#dlg');
   const fld=f=>{const v=vals[f.k]??f.def??'';
     if(f.type==='checkbox')return `<label class="chk"><input type="checkbox" name="${f.k}" ${v?'checked':''}> ${f.l}</label>`;
+    if(f.type==='escalas')return `<div><label>${f.l}</label><div id="escs">${(vals[f.k]||[]).map(escFila).join('')}</div><button type="button" data-a="escAdd">+ Agregar escala</button></div>`;
     const inp=f.type==='select'?`<select name="${f.k}">${f.opts.map(([a,b])=>`<option value="${h(a)}" ${a===v?'selected':''}>${h(b)}</option>`).join('')}</select>`
       :f.type==='textarea'?`<textarea name="${f.k}" rows="2">${h(v)}</textarea>`
       :`<input name="${f.k}" type="${f.type||'text'}" value="${h(v)}" ${f.req?'required':''} ${f.type==='number'?'step="any" min="0" inputmode="decimal"':''} placeholder="${h(f.ph||'')}">`;
@@ -578,7 +653,7 @@ function openForm(title,fields,vals,onSave,top=''){
   while(i<fields.length){if(fields[i].half&&fields[i+1]&&fields[i+1].half){html+=`<div class="f2">${fld(fields[i])}${fld(fields[i+1])}</div>`;i+=2}else html+=fld(fields[i++])}
   dlg.innerHTML=`<form><h2>${h(title)}</h2>${top}${html}<div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`;
   dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const o={},el=e.target.elements;
-    fields.forEach(f=>{const x=el[f.k];o[f.k]=f.type==='checkbox'?x.checked:f.type==='number'?(x.value===''?null:+x.value):x.value.trim()});
+    fields.forEach(f=>{if(f.type==='escalas'){o[f.k]=escLeer().filter(e=>e.ciudad);return}const x=el[f.k];o[f.k]=f.type==='checkbox'?x.checked:f.type==='number'?(x.value===''?null:+x.value):x.value.trim()});
     const luego=onSave(o);save();dlg.close();render();if(typeof luego==='function')luego()};
   dlg.showModal();
 }
@@ -601,28 +676,45 @@ const scanBox=`<div class="scan" id="scan"><div class="row"><button type="button
   <input type="file" id="scanFile" data-c="foto" accept="image/*" hidden>
   <details class="small"><summary>O pegar el texto de la reserva</summary><textarea id="scanTxt" rows="3" placeholder="Copiá acá el texto del mail o de la web"></textarea><button type="button" data-a="leerTexto">Completar</button></details>
   <div id="scanMsg" class="small" role="status"></div></div>`;
-let scanN=0,scanTar=[],scanFijo=false; // scanFijo: el tramo viene del recorrido; scanTar: tarifas de la última captura leída
+let scanN=0,scanTar=[],scanFijo=false,scanApt=''; // scanFijo: el tramo viene del recorrido; scanTar: tarifas de la última captura leída
+const scanRuta=()=>{const e=$('#dlg form').elements;return scanFijo&&e.origen&&e.destino?[e.origen.value,e.destino.value]:null};
 async function scanFoto(file){
   const box=$('#scan');if(!box||!file)return;
   const n=++scanN,vivo=()=>n===scanN&&box.isConnected&&$('#dlg').open,msg=box.querySelector('#scanMsg');
   msg.textContent='Preparando la lectura… (la primera vez tarda un poco más)';
-  try{const r=await Pasaje.leer(file,trip().desde||hoy(),p=>{if(vivo())msg.textContent=`Leyendo la captura… ${p}%`});if(vivo())scanAplicar(r)}
+  try{const r=await Pasaje.leer(file,trip().desde||hoy(),p=>{if(vivo())msg.textContent=`Leyendo la captura… ${p}%`},scanRuta());if(vivo())scanAplicar(r)}
   catch{if(vivo())msg.textContent=navigator.onLine?'No pude leer esa imagen. Probá con otra captura o pegá el texto de la reserva.':'Sin conexión: el lector necesita internet la primera vez. Podés pegar el texto de la reserva.'}
 }
 function scanAplicar(r){
   const t=trip(),el=$('#dlg form').elements,ok=[],falta=[];
   $('#dlg').querySelectorAll('.auto').forEach(x=>x.classList.remove('auto'));
   const set=(names,v,l)=>{const x=names.map(n=>el[n]).find(Boolean);if(!x)return;
-    if(v==null||v===''){if(l&&!(x.value&&/origen|destino/.test(x.name)))falta.push(l);return}
+    if(v==null||v===''){if(l&&!(x.value&&(parte===2||/origen|destino/.test(x.name))))falta.push(l);return}
     x.value=v;x.classList.add('auto');if(l)ok.push(l)};
   // Un tramo del recorrido no cambia de ciudades por la captura: si no coinciden, se avisa
-  let ojo='';
-  if(scanFijo){const mal=[[el.origen,r.origen],[el.destino,r.destino]].some(([x,v])=>x&&x.value&&v&&!misma(x.value,v));
+  let ojo='',parte=0;
+  if(scanFijo&&el.origen&&r.origen&&r.destino&&!misma(el.origen.value,el.destino.value)){ // pasajes comprados por separado: cada captura es una parte del tramo
+    const ya=escLeer().filter(e=>e.ciudad),i=ya.findIndex(e=>misma(e.ciudad,r.origen));
+    if(misma(r.origen,el.origen.value)&&!misma(r.destino,el.destino.value)){parte=1;
+      escPintar([...r.escalas,{ciudad:r.destino,llega:r.horaFin||'',sale:''}]);scanApt=r.aptD||'';
+      ojo=`<div><b>Es la primera parte:</b> llega a ${h(r.destino)}, así que la puse como escala. Ahora cargá la captura de ${h(r.destino)} → ${h(el.destino.value)}.</div>`;
+      r={...r,destino:el.destino.value,horaFin:'',fechaFin:'',escalas:null};
+    }else if(i>=0&&misma(r.destino,el.destino.value)){parte=2;
+      ya[i].sale=r.hora||ya[i].sale;if(scanApt&&r.aptO&&scanApt!==r.aptO)ya[i].cambio=scanApt+' → '+r.aptO;
+      escPintar([...ya.slice(0,i+1),...r.escalas]);
+      const pr=el._precio,suma=pr&&pr.value&&r.precio!=null&&el._mon.value===r.moneda;
+      ojo=`<div><b>Sumé la segunda parte</b>, desde ${h(r.origen)}.${suma?' El precio es la suma de los dos pasajes.':''}</div>`;
+      const emp=el._prov&&el._prov.value;
+      r={...r,origen:el.origen.value,fecha:null,hora:null,escalas:null,tarifas:[],precio:suma?+pr.value+r.precio:r.precio,empresa:emp&&r.empresa&&emp!==r.empresa?emp+' + '+r.empresa:r.empresa||emp};
+    }}
+  if(scanFijo&&!parte){const mal=[[el.origen,r.origen],[el.destino,r.destino]].some(([x,v])=>x&&x.value&&v&&!misma(x.value,v));
     if(mal)ojo=`<div class="neg"><b>¡Ojo!</b> La captura parece de ${h(r.origen||'?')} → ${h(r.destino||'?')}, y este tramo es ${h(el.origen.value)} → ${h(el.destino.value)}. Fijate si es el pasaje correcto.</div>`;
     r={...r,origen:el.origen?el.origen.value:r.origen,destino:el.destino?el.destino.value:r.destino}}
   set(['tipo'],r.tipo,'medio');set(['origen'],r.origen,'desde');set(['destino'],r.destino,'hasta');
   set(['fecha'],r.fecha,'fecha');set(['hora'],r.hora,'hora');
+  if(parte!==2)set(['checkin'],r.checkin);
   set(['fechaFin'],r.fechaFin);set(['horaFin'],r.horaFin);
+  if(r.escalas){if(r.escalas.length){escPintar(r.escalas);ok.push(r.escalas.length>1?r.escalas.length+' escalas':'escala')}}
   scanTar=r.tarifas||[];
   set(['_prov','proveedor'],r.empresa,'empresa');set(['_precio','precio'],r.precio,'precio');
   if(r.precio!=null)set(['_mon','moneda'],r.moneda);
@@ -640,8 +732,9 @@ function itemForm(t,clase,it,ini){
   const base={tramo:[{k:'tipo',l:'Medio de transporte',type:'select',opts:Object.entries(TIPOS),def:'bus'},
       {k:'origen',l:'Desde',req:1,half:1,ph:'Ciudad'},{k:'destino',l:'Hasta',req:1,half:1,ph:'Ciudad'},
       {k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora de salida',type:'time',half:1},
-      {k:'fechaFin',l:'Llega el',type:'date',half:1},{k:'horaFin',l:'Hora de llegada',type:'time',half:1}],
-    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
+      {k:'fechaFin',l:'Llega el',type:'date',half:1},{k:'horaFin',l:'Hora de llegada',type:'time',half:1},
+      {k:'escalas',l:'Escalas (si no es directo)',type:'escalas'},{k:'checkin',l:'El check-in abre el (solo vuelos, opcional)',type:'date'}],
+    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'direccion',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
     actividad:[{k:'nombre',l:'Actividad',req:1,ph:'Ej. Excursión a las Salinas'},{k:'ciudad',l:'Ciudad'},{k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora',type:'time',half:1}]}[clase];
   const f=[...base,{k:'estado',l:'Estado',type:'select',opts:ESTADOS.map(e=>[e,e]),def:'idea',half:1},
     {k:'paga',l:'Se paga',type:'select',opts:[['','Automático'],['antes','Antes de salir'],['viaje','Durante el viaje']],half:1},
@@ -650,6 +743,8 @@ function itemForm(t,clase,it,ini){
     {k:'_precio',l:'Precio',type:'number',half:1},{k:'_mon',l:'Moneda',type:'select',opts:monOpts,def:t.moneda,half:1},{k:'_link',l:'Enlace (opcional)',ph:'https://…'});
   const def=it||{fecha:t.desde||'',porPersona:clase!=='hospedaje',...ini};scanTar=[];scanFijo=!!(it&&it.par);
   openForm((it?'Editar ':'Nuevo ')+clase,f,def,o=>{
+    // con escalas, el día de llegada sale de los horarios
+    if(clase==='tramo'&&o.escalas.length&&o.fecha&&o.hora&&o.horaFin){const min=addDays(o.fecha,Pasaje.saltos([o.hora,...o.escalas.flatMap(e=>[e.llega,e.sale]),o.horaFin]));if(!o.fechaFin||o.fechaFin<min)o.fechaFin=min}
     if(it&&it.par&&t.ruta){ // si se renombra una ciudad, se renombra en el recorrido
       const r=t.ruta,ps=[...r.paradas,r.vuelta],i=ps.findIndex(p=>p.id===it.par);
       if(i>=0){ps[i].ciudad=o.destino;if(i)ps[i-1].ciudad=o.origen;else r.salida=o.origen}
@@ -707,7 +802,8 @@ const A={
   newTrip(){tripForm();return false},
   editTrip(){tripForm(trip());return false},
   dup(d){const t=S.trips.find(x=>x.id===d.id),n=JSON.parse(JSON.stringify(t));n.id=uid();n.nombre=t.nombre+' (copia)';n.gastos=[];
-    n.items.forEach(i=>{i.id=uid();i.estado='idea';delete i.pagoEl;delete i.paga});S.trips.push(n)},
+    const ids={};n.items.forEach(i=>ids[i.id]=uid());
+    n.items.forEach(i=>{i.id=ids[i.id];if(i.de)i.de=ids[i.de];delete i.checkin;delete i.checkinHecho;i.estado='idea';delete i.pagoEl;delete i.paga});S.trips.push(n)},
   delTrip(d){const t=S.trips.find(x=>x.id===d.id);if(confirm(`¿Borrar el viaje «${t.nombre}» con todos sus datos?`))S.trips=S.trips.filter(x=>x.id!==d.id)},
   addItem(d){itemForm(trip(),d.id);return false},
   editItem(d){const it=item(d.id);itemForm(trip(),it.clase,it);return false},
@@ -742,8 +838,20 @@ const A={
   rQuitar(d){const r=trip().ruta;r.paradas=r.paradas.filter(p=>p.id!==d.id)},
   rMover(d){const p=trip().ruta.paradas,i=p.findIndex(x=>x.id===d.id),j=i+ +d.o;if(p[j])[p[i],p[j]]=[p[j],p[i]]},
   rRepartir(){const t=trip(),ps=t.ruta.paradas.filter(p=>p.noches!==0);let n=calcRuta(t).libres;for(let i=0;n>0&&ps.length;i++,n--){const p=ps[i%ps.length];p.noches=(p.noches||0)+1}},
+  escAdd(){$('#escs').insertAdjacentHTML('beforeend',escFila());$('#escs .escr:last-child input').focus();return false},
+  escDel(d,el){el.closest('.escr').remove();return false},
+  chkHecho(d){const t=S.trips.find(x=>x.id===(d.t||V.tripId)),it=t.items.find(x=>x.id===d.id);if(it.checkinHecho)delete it.checkinHecho;else it.checkinHecho=true},
+  trasEdit(d){const it=item(d.id);openForm('¿De dónde salen?',[
+    {k:'partida',l:`Dirección o lugar en ${it.origen}`,ph:'Vacío: hospedaje o zona céntrica'},
+    {k:'lugarSale',l:it.tipo==='avion'?'Aeropuerto (si no es el habitual)':'Terminal o estación (si no es la habitual)',ph:'Vacío: la habitual'}],it,o=>{Object.assign(it,o)});return false},
+  trasSumar(d,b){const t=trip(),it=item(d.id);b.disabled=true;Traslados.calcular(t,it).then(p=>{if(!p)return;
+    const f=p.salir?iso(new Date(p.salir.getFullYear(),p.salir.getMonth(),p.salir.getDate(),12)):it.fecha;
+    t.items.push({id:uid(),de:it.id,clase:'tramo',tipo:'taxi',origen:p.desde.txt,destino:p.est.txt,fecha:f,hora:p.salir?fHora(p.salir):'',estado:'idea',porPersona:false,notas:'',escalas:[],elegida:null,opciones:[{id:uid(),proveedor:'Uber (estimado)',precio:p.costo,moneda:p.mon,link:'',nota:''}]});save();render()}).catch(()=>{b.disabled=false});return false},
+  ics(d,b){const t=trip(),tx=b.textContent;b.disabled=true;b.textContent='Preparando…';recordatorios(t).then(s=>{b.disabled=false;b.textContent=tx;
+    if(!s){alert('No hay avisos próximos: cargá los pasajes con fecha y hora.');return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='avisos-'+t.nombre.replace(/[^\p{L}\d]+/gu,'-')+'.ics';a.click()});return false},
   foto(){$('#scanFile').click();return false},
-  leerTexto(){scanAplicar(Pasaje.interpretar($('#scanTxt').value,trip().desde||hoy()));return false},
+  leerTexto(){scanAplicar(Pasaje.interpretar($('#scanTxt').value,trip().desde||hoy(),scanRuta()));return false},
   export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({trips:S.trips},null,1)],{type:'application/json'}));a.download='mis-viajes-'+hoy()+'.json';a.click();return false},
   import(){$('#file').click();return false},
   demo(){const d=addDays(hoy(),20),o=(p,pr,m,n)=>({id:uid(),proveedor:p,precio:pr,moneda:m||'ARS',link:'',nota:n||''});
