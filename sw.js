@@ -1,6 +1,6 @@
 // Service worker: deja la app usable sin conexión.
-const CACHE = 'viajar-v7';
-const SHELL = ['./', './index.html', './pasaje.js', './traslados.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+const CACHE = 'viajar-v11';
+const SHELL = ['./', './index.html', './pasaje.js', './traslados.js', './consejos.js', './inicio.js', './uso.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 // Datos que conviene tener a mano sin conexión (último clima y cotizaciones vistos)
 const DATA_HOSTS = ['api.open-meteo.com', 'geocoding-api.open-meteo.com', 'archive-api.open-meteo.com', 'open.er-api.com', 'dolarapi.com'];

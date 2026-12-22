@@ -82,5 +82,5 @@ function checkin(it,ahora=new Date()){
   else{abre=new Date(vuelo-(a?a[2]:48)*36e5);fuente=a?`${a[1]}: ${a[2]} h antes`:'suele abrir 48 h antes; confirmalo con la aerolínea'}
   return {abre,vuelo,fuente,soloDia:!!it.checkin,emp:a?a[1]:'',abierto:ahora>=abre,hecho:!!it.checkinHecho,dias:Math.round((new Date(abre).setHours(12,0,0,0)-new Date(ahora).setHours(12,0,0,0))/864e5)};
 }
-return {calcular,checkin};
+return {calcular,checkin,internacional};
 })();
