@@ -1,5 +1,5 @@
 // Service worker: deja la app usable sin conexión.
-const CACHE = 'viajar-v2';
+const CACHE = 'viajar-v5';
 const SHELL = ['./', './index.html', './pasaje.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 // Datos que conviene tener a mano sin conexión (último clima y cotizaciones vistos)
