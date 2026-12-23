@@ -52,6 +52,7 @@ function eqGuardar(t,it,p){
   if(!costo){t.items=t.items.filter(y=>y.eqDe!==it.id);return}
   let y=x;if(!y){y={id:uid(),eqDe:it.id,clase:'actividad',ciudad:'',hora:'',notas:'',porPersona:false,paga:'antes'};t.items.push(y)}
   const id=y.opciones&&y.opciones[0]?y.opciones[0].id:uid();
+  const ant=y.opciones&&y.opciones[0];if(ant&&(ant.precio!==costo||ant.moneda!==mon))delete y.cobro;
   Object.assign(y,{nombre:`Equipaje ${it.origen} → ${it.destino}`,fecha:it.fecha,estado:s.pago?'pagado':'idea',elegida:id,opciones:[{id,proveedor:'Equipaje',precio:costo,moneda:mon,link:'',nota:auto&&!s.pago?'Precio «desde», aproximado':''}]});
 }
 const A_EQ={

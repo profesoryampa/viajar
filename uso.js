@@ -40,7 +40,6 @@ function situacion(t,ya=new Date()){
   const f=hoy(),etapa=!t.desde?'antes':f<t.desde?'antes':t.hasta&&f>t.hasta&&!enCurso?'despues':'durante';
   return {prox,enCurso,ciudad,etapa};
 }
-const monLocal=t=>{const s=situacion(t);return s.etapa==='durante'?MON_PAIS[paisDe(s.ciudad)]||S.ultMon||t.moneda:S.ultMon||t.moneda};
 // Cuánto queda para hoy: lo libre del viaje repartido en los días que faltan, menos lo ya gastado hoy
 function paraHoy(t){
   const T=totals(t);if(T.presViaje==null||!t.desde||!t.hasta)return null;
@@ -100,17 +99,17 @@ function abajoHtml(){
 /* ============ Gasto en dos toques ============ */
 const CAT_ICO={'Comida':'🍲','Transporte urbano':'🚌','Paseos y entradas':'🎟️','Compras':'🛍️','Otros':'✳️'};
 function gastoRapido(t){
-  const mon=monLocal(t),dlg=$('#dlg'),vs=t.viajeros;
-  dlg.innerHTML=`<form id="gr"><h2>¿Cuánto gastaron?</h2><div class="grm"><input name="monto" type="number" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="Monto" autocomplete="off"><select name="moneda" aria-label="Moneda">${monOpts.map(([a])=>`<option ${a===mon?'selected':''}>${a}</option>`).join('')}</select></div>
+  const mon=MON_PAGO,dlg=$('#dlg'),vs=t.viajeros,fo=S.ultForma||'efectivo';
+  dlg.innerHTML=`<form id="gr"><h2>¿Cuánto gastaron?</h2><div class="grm"><input name="monto" type="number" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="Monto" autocomplete="off"><select name="moneda" aria-label="Moneda">${monPago(t).map(([a])=>`<option ${a===mon?'selected':''}>${a}</option>`).join('')}</select></div>
     <div id="grEq" class="small mute" role="status">&nbsp;</div>
-    ${vs.length>1?`<div class="chips grp"><span class="small mute">Pagó</span>${['',...vs].map(v=>`<button type="button" data-a="grPago" data-id="${h(v)}" class="${v===(vs.includes(t.ultPago)?t.ultPago:'')?'on':''}">${v?h(v):'Sin indicar'}</button>`).join('')}</div>`:''}
+    <div class="chips grp" id="grF"><span class="small mute">Con</span>${FORMAS.map(([k,i,l])=>`<button type="button" data-a="grChip" data-id="${k}" class="${k===fo?'on':''}">${i} ${l}</button>`).join('')}</div>
+    ${vs.length>1?`<div class="chips grp" id="grQ"><span class="small mute">Pagó</span>${['',...vs].map(v=>`<button type="button" data-a="grChip" data-id="${h(v)}" class="${v===(vs.includes(t.ultPago)?t.ultPago:'')?'on':''}">${v?h(v):'Sin indicar'}</button>`).join('')}</div>`:''}
     <div class="small mute">Tocá la categoría y queda anotado:</div><div class="grc">${CATS.map(c=>`<button type="button" data-a="grCat" data-id="${c}"><span>${CAT_ICO[c]||'✳️'}</span>${c}</button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><button type="button" class="ghost" data-a="grMas">Con más detalle</button><button type="button" class="right" data-a="close">Cancelar</button></div></form>`;
   const f=$('#gr'),eq=()=>{const x=+f.monto.value,b=x>0&&f.moneda.value!==t.moneda?conv(x,f.moneda.value,t.moneda):null;$('#grEq').innerHTML=b!=null?'≈ '+fmt(b,t.moneda):'&nbsp;'};
   f.onsubmit=e=>{e.preventDefault();$('#grEq').textContent='Elegí una categoría para guardarlo.'};
   f.monto.oninput=eq;f.moneda.onchange=()=>{f.dataset.toc='1';eq()};
   dlg.showModal();f.monto.focus();
-  const s=situacion(t);if(s.etapa==='durante'&&!paisDe(s.ciudad)&&s.ciudad)geocode(s.ciudad).then(()=>{if(f.isConnected&&!f.dataset.toc){f.moneda.value=monLocal(t);eq()}}).catch(()=>{});
 }
 let globoT=0;
 function globo(html){const g=$('#globo');g.innerHTML=html;g.hidden=false;clearTimeout(globoT);globoT=setTimeout(()=>{g.hidden=true},7000)}
@@ -122,15 +121,14 @@ const A_USO={
   pasados(){V.pas=!V.pas},
   verItem(d){$('#dlg').close();V.view='trip';V.tab='itinerario';V.ab.add(d.id);const x=trip().items.find(i=>i.id===d.id);if(x&&x.fecha&&(x.fechaFin||x.fecha)<hoy())V.pas=true;save();render();const c=document.querySelector(`[data-item="${d.id}"]`);if(c)c.scrollIntoView({block:'start'});return false},
   gastoRapido(){gastoRapido(trip());return false},
-  grPago(d,el){document.querySelectorAll('.grp button').forEach(b=>b.classList.toggle('on',b===el));return false},
   grCat(d){
     const t=trip(),f=$('#gr'),x=+f.monto.value;if(!(x>0)){$('#grEq').innerHTML='<b class="neg">Primero poné el monto.</b>';f.monto.focus();return false}
-    const p=document.querySelector('.grp .on'),g={id:uid(),desc:'',monto:x,moneda:f.moneda.value,cat:d.id,fecha:hoy(),pagoPor:p?p.dataset.id:''};
-    if(p)t.ultPago=g.pagoPor;S.ultMon=g.moneda;t.gastos.push(g);$('#dlg').close();save();render();
+    const p=document.querySelector('#grQ .on'),fo=document.querySelector('#grF .on'),g={id:uid(),desc:'',monto:x,moneda:f.moneda.value,cat:d.id,fecha:hoy(),pagoPor:p?p.dataset.id:'',forma:fo?fo.dataset.id:''};
+    if(p)t.ultPago=g.pagoPor;if(g.forma)S.ultForma=g.forma;t.gastos.push(g);$('#dlg').close();save();render();
     const q=situacion(t).etapa==='durante'&&paraHoy(t);
     globo(`<span class="grow">✓ ${fmt(x,g.moneda)} en ${g.cat}.${q?` ${q.queda<0?'Hoy se pasaron por':'Quedan para hoy'} <b>${fmt(Math.abs(q.queda),t.moneda)}</b>`:''}</span><button data-a="grDeshacer" data-id="${g.id}" data-t="${t.id}">Deshacer</button>`);return false},
   grDeshacer(d){const t=S.trips.find(x=>x.id===d.t);if(t)t.gastos=t.gastos.filter(g=>g.id!==d.id);$('#globo').hidden=true},
-  grMas(){const f=$('#gr'),p=document.querySelector('.grp .on'),v={monto:f.monto.value,moneda:f.moneda.value,pagoPor:p?p.dataset.id:''};$('#dlg').close();gastoForm(trip(),null,v);return false},
+  grMas(){const f=$('#gr'),p=document.querySelector('#grQ .on'),fo=document.querySelector('#grF .on'),v={forma:fo?fo.dataset.id:'',monto:f.monto.value,moneda:f.moneda.value,pagoPor:p?p.dataset.id:''};$('#dlg').close();gastoForm(trip(),null,v);return false},
   docMas(d){const i=$('#docFile');i.dataset.item=d.id;i.click();return false},
   docVer(d){
     const x=Docs.get(d.id);if(!x)return false;const u=URL.createObjectURL(x.blob),dlg=$('#dlg'),it=item(x.item);
