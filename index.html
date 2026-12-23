@@ -125,7 +125,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .mapa{display:block;width:100%;max-height:52vh;margin-top:6px} .mapa path{fill:none;stroke:var(--acc);stroke-width:2.5} .mapa path.fut{opacity:.5} .mapa .pt{cursor:pointer} .mapa circle{fill:var(--acc)} .mapa .fut circle{fill:var(--card);stroke:var(--acc);stroke-width:2} .mapa .act circle{fill:var(--sun)} .mapa .pt circle.toc{fill:transparent;stroke:none} .mapa text{font-size:13px;font-weight:600;fill:var(--ink)}
 .linea{list-style:none;margin:0;padding:0} .linea li{position:relative;padding-left:28px} .linea li:before{content:"";position:absolute;left:4px;top:20px;width:9px;height:9px;border-radius:50%;border:2px solid var(--acc);background:var(--card);z-index:1} .linea li:not(:last-child):after{content:"";position:absolute;left:9.5px;top:32px;bottom:-20px;width:2px;background:var(--line)} .linea .hecho:before{background:var(--acc)} .linea .act:before{background:var(--sun);border-color:var(--sun)} .linea .hecho .pdr{opacity:.7} .linea li:first-child .pdr{border-top:0} .pdet{padding-bottom:8px} .pdet .fila{padding:8px 2px;min-height:44px}
 .hero .mute{color:inherit;opacity:.85} .hero .alerta{margin-top:6px}
-.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .tira{display:flex;gap:3px;margin:12px 0} .tira i{min-width:0;height:26px;line-height:26px;border-radius:7px;text-align:center;font-style:normal;font-size:13px;font-weight:700;background:var(--acc-soft)} .tira .viaje{background:var(--line)} .tira .libre{background:none;border:2px dashed var(--sun);line-height:22px} .dias{list-style:none;margin:0;padding:0} .dias li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .dd{width:74px;flex:none;font-size:13px;color:var(--mute);padding-top:2px} .dias .libre b{color:var(--sun)} .dias .mal b{color:var(--bad)} .est{margin-top:10px} .ops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px} .ops button{padding:8px 4px;line-height:1.25;text-align:center} .ops .small{display:block;font-weight:400} .ops .on{border-color:var(--acc);background:var(--acc-soft)} .rev{padding:12px 0;border-top:1px solid var(--line)} .eti+.rev{border-top:0} .sug{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-top:10px} .sug>.grow{flex:1 1 180px} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
+.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .tira{display:flex;gap:3px;margin:12px 0} .tira i{min-width:0;height:26px;line-height:26px;border-radius:7px;text-align:center;font-style:normal;font-size:13px;font-weight:700;background:var(--acc-soft)} .tira .viaje{background:var(--line)} .tira .libre{background:none;border:2px dashed var(--sun);line-height:22px} .dias{list-style:none;margin:0;padding:0} .dias li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .dd{width:74px;flex:none;font-size:13px;color:var(--mute);padding-top:2px} .dias .libre b{color:var(--sun)} .dias .mal b{color:var(--bad)} .est{margin-top:10px} .ops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px} .ops button{padding:8px 4px;line-height:1.25;text-align:center} .ops .small{display:block;font-weight:400} .ops .on{border-color:var(--acc);background:var(--acc-soft)} .incl{display:flex;gap:10px;background:var(--acc-soft);border-radius:12px;padding:12px;margin-top:12px} .cont button{width:44px;height:44px;padding:0;font-size:22px;flex:none} .num{min-width:22px;text-align:center;font-size:18px} .opc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 6px;color:var(--ink);font-size:15px;cursor:pointer} .opc input{width:auto;margin:0} .opc.on{border-color:var(--acc);background:var(--acc-soft)} .tot{margin:10px 0;font-size:17px} .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .rev{padding:12px 0;border-top:1px solid var(--line)} .eti+.rev{border-top:0} .sug{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-top:10px} .sug>.grow{flex:1 1 180px} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 .scan{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;background:var(--acc-soft)}
 .scan textarea{margin:6px 0} .scan details{margin-top:8px} .scan summary{cursor:pointer}
 #scanMsg{margin-top:8px} #scanMsg:empty{display:none}
@@ -155,6 +155,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="dias.js"></script>
 <script src="offline.js"></script>
 <script src="compartir.js"></script>
+<script src="equipaje.js"></script>
 <script>
 /* ============ Estado ============ */
 const LS='viajar.v1';
@@ -571,34 +572,18 @@ const eqItem=(t,it)=>t.items.find(x=>x.eqDe===it.id);
 function eqHtml(t,it,inter){
   if(it.fecha&&it.fecha<hoy())return '';
   const a=Equipaje.de(it),e=it.eq,n=nV(t),av=Equipaje.avisos(it,n,inter),c=eqItem(t,it),k=inter?'i':'d';
-  const pais=((S.geo[Pasaje.canon(it.origen).toLowerCase()]||{}).pais||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),p=a&&a.$&&a.$[inter?'inter':pais];
+  const p=eqPrecios(a,it),q=it.estado==='pagado'?1:0;
   const lim=!a?'<div>No sé con qué aerolínea vuelan: cargala en la empresa o en las notas para ver los límites. Lo más común es que la tarifa básica incluya solo una mochila chica.</div>'
     :!a.m?`<div>No tengo los límites de ${a.n} verificados: mirá tu reserva. Lo más común es que la tarifa básica incluya solo una mochila chica.</div>`
     :`<div>🎒 Tarifa básica: <b>1 mochila por persona</b>${a.p.cm?` de ${a.p.cm} cm`:''}${a.p.kg?`, hasta <b>${a.p.kg} kg</b>`:''}</div>
       <div>🧳 De mano: ${a.m.cm} cm, hasta <b>${a.m[k]} kg</b> · Bodega: hasta <b>${a.b[k]} kg</b>${a.b.cm?' y '+a.b.cm:''}</div>
-      ${p&&(!e||av.length)?`<div>💰 Cada valija, desde ${fmt(Math.min(p[1],p[3]),p[0])} al comprar el pasaje y ${fmt(Math.max(p[2],p[4]),p[0])} en la puerta <span class="mute small">(orientativo)</span></div>`:''}
+      ${p&&(!e||av.length)?`<div>💰 Cada valija, desde ${fmt(Math.min(p.m[q],p.b[q]),p.mon)} ${q?'por la web':'al comprar el pasaje'} y ${fmt(Math.max(p.m[3],p.b[3]),p.mon)} en la puerta <span class="mute small">(orientativo)</span></div>`:''}
       ${a.extra?`<div class="small mute">${a.extra}</div>`:''}`;
   const comp=e?[e.mano?`${e.mano} de mano`:'',e.bod?`${e.bod} de bodega`:''].filter(Boolean).join(' + ')||'solo mochila':'';
   return `<div>${e?(av.length?'<b class="neg">⚠️ Equipaje: revisar</b>':`✅ <b>Equipaje: ${comp}</b>`):'<b class="neg">⚠️ Equipaje sin confirmar</b>'} <span class="mute small">${a?'· '+a.n+(a.fte?', '+a.fte:''):''}</span></div>
     ${av.map(x=>`<div class="neg">${x}</div>`).join('')}${lim}
     ${inter&&(it.escalas||[]).length&&(!e||e.bod)?'<div class="small mute">Si despachan valija: pregunten en el mostrador dónde se retira. Al entrar al país suele haber que pasarla por Aduana en la primera escala y volver a despacharla.</div>':''}
     <div class="row"><button data-a="eqEdit" data-id="${it.id}">🧳 ${e?'Cambiar equipaje':'Confirmar equipaje'}</button>${c?`<span class="small mute">✓ ${fmt(c.opciones[0].precio,c.opciones[0].moneda)} en el presupuesto</span>`:''}${a?`<a class="small" target="_blank" rel="noopener" href="${a.web}">Reglas de ${a.n} ↗</a>`:''}</div>`;
-}
-function eqForm(t,it){
-  const e=it.eq||{},c=eqItem(t,it),o0=c&&c.opciones[0];
-  openForm('Equipaje '+it.origen+' → '+it.destino,[
-    {k:'mano',l:'Valijas de mano compradas',type:'number',half:1,ph:'0'},{k:'bod',l:'Valijas de bodega compradas',type:'number',half:1,ph:'0'},
-    {k:'kgP',l:'Peso de la mochila más pesada (kg)',type:'number',ph:'Opcional'},
-    {k:'kgM',l:'Valija de mano más pesada (kg)',type:'number',half:1,ph:'Opcional'},{k:'kgB',l:'Valija de bodega más pesada (kg)',type:'number',half:1,ph:'Opcional'},
-    {k:'costo',l:'Costo total del equipaje',type:'number',half:1,ph:'Vacío si ya está en el pasaje'},{k:'mon',l:'Moneda',type:'select',opts:monOpts,def:t.moneda,half:1},
-    {k:'pago',l:'¿Ya lo pagaron?',type:'select',opts:[['no','Todavía no'],['si','Sí']]}],
-    {...e,costo:o0?o0.precio:'',mon:o0?o0.moneda:t.moneda,pago:c&&c.estado==='pagado'?'si':'no'},o=>{
-      it.eq={mano:Math.round(o.mano||0),bod:Math.round(o.bod||0),kgP:o.kgP,kgM:o.kgM,kgB:o.kgB};
-      if(!o.costo){t.items=t.items.filter(x=>x.eqDe!==it.id);return}
-      let x=c;if(!x){x={id:uid(),eqDe:it.id,clase:'actividad',ciudad:'',hora:'',notas:'',porPersona:false,paga:'antes'};t.items.push(x)}
-      const id=o0?o0.id:uid();
-      Object.assign(x,{nombre:`Equipaje ${it.origen} → ${it.destino}`,fecha:it.fecha,estado:o.pago==='si'?'pagado':'idea',elegida:id,opciones:[{id,proveedor:'Equipaje',precio:o.costo,moneda:o.mon,link:'',nota:''}]});
-    });
 }
 async function loadEq(t){
   for(const it of t.items){
@@ -922,7 +907,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},

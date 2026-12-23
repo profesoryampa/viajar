@@ -5,13 +5,14 @@ const Equipaje=(()=>{
 const AERO=[
 {n:'JetSMART',re:/jetsmart|\b(JA|WJ|JZ) ?\d{3,4}\b/i,p:{cm:'45 × 35 × 25',kg:10},m:{cm:'55 × 35 × 25',d:10,i:10},b:{cm:'158 cm sumando alto, ancho y profundidad',d:23,i:23},
   web:'https://jetsmart.com/ar/es/opcionales',fte:'según su web, dic. 2026',extra:'De 23 a 32 kg cobran un monto fijo por exceso; más de 32 kg no se acepta.',
-  $:{argentina:['ARS',9990,21000,12590,21000],chile:['CLP',12900,34000,13000,34000],inter:['USD',27.5,65,27.5,65]}},
+  // precios «desde» de su web: con el pasaje, después por la web, en el mostrador y en la puerta
+  $:{argentina:{mon:'ARS',m:[9990,14890,14890,21000],b:[12590,18590,20500,21000]},chile:{mon:'CLP',m:[12900,17400,30000,34000],b:[13000,16800,30000,34000]},peru:{mon:'USD',m:[7.5,11.5,25,25],b:[8,12,25,32]},inter:{mon:'USD',m:[27.5,37.5,60,65],b:[27.5,37.5,60,65]}}},
 {n:'Aerolíneas Argentinas',re:/aerol[ií]neas argentinas|\bAR ?\d{4}\b/i,p:{cm:'',kg:3},m:{cm:'55 × 35 × 25',d:8,i:10},b:{cm:'',d:15,i:23},web:'https://www.aerolineas.com.ar/',fte:'según notas de prensa de 2025 y 2026'},
 {n:'LATAM',re:/latam|\b(LA|JJ|LP) ?\d{3,4}\b/i,p:{cm:'45 × 35 × 20',kg:null},m:{cm:'55 × 35 × 25',d:10,i:10},b:{cm:'',d:23,i:23},web:'https://www.latamairlines.com/ar/es',fte:'según prensa de 2025'},
 {n:'Flybondi',re:/flybondi|\bFO ?\d{4}\b/i,p:{cm:'40 × 30 × 20',kg:6},m:{cm:'55 × 45 × 25',d:9,i:9},b:{cm:'',d:20,i:20},web:'https://flybondi.com/ar',fte:'según prensa de 2025'},
 {n:'SKY',re:/\bsky\b|\bH2 ?\d{3,4}\b/i,web:'https://www.skyairline.com/'},
 ];
-const de=it=>{const tx=(it.notas||'')+' '+it.opciones.map(o=>o.proveedor).join(' ');return AERO.find(a=>a.re.test(tx))||null};
+const de=it=>{const el=it.aero&&AERO.find(a=>a.n===it.aero);if(el)return el;const tx=(it.notas||'')+' '+it.opciones.map(o=>o.proveedor).join(' ');return AERO.find(a=>a.re.test(tx))||null};
 // Qué conviene avisar según lo que compraron y lo que piensan llevar
 function avisos(it,n,inter){
   const a=de(it),e=it.eq,r=[];if(!e)return r;
@@ -25,7 +26,7 @@ function avisos(it,n,inter){
   if(e.mano>n)r.push(`Hay ${e.mano} valijas de mano para ${n} viajero${n>1?'s':''}: suele permitirse una por persona.`);
   return r;
 }
-return {de,avisos};
+return {de,avisos,AERO};
 })();
 
 /* Consejos: [clave, título, países que lo activan (vacío = siempre), lista]. HTML propio, no entra texto del usuario. */
