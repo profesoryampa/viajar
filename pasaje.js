@@ -58,7 +58,8 @@ function ruta(txt){
 // Todos los números de vuelo de la captura, sin repetir
 function vuelosDe(txt){
   const cods=EMPRESAS.map(e=>e[3]).filter(Boolean).join('|');
-  return [...new Set([...txt.matchAll(new RegExp(`\\b(${cods})[ -]?(\\d{3,4})\\b`,'g'))].map(m=>m[1]+m[2]))];
+  const v=[...new Set([...txt.matchAll(new RegExp(`\\b(${cods})[ -]?(\\d{3,4})\\b`,'g'))].map(m=>m[1]+m[2]))];
+  return v.length?v:[...new Set([...txt.matchAll(/jetsmart\s*n[°º.]*\s*(\d{3,4})\b/gi)].map(m=>'JA'+m[1]))]; // las agencias ponen «Jetsmart Nº 7731»
 }
 // Origen, destino y escalas. fijo = [origen, destino] cuando el tramo ya se conoce por el recorrido
 function rutaEscalas(txt,fijo){
@@ -176,6 +177,26 @@ function tarifas(txt){
   }
   return out.length>1?out.sort((a,b)=>a.precio-b.precio):[];
 }
+// Número de reserva: solo si está rotulado como tal (o es un número de orden de LATAM), para no confundirlo con otra cosa
+function reserva(txt){
+  const o=txt.match(/\bLA\d{7}[A-Z]{4}\b/);if(o)return o[0];
+  // las agencias dan dos códigos: el de check-in es el de la aerolínea
+  const ci=plano(txt).match(/(?:c[oó]digo|localizador)\s+(?:de\s+|para\s+)?(?:el\s+)?(?:web\s+)?check.?in\s*:?\s*([A-Z0-9]{6})(?![A-Za-z0-9])/i);if(ci&&ci[1]===ci[1].toUpperCase())return ci[1];
+  const t=bajo(txt),R=/(?:(?:codigo|numero|nro\.?|n[°º.])\s*(?:de\s+)?(?:tu\s+|la\s+|su\s+)?(?:reserva(?:cion)?|confirmacion|orden)|localizador(?:\s+de\s+reserva)?|\bpnr\b|(?:booking|reservation|confirmation)\s+(?:reference|code|number)|record locator|\breserva\s*(?=[:#]))/g;
+  const no=/^(VUELOS?|SALIDA|LLEGADA|NOMBRE|PASAJERO|FECHA|ORIGEN|ESTADO|DESTINO|EQUIPAJE|DETALLE|TICKET|TARIFA|ASIENTO|APELLIDO|TITULAR|RESERVA|COMPRA|IMPORTE|TOTAL|HORARIO|CODIGO|NUMERO|ONLINE|PAGADO|PAGADA|CONFIRMADA)$/;
+  for(const m of t.matchAll(R)){
+    const r=plano(txt.slice(m.index+m[0].length,m.index+m[0].length+80)),d=r.match(/^[\s:#°º.\-]*(?:es\s*:?\s*)?([A-Z0-9]{5,12})(?![A-Za-z0-9\/])/);
+    if(d&&!no.test(d[1])&&!(EMPRESAS.some(e=>e[3]&&new RegExp(`^(${e[3]})\\d{3,4}$`).test(d[1]))))return d[1];
+    const x=[...r.matchAll(/(?<![A-Za-z0-9\/])(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{6}(?![A-Za-z0-9\/])/g)].map(y=>y[0]).find(y=>!EMPRESAS.some(e=>e[3]&&new RegExp(`^(${e[3]})\\d{3,4}$`).test(y)));if(x)return x;
+  }
+  return null;
+}
+const AGENCIAS=['Almundo','Despegar','Avantrip','Turismocity','Booking','eDreams','Kiwi','Trip.com','Expedia'];
+function agencia(txt,cod){
+  const t=bajo(txt),n=AGENCIAS.find(a=>new RegExp('\\b'+a.toLowerCase().replace('.','\\.')+'\\b').test(t));if(!n)return {};
+  const m=t.match(new RegExp(`(?:codigo|numero|reserva|solicitud)\\s+(?:de\\s+)?${n.toLowerCase()}\\s*:?\\s*(\\d[\\d-]{5,})`))||t.match(/(?:n[°º.]*|nro\.?|numero|codigo)\s*(?:de\s+)?(?:reserva|solicitud)\s*:?\s*(\d[\d-]{6,})/);
+  return {agNom:n,agCod:m&&m[1]!==cod?m[1].replace(/-$/,''):'',agOjo:/requiere\s+atencion/.test(t)};
+}
 function interpretar(txt,ref,fijo){
   txt=txt.replace(/\r/g,'').replace(/\bF0(?=[ -]?\d{4}\b)/g,'FO').replace(/[–—]/g,'-');
   const t=bajo(txt);let emp=EMPRESAS.find(e=>new RegExp('\\b'+e[0].replace(/ /g,'\\s+')+'\\b').test(t)),vuelo=null;
@@ -198,7 +219,8 @@ function interpretar(txt,ref,fijo){
   const serv=t.match(/\b(cama ejecutivo|cama suite|semi ?cama|coche cama)\b/);
   const notas=[vs.length>1?'Vuelos '+vs.join(', '):vuelo&&'Vuelo '+vuelo,serv&&!tar.length&&serv[0]].filter(Boolean).join(' · ');
   const cod=c=>c&&lugares(limpio).find(x=>x.c===c&&x.cod&&x.cod!=='BUE')?.cod||'';
-  return {checkin,tipo,origen,destino,aptO:cod(origen),aptD:cod(destino),escalas,fecha,hora:sale,fechaFin,horaFin:llega,tarifas:tar,empresa:emp?emp[1]:null,precio:pr&&pr.v,moneda:pr&&pr.mon,porPersona:pr?pr.pp?true:pr.total?false:null:null,notas,otras:otras.filter(f=>f!==fechaFin&&!(fechaFin&&f>fecha&&f<fechaFin))};
+  const cod0=reserva(txt),ag=agencia(txt,cod0);
+  return {codigo:ag.agCod&&cod0&&cod0.replace(/\D/g,'')===ag.agCod.replace(/\D/g,'')&&!/[A-Z]/.test(cod0)?null:cod0,...ag,checkin,tipo,origen,destino,aptO:cod(origen),aptD:cod(destino),escalas,fecha,hora:sale,fechaFin,horaFin:llega,tarifas:tar,empresa:emp?emp[1]:null,precio:pr&&pr.v,moneda:pr&&pr.mon,porPersona:pr?pr.pp?true:pr.total?false:null:null,notas,otras:otras.filter(f=>f>fecha&&f!==fechaFin&&!(fechaFin&&f>fecha&&f<fechaFin))};
 }
 function quitar(txt,aguja){let t=bajo(txt),i;while((i=t.indexOf(aguja))>=0){txt=txt.slice(0,i)+' '.repeat(aguja.length)+txt.slice(i+aguja.length);t=bajo(txt)}return txt}
 
@@ -246,11 +268,25 @@ function votar(rs){
   const fecha=elegir(r=>r.fecha);
   const mia=r=>JSON.stringify([r.origen,r.destino,via(r)])===JSON.stringify(par);
   const escalas=elegir(r=>mia(r)&&r.escalas.some(e=>e.llega)?r.escalas:null)||elegir(r=>mia(r)?r.escalas:null)||[];
-  return {checkin:elegir(r=>r.checkin),tipo:elegir(r=>r.tipo),origen:par[0],destino:par[1],aptO:elegir(r=>r.origen===par[0]&&r.aptO||null)||'',aptD:elegir(r=>r.destino===par[1]&&r.aptD||null)||'',escalas,fecha,hora:hs[0],horaFin:hs[1],
+  return {codigo:elegir(r=>r.codigo),agNom:elegir(r=>r.agNom||null),agCod:elegir(r=>r.agCod||null),agOjo:!!elegir(r=>r.agOjo||null),checkin:elegir(r=>r.checkin),tipo:elegir(r=>r.tipo),origen:par[0],destino:par[1],aptO:elegir(r=>r.origen===par[0]&&r.aptO||null)||'',aptD:elegir(r=>r.destino===par[1]&&r.aptD||null)||'',escalas,fecha,hora:hs[0],horaFin:hs[1],
     fechaFin:elegir(r=>r.fecha===fecha&&r.hora===hs[0]&&r.horaFin===hs[1]?r.fechaFin:null),
     empresa:elegir(r=>r.empresa),notas:elegir(r=>r.notas||null)||'',...pr,otras:elegir(r=>r.fecha===fecha?r.otras:null)||[]};
 }
+// PDF con texto: se rearma fila por fila, sin el encabezado ni el pie que agrega el navegador al imprimir
+let libPdf=null;
+const cargarPdf=()=>libPdf||(libPdf=new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
+  s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';ok()};s.onerror=()=>{libPdf=null;s.remove();mal(new Error('red'))};document.head.append(s)}));
+async function textoPdf(file){
+  await cargarPdf();const d=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,out=[];
+  try{for(let i=1;i<=Math.min(d.numPages,8);i++){
+    const its=(await (await d.getPage(i)).getTextContent()).items.filter(x=>x.str.trim()).map(x=>({t:x.str,x:x.transform[4],y:x.transform[5]})).sort((a,b)=>b.y-a.y),f=[];
+    for(const w of its){const u=f[f.length-1];if(u&&Math.abs(u.y-w.y)<=3)u.w.push(w);else f.push({y:w.y,w:[w]})}
+    out.push(...f.map(l=>l.w.sort((a,b)=>a.x-b.x).map(w=>w.t).join(' ')).filter(l=>!/^\s*https?:\/\/\S+\s+\d+\/\d+\s*$/.test(l)&&!/^\s*\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d\d/.test(l)));
+  }}finally{d.destroy()}
+  const tx=out.join('\n');if(tx.replace(/\s/g,'').length<40)throw new Error('sin-texto');return tx;
+}
 async function leer(file,ref,avance,fijo){
+  if(file.type==='application/pdf'){const r=interpretar(await textoPdf(file),ref,fijo);leer.ultimas=[r];return r}
   await cargar();let n=0;
   const w=await Tesseract.createWorker('spa',1,{logger:m=>m.status==='recognizing text'&&avance&&avance(Math.round((n+m.progress)/LECTURAS.length*100))});
   try{

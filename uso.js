@@ -20,8 +20,8 @@ return {
 };
 })();
 const docBtn=x=>`<button data-a="docVer" data-id="${x.id}">${x.tipo==='application/pdf'?'📄':'🖼️'} ${h(x.nombre.length>24?x.nombre.slice(0,20)+'…':x.nombre)}</button>`;
-const codHtml=it=>it.codigo?`<div class="cod"><span>Código de reserva</span><b>${h(it.codigo)}</b></div>`:'';
-const docsHtml=it=>`<div class="tras">${codHtml(it)}<div class="row">${Docs.de(it.id).map(docBtn).join('')}<button data-a="docMas" data-id="${it.id}">📎 Guardar ${it.clase==='tramo'?'pasaje':'reserva'}</button></div></div>`;
+const codHtml=it=>it.codigo?`<div class="cod"><span>Número de reserva</span><b>${h(it.codigo)}</b></div>`:'';
+const docsHtml=it=>`<div class="tras"><div class="row">${Docs.de(it.id).map(docBtn).join('')}<button data-a="docMas" data-id="${it.id}">📎 Guardar ${it.clase==='tramo'?'pasaje':'reserva'}</button></div></div>`;
 
 /* ============ ¿Dónde están y qué sigue? ============ */
 const sinT=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -55,6 +55,8 @@ function alertas(t,it){
   if(it.clase==='tramo'&&!URBANO.includes(it.tipo)){
     if(!it.hora)r.push('Falta cargar el pasaje');
     const c=Traslados.checkin(it);if(c&&c.abierto&&!c.hecho)r.push('Check-in abierto');
+    if(it.agOjo)r.push('La agencia pide atención');
+    if(faltaCod(it))r.push('Falta el número de reserva');
     if(it.tipo==='avion'&&it.hora){if(!it.eq)r.push('Falta el equipaje');else if(Equipaje.avisos(it,nV(t),cruza(it)).length)r.push('Revisar equipaje')}
   }
   if(it.clase==='hospedaje'&&!it.opciones.length&&it.estado==='idea'&&!it.codigo)r.push('Falta reservar');
@@ -65,7 +67,7 @@ function itemResumen(t,it){
   const noches=it.clase==='hospedaje'&&it.fecha&&it.fechaFin?nDias(it.fecha,it.fechaFin):0;
   const d=[!it.hora&&it.est?`≈ ${it.est.s} → ${it.est.l}${masDias(nDias(it.fecha,it.fechaFin))} estimado`:'',it.hora?it.hora+(l&&l.hora?' → '+l.hora+(l.fecha>it.fecha?' (+'+nDias(it.fecha,l.fecha)+')':''):''):'',noches?`${noches} noche${noches>1?'s':''}, hasta el ${fDate(it.fechaFin)}`:'',it.clase==='actividad'?h(it.ciudad||''):'',p&&p.base!=null?fmt(p.base,t.moneda):''].filter(Boolean).join(' · ');
   return `<button class="res" data-a="abrir" data-id="${it.id}" aria-expanded="${V.ab.has(it.id)}"><span class="grow"><span class="tit">${itemTitle(it)}</span>
-    <span class="mute small sub">${d||'Sin datos todavía'}${n||it.codigo?' · 📎':''}</span>${nEsc(it)?`<span class="small sub">🔀 ${viaDe(it)}</span>`:''}${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
+    <span class="mute small sub">${d||'Sin datos todavía'}${it.codigo?` · 🎟️ <b>${h(it.codigo)}</b>`:''}${n?' · 📎':''}</span>${nEsc(it)?`<span class="small sub">🔀 ${viaDe(it)}</span>`:''}${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
     ${V.ab.has(it.id)?'':`<span class="badge b-${it.estado}">${it.estado}</span>`}<span class="fl" aria-hidden="true">${V.ab.has(it.id)?'▴':'▾'}</span></button>`;
 }
 
@@ -87,7 +89,7 @@ async function loadHoy(t){
 /* ============ Más ============ */
 function tabMas(){
   const f=(a,id,i,tx,sub)=>`<button class="fila" data-a="${a}" data-id="${id}"><span class="ico">${i}</span><span class="grow"><b>${tx}</b><span class="mute small sub">${sub}</span></span><span class="mute">›</span></button>`;
-  return `<div class="colum"><div class="card">${f('tab','recorrido','🗺️','Recorrido','Ciudades, orden y noches')}${f('tab','resumen','💼','Presupuesto','Total, pagado antes y gasto en viaje')}${f('tab','consejos','🧭','Consejos','Lista para preparar, fronteras y seguridad')}${f('goConv','','💱','Conversor','Pesos, dólares, soles y más')}${f('tab','revisor','🔎','Revisor del viaje','Conexiones, noches sin cama y cambios de hora')}</div>
+  return `<div class="colum"><div class="card">${f('reservas','','🎟️','Mis reservas','Códigos, agencia y pasajes guardados')}${f('tab','recorrido','🗺️','Recorrido','Ciudades, orden y noches')}${f('tab','resumen','💼','Presupuesto','Total, pagado antes y gasto en viaje')}${f('tab','consejos','🧭','Consejos','Lista para preparar, fronteras y seguridad')}${f('goConv','','💱','Conversor','Pesos, dólares, soles y más')}${f('tab','revisor','🔎','Revisor del viaje','Conexiones, noches sin cama y cambios de hora')}</div>
   <div class="card">${nubeUrl()?f('tab','juntos','👥','Viajar juntos',Nube.comp(V.tripId)?'Compartido: invitar y ver el estado':'El mismo viaje en todos los celulares'):''}${f('tab','offline','📴','Usar sin internet','Guardar mapas, clima y pasajes')}${f('personalizar','','🎛️','Pantalla principal','Elegir la vista y los accesos')}${f('editTrip','','✏️','Editar viaje','Fechas, viajeros y presupuesto')}${f('ics','','🔔','Avisos al calendario','Check-in y horas de salida')}${f('export','','⬇️','Exportar copia','Para pasar el viaje a otro celular (sin los archivos adjuntos)')}</div></div>`;
 }
 const ABAJO=[['hoy','🏠','Hoy'],['itinerario','🗓️','Itinerario'],['gastos','💵','Gastos'],['ciudades','🏙️','Ciudades'],['mas','☰','Más']];

@@ -106,7 +106,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .alerta{display:block;color:var(--sun);font-size:13px;font-weight:600;margin-top:2px}
 .eti{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700;margin-bottom:4px} .ptit{font-size:18px} .gran{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.2} .plata{font-size:27px;font-weight:800;margin-bottom:6px} .plata .small{font-weight:400}
 .horas{font-size:20px;margin:2px 0} .salir{font-size:17px;margin-top:8px} .hero{background:var(--acc-soft);border-color:transparent}
-.cod{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:10px 0} .cod span{font-size:13px;color:var(--mute)} .cod b{font-size:24px;letter-spacing:.08em;overflow-wrap:anywhere;user-select:all}
+.cod{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:10px 0} .cod span{font-size:13px;color:var(--mute)} .cod.falta{border-left:4px solid var(--sun)} .cod.falta b{display:block;font-size:14px;letter-spacing:0;color:var(--ink);user-select:auto} .codA{margin:8px 0 4px} .cod small{display:block;font-size:12px} .cod>button{flex:none;font-size:13px;padding:7px 10px} .cod b{margin-left:auto} .cod.chico b{font-size:17px;letter-spacing:.03em} .resv .cod{margin:8px 0} @media(max-width:600px){.resv .cod{flex-wrap:wrap;gap:4px 10px} .resv .cod>span{flex:1 0 100%} .resv .cod>b{margin:0;flex:1}} .ayuRes ul{margin:6px 0;padding-left:18px} .ayuRes li{margin:4px 0} .unaRes{border-top:1px solid var(--line);padding:12px 0} .unaRes:first-child{border-top:0;padding-top:0} .btnRes{width:100%;text-align:left} .cod b{font-size:24px;letter-spacing:.08em;overflow-wrap:anywhere;user-select:all}
 .btn{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:8px 12px;text-decoration:none} .doc img{width:100%;border-radius:10px;margin:10px 0 4px}
 .grm{display:grid;grid-template-columns:1fr 92px;gap:8px} .grm input{font-size:32px;font-weight:800;padding:10px 12px} .grc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:6px} .grc button{min-height:64px;font-weight:600} .grc span{display:block;font-size:22px} .grp{align-items:center;margin:4px 0 10px}
 .agr summary{display:inline-block;cursor:pointer;list-style:none;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 14px;font-weight:600} .agr summary::-webkit-details-marker{display:none} .agr[open] summary{margin-bottom:8px}
@@ -162,6 +162,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="pagos.js"></script>
 <script src="subte.js"></script>
 <script src="lugares.js"></script>
+<script src="reservas.js"></script>
 <script>
 /* ============ Estado ============ */
 const LS='viajar.v1';
@@ -398,7 +399,7 @@ function itemCard(t,it){
   return `<div class="card item" data-item="${it.id}">${itemResumen(t,it)}<div class="det"><div class="row"><span class="grow small mute">Estado (tocá para cambiarlo)</span>
     <button class="badge b-${it.estado}" data-a="estado" data-id="${it.id}" title="Cambiar estado">${it.estado}${it.estado==='pagado'?(cuando(t,it)==='antes'?' antes de salir':' en viaje'):''}</button></div>
   <div class="mute small" style="margin:2px 0 8px">${it.clase==='tramo'?TIPOS[it.tipo].replace(/^\S+ /,''):''}${it.hora?' · '+it.hora+' hs':''}${it.clase==='tramo'&&llegada(it).hora?' → '+llegada(it).hora+' hs'+(llegada(it).fecha>it.fecha?' del '+fDate(llegada(it).fecha):''):''}${noches?`${noches} noche${noches>1?'s':''} · hasta el ${fDate(it.fechaFin)}`:''}${it.clase==='actividad'&&it.ciudad?h(it.ciudad):''}${it.porPersona?' · precio por persona × '+nV(t):''}${it.notas?' · '+h(it.notas):''}</div>
-  ${escDet(it)}${it.clase==='tramo'&&!it.opciones.length&&!it.hora?`<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>`:opts||'<div class="mute small">Sin precios cargados todavía.</div>'}
+  ${it.clase==='actividad'?'':resHtml(it)}${escDet(it)}${it.clase==='tramo'&&!it.opciones.length&&!it.hora?`<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>`:opts||'<div class="mute small">Sin precios cargados todavía.</div>'}
   ${pagoHtml(t,it)}${p&&p.est&&it.opciones.length>1?'<div class="small mute" style="margin-top:4px">Todavía no elegiste: en el presupuesto cuenta la más barata.</div>':''}
   <div class="row" style="margin-top:10px"><button data-a="addOpt" data-id="${it.id}">+ ${it.opciones.length?'Comparar otra opción':'Cargar precio'}</button>${it.estado!=='pagado'?`<button data-a="yaPago" data-id="${it.id}">💳 Ya está pago</button>`:''}
     <button class="ghost right" data-a="editItem" data-id="${it.id}">Editar</button><button class="ghost danger" data-a="delItem" data-id="${it.id}">Borrar</button></div>
@@ -786,19 +787,19 @@ function tripForm(t){
   });
 }
 /* ============ Completar desde una captura ============ */
-const scanBox=`<div class="scan" id="scan"><div class="row"><button type="button" class="primary" data-a="foto">📷 Completar con una captura</button>
-  <span class="small mute grow">Subí la imagen del vuelo o pasaje, o pegala con Ctrl+V.</span></div>
-  <input type="file" id="scanFile" data-c="foto" accept="image/*" hidden>
+const scanBox=`<div class="scan" id="scan"><div class="row"><button type="button" class="primary" data-a="foto">📷 Completar con una captura o PDF</button>
+  <span class="small mute grow">Subí la imagen o el PDF del pasaje, o pegá la imagen con Ctrl+V.</span></div>
+  <input type="file" id="scanFile" data-c="foto" accept="image/*,application/pdf" hidden>
   <details class="small"><summary>O pegar el texto de la reserva</summary><textarea id="scanTxt" rows="3" placeholder="Copiá acá el texto del mail o de la web"></textarea><button type="button" data-a="leerTexto">Completar</button></details>
   <div id="scanMsg" class="small" role="status"></div></div>`;
-let scanArch=[],scanN=0,scanTar=[],scanFijo=false,scanApt=''; // scanFijo: el tramo viene del recorrido; scanTar: tarifas de la última captura leída
+let scanRes=null,scanArch=[],scanN=0,scanTar=[],scanFijo=false,scanApt=''; // scanFijo: el tramo viene del recorrido; scanTar: tarifas de la última captura leída
 const scanRuta=()=>{const e=$('#dlg form').elements;return scanFijo&&e.origen&&e.destino?[e.origen.value,e.destino.value]:null};
 async function scanFoto(file){
   const box=$('#scan');if(!box||!file)return;
   const n=++scanN,vivo=()=>n===scanN&&box.isConnected&&$('#dlg').open,msg=box.querySelector('#scanMsg');
   msg.textContent='Preparando la lectura… (la primera vez tarda un poco más)';
   try{const r=await Pasaje.leer(file,trip().desde||hoy(),p=>{if(vivo())msg.textContent=`Leyendo la captura… ${p}%`},scanRuta());if(vivo()){scanArch.push(file);scanAplicar(r)}}
-  catch{if(vivo())msg.textContent=navigator.onLine?'No pude leer esa imagen. Probá con otra captura o pegá el texto de la reserva.':'Sin conexión: el lector necesita internet la primera vez. Podés pegar el texto de la reserva.'}
+  catch(e){if(vivo())msg.textContent=e.message==='sin-texto'?'Ese PDF es una imagen y no lo puedo leer: subí una captura de pantalla.':navigator.onLine?'No pude leer esa imagen. Probá con otra captura o pegá el texto de la reserva.':'Sin conexión: el lector necesita internet la primera vez. Podés pegar el texto de la reserva.'}
 }
 function scanAplicar(r){
   const t=trip(),el=$('#dlg form').elements,ok=[],falta=[];
@@ -830,6 +831,8 @@ function scanAplicar(r){
   if(parte!==2)set(['checkin'],r.checkin);
   set(['fechaFin'],r.fechaFin);set(['horaFin'],r.horaFin);
   if(r.escalas){if(r.escalas.length){escPintar(r.escalas);ok.push(r.escalas.length>1?r.escalas.length+' escalas':'escala')}}
+  if(el.codigo&&r.codigo){const y=el.codigo.value.trim();if(!y.includes(r.codigo)){el.codigo.value=parte===2&&y?y+' / '+r.codigo:r.codigo;el.codigo.classList.add('auto')}ok.push('número de reserva')}
+  scanRes=r.agNom?{agNom:r.agNom,agCod:r.agCod||'',...(r.agOjo?{agOjo:true}:{})}:null;if(scanRes)ok.push('agencia');
   scanTar=r.tarifas||[];
   set(['_prov','proveedor'],r.empresa,'empresa');set(['_precio','precio'],r.precio,'precio');
   if(r.precio!=null)set(['_mon','moneda'],r.moneda);
@@ -848,15 +851,15 @@ function itemForm(t,clase,it,ini){
       {k:'origen',l:'Desde',req:1,half:1,ph:'Ciudad'},{k:'destino',l:'Hasta',req:1,half:1,ph:'Ciudad'},
       {k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora de salida',type:'time',half:1},
       {k:'fechaFin',l:'Llega el',type:'date',half:1},{k:'horaFin',l:'Hora de llegada',type:'time',half:1},
-      {k:'escalas',l:'Escalas (si no es directo)',type:'escalas'},{k:'checkin',l:'El check-in abre el (solo vuelos, opcional)',type:'date'},{k:'codigo',l:'Código de reserva (opcional)',ph:'Ej. AB12CD'}],
-    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'codigo',l:'Código de reserva (opcional)'},{k:'direccion',type:'lugar',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
+      {k:'escalas',l:'Escalas (si no es directo)',type:'escalas'},{k:'checkin',l:'El check-in abre el (solo vuelos, opcional)',type:'date'},{k:'codigo',l:'Número de reserva',ph:'Ej. AB12CD (está en el correo de confirmación)'}],
+    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'codigo',l:'Número de reserva (opcional)'},{k:'direccion',type:'lugar',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
     actividad:[{k:'nombre',l:'Actividad',req:1,ph:'Ej. Excursión a las Salinas'},{k:'ciudad',l:'Ciudad'},{k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora',type:'time',half:1}]}[clase];
   const f=[...base,{k:'estado',l:'Estado',type:'select',opts:ESTADOS.map(e=>[e,e]),def:'idea',half:1},
     {k:'paga',l:'Se paga',type:'select',opts:[['','Automático'],['antes','Antes de salir'],['viaje','Durante el viaje']],half:1},
     {k:'porPersona',l:'Los precios que cargo son por persona',type:'checkbox',def:clase!=='hospedaje'},{k:'notas',l:'Notas',type:'textarea'}];
   if(!it||(clase!=='actividad'&&!it.opciones.length))f.push({k:'_prov',l:clase==='hospedaje'?'Primer lugar a comparar (opcional)':'Empresa o sitio (opcional)',ph:clase==='hospedaje'?'Ej. Hostel La Posta':'Ej. Flecha Bus'},
     {k:'_precio',l:'Precio',type:'number',half:1},{k:'_mon',l:'Moneda',type:'select',opts:monOpts,def:t.moneda,half:1},{k:'_link',l:'Enlace (opcional)',ph:'https://…'});
-  const def=it||{fecha:t.desde||'',porPersona:clase!=='hospedaje',...ini};scanTar=[];scanArch=[];scanFijo=!!(it&&it.par);
+  const def=it||{fecha:t.desde||'',porPersona:clase!=='hospedaje',...ini};scanRes=null;scanTar=[];scanArch=[];scanFijo=!!(it&&it.par);
   openForm((it?'Editar ':'Nuevo ')+clase,f,def,o=>{
     // con escalas, el día de llegada sale de los horarios
     if(clase==='tramo'&&o.escalas.length&&o.fecha&&o.hora&&o.horaFin){const min=addDays(o.fecha,Pasaje.saltos([o.hora,...o.escalas.flatMap(e=>[e.llega,e.sale]),o.horaFin]));if(!o.fechaFin||o.fechaFin<min)o.fechaFin=min}
@@ -865,7 +868,7 @@ function itemForm(t,clase,it,ini){
       if(i>=0){ps[i].ciudad=o.destino;if(i)ps[i-1].ciudad=o.origen;else r.salida=o.origen}
     }
     if(it&&it.destino!==o.destino)delete it.sinHosp;
-    const n=it?Object.assign(it,o):{id:uid(),clase,opciones:[],elegida:null,...o};if(it)delete it.auto;
+    const n=it?Object.assign(it,o):{id:uid(),clase,opciones:[],elegida:null,...o};if(it)delete it.auto;if(scanRes)Object.assign(n,scanRes);
     if(scanArch.length){n.conDoc=true;const fs=scanArch;(async()=>{for(const f of fs)await Docs.agregar(n.id,f);render()})().catch(()=>globo('No pude guardar la captura en el celular.'))} // la captura queda a mano sin internet
     if(!('_precio' in o))return;
     if(o._precio!=null){n.opciones.push({id:uid(),proveedor:o._prov,precio:o._precio,moneda:o._mon,link:o._link,nota:(scanTar.find(x=>x.precio===o._precio)||{}).nota||''});
@@ -916,7 +919,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
@@ -927,7 +930,7 @@ const A={
   editTrip(){tripForm(trip());return false},
   dup(d){const t=S.trips.find(x=>x.id===d.id),n=JSON.parse(JSON.stringify(t));n.id=uid();n.nombre=t.nombre+' (copia)';n.gastos=[];
     const ids={};n.items.forEach(i=>ids[i.id]=uid());
-    n.items.forEach(i=>{i.id=ids[i.id];if(i.de)i.de=ids[i.de];if(i.eqDe)i.eqDe=ids[i.eqDe];delete i.checkin;delete i.checkinHecho;delete i.codigo;delete i.conDoc;i.estado='idea';delete i.pagoEl;delete i.paga;delete i.forma;delete i.cobro});delete n.prep;S.trips.push(n)},
+    n.items.forEach(i=>{i.id=ids[i.id];if(i.de)i.de=ids[i.de];if(i.eqDe)i.eqDe=ids[i.eqDe];delete i.checkin;delete i.checkinHecho;delete i.codigo;delete i.apellido;delete i.agNom;delete i.agCod;delete i.agOjo;delete i.conDoc;i.estado='idea';delete i.pagoEl;delete i.paga;delete i.forma;delete i.cobro});delete n.prep;S.trips.push(n)},
   delTrip(d){const t=S.trips.find(x=>x.id===d.id);if(confirm(`¿Borrar el viaje «${t.nombre}» con todos sus datos?`)){Docs.quitarDe(t.items.map(i=>i.id));Nube.salir(d.id);S.trips=S.trips.filter(x=>x.id!==d.id)}},
   addItem(d){itemForm(trip(),d.id);return false},
   editItem(d){const it=item(d.id);itemForm(trip(),it.clase,it);return false},
@@ -989,7 +992,7 @@ const A={
     S.trips.push(t);abrirViaje(t.id)},
 };
 const C={
-  ...C_USO,
+  ...C_USO,...C_RES,
   foto(el){const f=el.files[0];el.value='';scanFoto(f)},
   cm(el){S.conv.m=el.value;save();updConv()},
   cd(el){S.conv.de=el.value;save();updConv()},
