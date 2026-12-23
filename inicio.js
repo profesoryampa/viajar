@@ -84,7 +84,7 @@ function bPendientes(t,s){
 function vMapa(t,s){
   const [a,b]=encabezado(t,s),svg=mapaSvg(t);
   return `<div class="card hero ancho port"><div><div class="gran">${a}</div><div class="mute">${b}</div><div id="hoyClima" class="small"></div></div>${svg||'<div class="small mute">Ubicando las ciudades en el mapa…</div>'}</div>
-    ${bProximo(t,s)}${bDormir(t,s)}${bActividades(t)}${bPendientes(t,s)}${bPlata(t,s)}`;
+    ${bProximo(t,s)}${bDormir(t,s)}${bActividades(t)}${bRevisor(t)}${bPendientes(t,s)}${bPlata(t,s)}`;
 }
 function vLinea(t,s){
   const [a,b]=encabezado(t,s),ab=V.par;
@@ -94,14 +94,14 @@ function vLinea(t,s){
     return `<li class="${p.est}"><button class="fila pdr" data-a="parada" data-id="${i}" aria-expanded="${op}"><span class="grow"><b>${h(p.ciudad)}</b><span class="mute small sub">${p.est==='act'&&s.etapa==='durante'&&!s.enCurso?'Están acá · ':''}${ds}</span>${al.length&&p.est!=='hecho'?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span><span class="fl">${op?'▴':'▾'}</span></button>
       ${op?`<div class="pdet">${p.llega?f('verItem',p.llega.id,TIPOS[p.llega.tipo].split(' ')[0],p.llega.hora?`Desde ${h(p.llega.origen)}, ${p.llega.hora}${llegada(p.llega).hora?' → '+llegada(p.llega).hora:''}`:`Desde ${h(p.llega.origen)}, sin horario`):''}${p.hosp?f('verItem',p.hosp.id,'🛏️','Hospedaje'):''}${f('verCiudad',p.ciudad,'🏙️','Clima, mapa y transporte')}</div>`:''}</li>`}).join('');
   return `<div class="card hero ancho"><div class="gran">${a}</div><div class="mute">${b}</div><div id="hoyClima" class="small"></div></div>
-    <div class="card"><div class="eti">Recorrido</div><ol class="linea">${li}</ol></div><div class="pila">${bProximo(t,s)}${bDormir(t,s)}${bActividades(t)}${bPendientes(t,s)}${bPlata(t,s)}</div>`;
+    <div class="card"><div class="eti">Recorrido</div><ol class="linea">${li}</ol></div><div class="pila">${bProximo(t,s)}${bDormir(t,s)}${bActividades(t)}${bRevisor(t)}${bPendientes(t,s)}${bPlata(t,s)}</div>`;
 }
 function vAccesos(t,s){
   const [a,b]=encabezado(t,s),it=s.enCurso||s.prox,c=conf().acc;
   return `<div class="card hero ancho"><div class="small">${a} · ${b}</div><div id="hoyClima" class="small"></div>
       ${it?`<div class="eti" style="margin-top:10px">${s.enCurso?'Viajando ahora':'Próximo viaje · '+cuandoTxt(it)}</div><div class="gran">${itemTitle(it)}</div>${horasHtml(it)}${s.enCurso?'':`<div id="hoyTras" data-id="${it.id}" class="small"></div>`}${alertas(t,it).slice(0,2).map(x=>`<div class="alerta">⚠️ ${x}</div>`).join('')}`:`<div class="gran">No quedan viajes cargados</div>`}</div>
     ${c.length?`<div class="accs ancho">${ACCESOS.filter(x=>c.includes(x[0])).map(([k,i,l])=>`<button data-a="acceso" data-id="${k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div>`:''}
-    ${bActividades(t)}${bPendientes(t,s)}${bPlata(t,s)}`;
+    ${bActividades(t)}${bRevisor(t)}${bPendientes(t,s)}${bPlata(t,s)}`;
 }
 function tabHoy(t){
   if(!t.items.length)return `<div class="card empty"><div style="font-size:42px">🗺️</div><p>Empecemos por el recorrido: de dónde salen, por dónde pasan y a dónde llegan.</p><button class="primary" data-a="tab" data-id="recorrido">Armar el recorrido</button></div>`;

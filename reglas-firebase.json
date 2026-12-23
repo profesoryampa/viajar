@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "viajes": {
+      "$id": {
+        ".read": "$id.length === 32",
+        ".write": "$id.length === 32 && (!newData.exists() || (newData.child('v').isNumber() && newData.child('v').val() === (data.child('v').exists() ? data.child('v').val() : 0) + 1 && newData.child('d').isString() && newData.child('d').val().length < 2000000))"
+      }
+    }
+  }
+}

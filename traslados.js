@@ -73,7 +73,8 @@ async function calcular(t,it){
 
 /* ---- Check-in ---- */
 const AERO=[[/jetsmart|\b(JA|WJ|JZ) ?\d{3,4}\b/i,'JetSMART',72],[/latam|\b(LA|JJ|LP) ?\d{3,4}\b/i,'LATAM',48],[/aerol[ií]neas argentinas|\bAR ?\d{4}\b/i,'Aerolíneas Argentinas',24]];
-function checkin(it,ahora=new Date()){
+// «ahora» es la hora de reloj en la ciudad de salida, para comparar con los horarios del pasaje
+function checkin(it,ahora=ahoraEn(it.origen)){
   if(it.tipo!=='avion'||it.clase!=='tramo'||!it.fecha)return null;
   const vuelo=new Date(it.fecha+'T'+(it.hora||'12:00')+':00');if(vuelo<ahora)return null;
   const tx=(it.notas||'')+' '+it.opciones.map(o=>o.proveedor).join(' '),a=AERO.find(x=>x[0].test(tx));
@@ -82,5 +83,5 @@ function checkin(it,ahora=new Date()){
   else{abre=new Date(vuelo-(a?a[2]:48)*36e5);fuente=a?`${a[1]}: ${a[2]} h antes`:'suele abrir 48 h antes; confirmalo con la aerolínea'}
   return {abre,vuelo,fuente,soloDia:!!it.checkin,emp:a?a[1]:'',abierto:ahora>=abre,hecho:!!it.checkinHecho,dias:Math.round((new Date(abre).setHours(12,0,0,0)-new Date(ahora).setHours(12,0,0,0))/864e5)};
 }
-return {calcular,checkin,internacional};
+return {calcular,checkin,internacional,lugar,EST,ANT};
 })();

@@ -125,7 +125,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .mapa{display:block;width:100%;max-height:52vh;margin-top:6px} .mapa path{fill:none;stroke:var(--acc);stroke-width:2.5} .mapa path.fut{opacity:.5} .mapa .pt{cursor:pointer} .mapa circle{fill:var(--acc)} .mapa .fut circle{fill:var(--card);stroke:var(--acc);stroke-width:2} .mapa .act circle{fill:var(--sun)} .mapa .pt circle.toc{fill:transparent;stroke:none} .mapa text{font-size:13px;font-weight:600;fill:var(--ink)}
 .linea{list-style:none;margin:0;padding:0} .linea li{position:relative;padding-left:28px} .linea li:before{content:"";position:absolute;left:4px;top:20px;width:9px;height:9px;border-radius:50%;border:2px solid var(--acc);background:var(--card);z-index:1} .linea li:not(:last-child):after{content:"";position:absolute;left:9.5px;top:32px;bottom:-20px;width:2px;background:var(--line)} .linea .hecho:before{background:var(--acc)} .linea .act:before{background:var(--sun);border-color:var(--sun)} .linea .hecho .pdr{opacity:.7} .linea li:first-child .pdr{border-top:0} .pdet{padding-bottom:8px} .pdet .fila{padding:8px 2px;min-height:44px}
 .hero .mute{color:inherit;opacity:.85} .hero .alerta{margin-top:6px}
-.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)}
+.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 .scan{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;background:var(--acc-soft)}
 .scan textarea{margin:6px 0} .scan details{margin-top:8px} .scan summary{cursor:pointer}
 #scanMsg{margin-top:8px} #scanMsg:empty{display:none}
@@ -151,6 +151,9 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="consejos.js"></script>
 <script src="inicio.js"></script>
 <script src="uso.js"></script>
+<script src="revisor.js"></script>
+<script src="offline.js"></script>
+<script src="compartir.js"></script>
 <script>
 /* ============ Estado ============ */
 const LS='viajar.v1';
@@ -161,7 +164,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 let S=Object.assign({trips:[],rates:null,dolar:null,tipoARS:'tarjeta',manualARS:null,geo:{},conv:{m:10000,de:'ARS',a:'USD'}},
   (()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return {}}})());
 let V={view:'home',tripId:null,tab:'hoy',city:null,ab:new Set(),pas:false}; // ab: tarjetas abiertas del itinerario
-const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const save=()=>{localStorage.setItem(LS,JSON.stringify(S));Nube.aviso()};
 const trip=()=>S.trips.find(t=>t.id===V.tripId);
 
 const MONEDAS={ARS:'Peso argentino',USD:'Dólar',EUR:'Euro',BRL:'Real',CLP:'Peso chileno',UYU:'Peso uruguayo',PYG:'Guaraní',BOB:'Boliviano',PEN:'Sol',COP:'Peso colombiano',MXN:'Peso mexicano',GBP:'Libra'};
@@ -248,6 +251,10 @@ const TRANSPORTE=[
  {k:['montevideo'],medios:'Ómnibus urbanos',pago:'Tarjeta STM (más barato y permite combinaciones) o efectivo arriba del ómnibus.',apps:'Cómo ir, Moovit'},
  {k:['rio de janeiro','río de janeiro','rio'],medios:'Metro, VLT (tranvía), BRT y ómnibus',pago:'Tarjeta Jaé o Riocard Mais según el medio; el metro acepta tarjeta contactless directo en el molinete.',apps:'Google Maps, Moovit'},
  {k:['sao paulo','são paulo','san pablo'],medios:'Metro, trenes CPTM y ómnibus',pago:'Bilhete Único o tarjeta TOP; en el metro también boleto QR. Los ómnibus aceptan efectivo.',apps:'Google Maps, Moovit'},
+ {k:['iquique'],medios:'Micros y taxis colectivos',pago:'Lleven efectivo en pesos chilenos y pregunten la tarifa antes de subir: no encontré una tarifa ni un medio de pago oficial actualizado.',apps:'Uber, Google Maps'},
+ {k:['arica'],medios:'Micros y taxis colectivos',pago:'En las micros se implementó en 2026 el pago con tarjeta y código QR (Kupos). Lleven también efectivo para los colectivos y confirmen la tarifa.',apps:'Google Maps'},
+ {k:['tacna'],medios:'Combis, micros y taxis',pago:'Lleven soles en monedas. En 2026 el pasaje urbano rondaba S/ 1 a S/ 1,50. En los taxis sin app, acuerden el precio antes de subir.',apps:'Uber, Google Maps'},
+ {k:['arequipa'],medios:'Buses del SIT, combis y taxis',pago:'Lleven soles en monedas. En 2026 el pasaje iba de S/ 1 a S/ 1,30 según la empresa, con pedidos de aumento. De noche conviene pedir taxi por app.',apps:'Uber, inDrive, Google Maps'},
  {k:['lima'],medios:'Metropolitano, corredores, Metro y combis',pago:'Tarjeta recargable para Metropolitano y corredores; el Metro usa su propia tarjeta. Las combis se pagan en efectivo.',apps:'Google Maps, Moovit'},
  {k:['la paz'],medios:'Mi Teleférico, PumaKatari y minibuses',pago:'Teleférico: boleto en efectivo en la estación o tarjeta recargable. Minibuses: efectivo, con cambio chico.',apps:'Google Maps'},
  {k:['bogota','bogotá'],medios:'TransMilenio y buses SITP',pago:'Tarjeta TuLlave (se compra y carga en estaciones). No se paga en efectivo.',apps:'TransMiApp, Moovit'},
@@ -271,7 +278,7 @@ async function geocode(name){
   const j=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${enc(ciudad)}&count=8&language=es`).then(r=>r.json());
   const rs=j.results||[];if(!rs.length)return null;
   const r=(pais&&rs.find(x=>norm(x.country).includes(norm(pais))||norm(x.admin1).includes(norm(pais))))||rs[0];
-  S.geo[key]={lat:r.latitude,lon:r.longitude,nombre:r.name,pais:r.country||'',reg:r.admin1||''};save();return S.geo[key];
+  S.geo[key]={lat:r.latitude,lon:r.longitude,nombre:r.name,pais:r.country||'',reg:r.admin1||'',tz:r.timezone||''};save();return S.geo[key];
 }
 const wxCache={};
 async function weather(g){
@@ -293,6 +300,7 @@ async function climaHistorico(g,t){
 /* ============ Vistas ============ */
 let ultPant='';
 function render(){
+  revMemo=null;
   const t=trip();if(t&&V.view==='trip'){fijarPagos(t);if(t.ruta)syncRuta(t);save()}
   $('#nav').innerHTML=`<button data-a="home" class="${V.view==='home'?'on':''}">Mis viajes</button>`+(t?'':`<button data-a="goConv" class="${V.view==='conv'?'on':''}">💱 Conversor</button><button data-a="goCons" class="${V.view==='cons'?'on':''}">🧭 Consejos</button>`);
   $('#app').innerHTML=V.view==='conv'?viewConv():V.view==='cons'?`<h1>Consejos para viajar gastando menos</h1>${consejosHtml(null)}`:(t&&V.view==='trip')?viewTrip(t):viewHome();
@@ -318,12 +326,12 @@ function viewHome(){
   ${S.trips.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><div style="font-size:42px">🎒</div><p>Todavía no hay viajes.</p>
     <div class="row" style="justify-content:center"><button class="primary" data-a="newTrip">Crear mi primer viaje</button><button data-a="demo">Ver un viaje de ejemplo</button></div></div>`}
   <div class="row small mute" style="margin-top:18px"><span>Los datos se guardan en este dispositivo.</span>
-    <button data-a="export">Exportar copia</button><button data-a="import">Importar copia</button></div>`;
+    <button data-a="export">Exportar copia</button><button data-a="import">Importar copia</button>${nubeUrl()?'<button data-a="unirme">👥 Unirme a un viaje</button>':''}</div>`;
 }
 const barCls=(x,p)=>!p?'':x>p?'over':x>p*.85?'warn':'';
 function viewTrip(t){
-  const tabs={hoy:tabHoy,itinerario:tabItin,gastos:tabGastos,ciudades:tabCiudades,mas:tabMas,recorrido:tabRuta,resumen:tabResumen,consejos:consejosHtml};
-  const sub={recorrido:'Recorrido',resumen:'Presupuesto',consejos:'Consejos'}[V.tab],ed=['mas','recorrido','resumen'].includes(V.tab);
+  const tabs={hoy:tabHoy,itinerario:tabItin,gastos:tabGastos,ciudades:tabCiudades,mas:tabMas,recorrido:tabRuta,resumen:tabResumen,consejos:consejosHtml,revisor:tabRevisor,offline:tabOffline,juntos:tabJuntos};
+  const sub={recorrido:'Recorrido',resumen:'Presupuesto',consejos:'Consejos',revisor:'Revisor del viaje',offline:'Usar sin internet',juntos:'Viajar juntos'}[V.tab],ed=['mas','recorrido','resumen'].includes(V.tab);
   return `${sub?'<button class="ghost" data-a="tab" data-id="mas">‹ Más</button>':''}<div class="row" style="margin-bottom:12px"><div class="grow"><h1>${sub||h(t.nombre)}</h1>
     <div class="mute small">${sub?h(t.nombre)+' · ':''}${t.desde?fDate(t.desde)+' → '+fDate(t.hasta,{day:'numeric',month:'short',year:'numeric'})+' · '+(nDias(t.desde,t.hasta)+1)+' días':'Sin fechas'}${t.viajeros.length?' · '+h(t.viajeros.join(', ')):''}</div></div>
     ${ed?'<button data-a="editTrip">Editar viaje</button>':''}</div>
@@ -530,7 +538,7 @@ function chkHtml(it){
 }
 const icsF=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
 const chkHoraAviso=c=>{const d=new Date(c.abre);if(c.soloDia)d.setHours(9);return d};
-function calLink(it,c){const a=chkHoraAviso(c),b=new Date(+a+18e5);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(`Hacer check-in ${it.origen} → ${it.destino}`)}&dates=${icsF(a)}/${icsF(b)}&details=${enc(`${it.notas||''} · Vuelo ${fDia(c.vuelo)} ${it.hora||''}`)}`}
+function calLink(it,c){const a=aReal(chkHoraAviso(c),it.origen),b=new Date(+a+18e5);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(`Hacer check-in ${it.origen} → ${it.destino}`)}&dates=${icsZ(a)}/${icsZ(b)}&details=${enc(`${it.notas||''} · Vuelo ${fDia(c.vuelo)} ${it.hora||''}`)}`}
 // Avisos de check-in arriba de todo: abierto, o que abre en los próximos 3 días
 function avisosChk(ts){
   return ts.flatMap(t=>t.items.map(it=>({t,it,c:Traslados.checkin(it)}))).filter(x=>x.c&&!x.c.hecho&&(x.c.abierto||x.c.dias<=3)).sort((a,b)=>a.c.vuelo-b.c.vuelo)
@@ -630,12 +638,12 @@ async function loadTras(t){
 // Archivo de calendario con todos los avisos: apertura de check-in y hora de salir
 async function recordatorios(t){
   const ev=[],x=s=>String(s).replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
-  const add=(id,ini,tit,det,al)=>ev.push('BEGIN:VEVENT',`UID:${id}@viajar`,`DTSTAMP:${icsF(new Date())}`,`DTSTART:${icsF(ini)}`,`DTEND:${icsF(new Date(+ini+18e5))}`,`SUMMARY:${x(tit)}`,`DESCRIPTION:${x(det)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${x(tit)}`,`TRIGGER:-PT${al}M`,'END:VALARM','END:VEVENT');
+  const add=(id,ini,tit,det,al)=>ev.push('BEGIN:VEVENT',`UID:${id}@viajar`,`DTSTAMP:${icsZ(new Date())}`,`DTSTART:${icsZ(ini)}`,`DTEND:${icsZ(new Date(+ini+18e5))}`,`SUMMARY:${x(tit)}`,`DESCRIPTION:${x(det)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${x(tit)}`,`TRIGGER:-PT${al}M`,'END:VALARM','END:VEVENT');
   for(const it of sorted(t.items)){
     if(it.clase!=='tramo'||URBANO.includes(it.tipo)||!it.fecha||it.fecha<hoy())continue;
-    const c=Traslados.checkin(it);if(c&&!c.hecho&&!c.abierto)add(it.id+'-c',chkHoraAviso(c),`Hacer check-in ${it.origen} → ${it.destino}`,`${it.notas||''} Vuelo ${fDia(c.vuelo)} ${it.hora||''}`,0);
+    const c=Traslados.checkin(it);if(c&&!c.hecho&&!c.abierto)add(it.id+'-c',aReal(chkHoraAviso(c),it.origen),`Hacer check-in ${it.origen} → ${it.destino}`,`${it.notas||''} Vuelo ${fDia(c.vuelo)} ${it.hora||''}`,0);
     if(it.hora){let p=null;try{p=await Traslados.calcular(t,it)}catch{}
-      if(p&&p.salir&&!p.pegado)add(it.id+'-s',p.salir,`Salir hacia ${p.est.txt}`,`${it.origen} → ${it.destino} a las ${it.hora}. Unos ${enHoras(p.min)} en auto desde ${p.desde.txt}. ${it.notas||''}`,60)}
+      if(p&&p.salir&&!p.pegado)add(it.id+'-s',aReal(p.salir,it.origen),`Salir hacia ${p.est.txt}`,`${it.origen} → ${it.destino} a las ${it.hora}. Unos ${enHoras(p.min)} en auto desde ${p.desde.txt}. ${it.notas||''}`,60)}
   }
   return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Viajar gasolero//ES',...ev,'END:VCALENDAR'].join('\r\n'):null;
 }
@@ -679,7 +687,7 @@ function tabCiudades(t){
   <div class="card"><h3>Cómo llegar</h3>
     <div class="f2"><input id="rDesde" placeholder="Desde (ej. aeropuerto, terminal, hostel)"><input id="rHasta" placeholder="Hasta (ej. centro, museo)"></div>
     <div class="row" style="margin-top:8px"><button class="primary" data-a="ruta" data-id="transit">🚇 En transporte público</button><button data-a="ruta" data-id="walking">🚶 A pie</button><button data-a="ruta" data-id="driving">🚕 En auto / Uber</button></div>
-    <div id="map"></div><div class="small mute" style="margin-top:6px">El mapa muestra líneas de subte, tren y bus. Las rutas se abren en Google Maps.</div></div>`;
+    <div id="map"></div><button style="margin-top:8px" data-a="dondeEstoy">📍 ¿Dónde estoy?</button><div class="small mute" style="margin-top:6px">El mapa muestra líneas de subte, tren y bus. Las rutas se abren en Google Maps.</div></div>`;
 }
 let map=null;
 async function loadCity(t){
@@ -693,6 +701,7 @@ async function loadCity(t){
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
     const tp=L.tileLayer('https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png',{maxZoom:18,attribution:'Mapa: memomaps.de CC-BY-SA · datos © OpenStreetMap'});
     tp.addTo(map);L.control.layers({'Transporte público':tp,'Calles':osm}).addTo(map);L.marker([g.lat,g.lon]).addTo(map).bindPopup(g.nombre);
+    capasCiudad(t,c,g,map).catch(()=>{});
   }
   try{
     const w=await weather(g);if(!still())return;
@@ -906,7 +915,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,
+  ...A_USO,...A_REV,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
@@ -918,7 +927,7 @@ const A={
   dup(d){const t=S.trips.find(x=>x.id===d.id),n=JSON.parse(JSON.stringify(t));n.id=uid();n.nombre=t.nombre+' (copia)';n.gastos=[];
     const ids={};n.items.forEach(i=>ids[i.id]=uid());
     n.items.forEach(i=>{i.id=ids[i.id];if(i.de)i.de=ids[i.de];if(i.eqDe)i.eqDe=ids[i.eqDe];delete i.checkin;delete i.checkinHecho;delete i.codigo;delete i.conDoc;i.estado='idea';delete i.pagoEl;delete i.paga});delete n.prep;S.trips.push(n)},
-  delTrip(d){const t=S.trips.find(x=>x.id===d.id);if(confirm(`¿Borrar el viaje «${t.nombre}» con todos sus datos?`)){Docs.quitarDe(t.items.map(i=>i.id));S.trips=S.trips.filter(x=>x.id!==d.id)}},
+  delTrip(d){const t=S.trips.find(x=>x.id===d.id);if(confirm(`¿Borrar el viaje «${t.nombre}» con todos sus datos?`)){Docs.quitarDe(t.items.map(i=>i.id));Nube.salir(d.id);S.trips=S.trips.filter(x=>x.id!==d.id)}},
   addItem(d){itemForm(trip(),d.id);return false},
   editItem(d){const it=item(d.id);itemForm(trip(),it.clase,it);return false},
   delItem(d){if(confirm(item(d.id).ord!=null?'¿Borrar los datos cargados? El lugar sigue en el recorrido, pendiente de completar.':'¿Borrar este elemento del itinerario?')){Docs.quitarDe([d.id]);trip().items=trip().items.filter(x=>x.id!==d.id)}},
@@ -1006,7 +1015,9 @@ $('#file').addEventListener('change',async e=>{
 // Si hay un viaje en curso o quedó uno abierto, se entra directo a «Hoy»
 {const f=hoy(),x=S.trips.find(t=>t.desde&&t.desde<=f&&(t.hasta||t.desde)>=f)||S.trips.find(t=>t.id===S.ult);if(x)abrirViaje(x.id)}
 render();
-Docs.cargar().then(()=>{if(!$('#dlg').open)render()}).catch(()=>{});
+Promise.allSettled([Docs.cargar(),Mapas.cargar()]).then(()=>{if(!$('#dlg').open)render()});
+Nube.arrancar();
+const verInvitacion=()=>{if(nubeUrl()&&location.hash.startsWith('#unir=')){const x=location.hash;history.replaceState(null,'',location.pathname);unirse(x)}};verInvitacion();addEventListener('hashchange',verInvitacion);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // pide al navegador que no borre los datos
 if(!S.rates||Date.now()-S.rates.t>6*36e5)refreshRates().then(ok=>{if(ok&&!$('#dlg').open)render()});
