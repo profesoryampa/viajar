@@ -65,6 +65,8 @@ a{color:var(--acc)}
 .empty{text-align:center;padding:36px 14px;color:var(--mute)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px;width:min(520px,94vw);max-height:92vh}
 dialog{overflow-x:hidden}
+.lug .row{margin-top:8px} .lug .row button{font-size:13px;padding:7px 10px} .lugMsg:not(:empty),.lugAyuda{margin-top:6px} .lugMap{height:260px;margin-top:10px;border-radius:12px;z-index:0}
+.sug{border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden} .sug[hidden]{display:none} .sug button{display:block;width:100%;text-align:left;border:0;border-radius:0;white-space:normal;padding:10px 12px} .sug button+button{border-top:1px solid var(--line)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 form label{display:block;font-size:13px;color:var(--mute);margin:9px 0 3px}
 form .chk{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--ink);font-size:14px} form .chk input{width:auto}
@@ -159,6 +161,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="escalas.js"></script>
 <script src="pagos.js"></script>
 <script src="subte.js"></script>
+<script src="lugares.js"></script>
 <script>
 /* ============ Estado ============ */
 const LS='viajar.v1';
@@ -756,6 +759,7 @@ function openForm(title,fields,vals,onSave,top=''){
   const fld=f=>{const v=vals[f.k]??f.def??'';
     if(f.type==='checkbox')return `<label class="chk"><input type="checkbox" name="${f.k}" ${v?'checked':''}> ${f.l}</label>`;
     if(f.type==='escalas')return `<div><label>${f.l}</label><div id="escs">${(vals[f.k]||[]).map(escFila).join('')}</div><button type="button" data-a="escAdd">+ Agregar escala</button></div>`;
+    if(f.type==='lugar')return lugarCampo(f,v,vals[f.k+'Pos']);
     const inp=f.type==='select'?`<select name="${f.k}">${f.opts.map(([a,b])=>`<option value="${h(a)}" ${a===v?'selected':''}>${h(b)}</option>`).join('')}</select>`
       :f.type==='textarea'?`<textarea name="${f.k}" rows="2">${h(v)}</textarea>`
       :`<input name="${f.k}" type="${f.type||'text'}" value="${h(v)}" ${f.req?'required':''} ${f.type==='number'?'step="any" min="0" inputmode="decimal"':''} placeholder="${h(f.ph||'')}">`;
@@ -764,7 +768,7 @@ function openForm(title,fields,vals,onSave,top=''){
   while(i<fields.length){if(fields[i].half&&fields[i+1]&&fields[i+1].half){html+=`<div class="f2">${fld(fields[i])}${fld(fields[i+1])}</div>`;i+=2}else html+=fld(fields[i++])}
   dlg.innerHTML=`<form><h2>${h(title)}</h2>${top}${html}<div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`;
   dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const o={},el=e.target.elements;
-    fields.forEach(f=>{if(f.type==='escalas'){o[f.k]=escLeer().filter(e=>e.ciudad);return}const x=el[f.k];o[f.k]=f.type==='checkbox'?x.checked:f.type==='number'?(x.value===''?null:+x.value):x.value.trim()});
+    fields.forEach(f=>{if(f.type==='escalas'){o[f.k]=escLeer().filter(e=>e.ciudad);return}const x=el[f.k];if(f.type==='lugar')o[f.k+'Pos']=x.value.trim()?lugPos(x.closest('.lug')):null;o[f.k]=f.type==='checkbox'?x.checked:f.type==='number'?(x.value===''?null:+x.value):x.value.trim()});
     const luego=onSave(o);save();dlg.close();render();if(typeof luego==='function')luego()};
   if(!dlg.open)dlg.showModal();
 }
@@ -845,7 +849,7 @@ function itemForm(t,clase,it,ini){
       {k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora de salida',type:'time',half:1},
       {k:'fechaFin',l:'Llega el',type:'date',half:1},{k:'horaFin',l:'Hora de llegada',type:'time',half:1},
       {k:'escalas',l:'Escalas (si no es directo)',type:'escalas'},{k:'checkin',l:'El check-in abre el (solo vuelos, opcional)',type:'date'},{k:'codigo',l:'Código de reserva (opcional)',ph:'Ej. AB12CD'}],
-    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'codigo',l:'Código de reserva (opcional)'},{k:'direccion',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
+    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'codigo',l:'Código de reserva (opcional)'},{k:'direccion',type:'lugar',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
     actividad:[{k:'nombre',l:'Actividad',req:1,ph:'Ej. Excursión a las Salinas'},{k:'ciudad',l:'Ciudad'},{k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora',type:'time',half:1}]}[clase];
   const f=[...base,{k:'estado',l:'Estado',type:'select',opts:ESTADOS.map(e=>[e,e]),def:'idea',half:1},
     {k:'paga',l:'Se paga',type:'select',opts:[['','Automático'],['antes','Antes de salir'],['viaje','Durante el viaje']],half:1},
@@ -912,7 +916,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
@@ -961,7 +965,7 @@ const A={
   escDel(d,el){el.closest('.escr').remove();return false},
   chkHecho(d){const t=S.trips.find(x=>x.id===(d.t||V.tripId)),it=t.items.find(x=>x.id===d.id);if(it.checkinHecho)delete it.checkinHecho;else it.checkinHecho=true},
   trasEdit(d){const it=item(d.id);openForm('¿De dónde salen?',[
-    {k:'partida',l:`Dirección o lugar en ${it.origen}`,ph:'Vacío: hospedaje o zona céntrica'},
+    {k:'partida',type:'lugar',ciudad:it.origen,l:`Dirección o lugar en ${it.origen}`,ph:'Escriban o peguen de Google Maps'},
     {k:'lugarSale',l:it.tipo==='avion'?'Aeropuerto (si no es el habitual)':'Terminal o estación (si no es la habitual)',ph:'Vacío: la habitual'}],it,o=>{Object.assign(it,o)});return false},
   trasSumar(d,b){const t=trip(),it=item(d.id);b.disabled=true;Traslados.calcular(t,it).then(p=>{if(!p)return;const su=d.o==='subte'&&subteDe(it,p);
     const sal=su?su.sal:p.salir,f=sal?iso(new Date(sal.getFullYear(),sal.getMonth(),sal.getDate(),12)):it.fecha;

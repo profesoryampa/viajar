@@ -28,7 +28,7 @@ async function capasCiudad(t,c,g,m){
   if(s){const calles=L.layerGroup([L.polyline(s.l.c,{color:'#8a94a0',weight:1.5}),L.polyline(s.l.g,{color:'#d97706',weight:3})]);
     m.attributionControl.addAttribution('Calles © OpenStreetMap');let puesto=false;const poner=()=>{if(!puesto){puesto=true;calles.addTo(m)}};
     if(!navigator.onLine)poner();m.eachLayer(x=>x.on&&x.on('tileerror',poner))}
-  for(const x of t.items.filter(x=>x.clase==='hospedaje'&&x.direccion&&misma(x.ciudad,c))){try{const l=await Traslados.lugar(x.direccion,g);if(l&&m===map)pin(l.lat,l.lon,'🛏️',x.direccion)}catch{}}
+  for(const x of t.items.filter(x=>x.clase==='hospedaje'&&x.direccion&&misma(x.ciudad,c))){try{const l=await Traslados.donde(x,'direccion',g);if(l&&m===map)pin(l.lat,l.lon,'🛏️',x.direccion)}catch{}}
 }
 const ofi=t=>(S.offline||{})[t.id];
 let prepN=0,prepTx='';

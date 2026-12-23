@@ -110,7 +110,7 @@ const A_SUBTE={
     const c=V.city,o=$('#suOut'),x=$('#suDe').value.trim(),y=$('#suA').value.trim();if(!x||!y){o.innerHTML='<p class="neg">Completen desde y hasta.</p>';return false}
     o.innerHTML='<p class="mute">Buscando…</p>';
     (async()=>{
-      const p=async tx=>{const q=Subte.punto(c,tx);if(q)return q;const g=await geocode(Pasaje.canon(c)),l=g&&await Traslados.lugar(tx,g);return l?{...l,txt:tx,aprox:true}:null};
+      const p=async tx=>{const q=Subte.punto(c,tx);if(q)return q;const g=await geocode(Pasaje.canon(c)),hs=trip().items.find(i=>i.clase==='hospedaje'&&i.direccionPos&&i.direccion===tx&&misma(i.ciudad,c)),l=g&&await(hs?Traslados.donde(hs,'direccion',g):Traslados.lugar(tx,g));return l?{...l,txt:tx,aprox:!hs}:null};
       let a,b;try{a=await p(x);b=await p(y)}catch{if(o.isConnected)o.innerHTML='<p class="neg">Sin conexión para buscar esa dirección: elijan un lugar o una estación de la lista.</p>';return}
       if(!o.isConnected)return;
       if(!a||!b){o.innerHTML=`<p class="neg">No encontré «${h(a?y:x)}». Prueben con calle y número, o elijan una estación.</p>`;return}

@@ -31,6 +31,8 @@ async function lugar(txt,c){
   const r=(await q(txt))[0];
   m[k]=r?{lat:+r.lat,lon:+r.lon}:null;save();return m[k];
 }
+// El punto confirmado en el mapa manda; si no hay, se busca el texto
+const donde=(it,k,c)=>{const p=it[k+'Pos'];return p&&Lugares.cerca(p,c)?Promise.resolve({lat:p.lat,lon:p.lon}):lugar(it[k],c)};
 async function camino(a,b){
   const k=[a.lat,a.lon,b.lat,b.lon].map(x=>x.toFixed(4)).join(','),m=mem().ruta;if(m[k])return m[k];
   const j=await pedir(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`),r=j.routes&&j.routes[0];
@@ -59,9 +61,9 @@ async function calcular(t,it){
   const c=await ciudad(it.origen);if(!c)return null;
   const inter=await internacional(it),est=await estacion(it.origen,it.tipo,inter,c,it.lugarSale);if(!est)return null;
   let desde=null,falla='';
-  if(it.partida){const l=await lugar(it.partida,c);if(l)desde={txt:it.partida,...l,conf:true};else falla=it.partida}
+  if(it.partida){const l=await donde(it,'partida',c);if(l)desde={txt:it.partida,...l,conf:true};else falla=it.partida}
   const hs=!desde&&sorted(t.items).filter(x=>x.clase==='hospedaje'&&x.direccion&&misma(x.ciudad,it.origen)&&(!it.fecha||!x.fecha||x.fecha<=it.fecha)).pop(); // el último en esa ciudad antes de viajar
-  if(hs){const l=await lugar(hs.direccion,c);if(l)desde={txt:'Hospedaje: '+hs.direccion,...l,conf:true};else falla=falla||hs.direccion}
+  if(hs){const l=await donde(hs,'direccion',c);if(l)desde={txt:'Hospedaje: '+hs.direccion,...l,conf:true};else falla=falla||hs.direccion}
   const ant=!desde&&t.items.find(x=>x.sinHosp&&x.clase==='tramo'&&x!==it&&misma(x.destino,it.origen)&&sigue(t,x)===it);
   if(ant){const e=await estacion(it.origen,ant.tipo,await internacional(ant),c);if(e)desde={...e,conf:true,paso:ant}}
   if(!desde)desde={txt:`Zona céntrica de ${it.origen}`,lat:c.lat,lon:c.lon,conf:false};
@@ -83,5 +85,5 @@ function checkin(it,ahora=ahoraEn(it.origen)){
   else{abre=new Date(vuelo-(a?a[2]:48)*36e5);fuente=a?`${a[1]}: ${a[2]} h antes`:'suele abrir 48 h antes; confirmalo con la aerolínea'}
   return {abre,vuelo,fuente,soloDia:!!it.checkin,emp:a?a[1]:'',abierto:ahora>=abre,hecho:!!it.checkinHecho,dias:Math.round((new Date(abre).setHours(12,0,0,0)-new Date(ahora).setHours(12,0,0,0))/864e5)};
 }
-return {calcular,checkin,internacional,lugar,EST,ANT};
+return {calcular,checkin,internacional,lugar,donde,pedir,EST,ANT};
 })();
