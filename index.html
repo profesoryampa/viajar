@@ -125,7 +125,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .mapa{display:block;width:100%;max-height:52vh;margin-top:6px} .mapa path{fill:none;stroke:var(--acc);stroke-width:2.5} .mapa path.fut{opacity:.5} .mapa .pt{cursor:pointer} .mapa circle{fill:var(--acc)} .mapa .fut circle{fill:var(--card);stroke:var(--acc);stroke-width:2} .mapa .act circle{fill:var(--sun)} .mapa .pt circle.toc{fill:transparent;stroke:none} .mapa text{font-size:13px;font-weight:600;fill:var(--ink)}
 .linea{list-style:none;margin:0;padding:0} .linea li{position:relative;padding-left:28px} .linea li:before{content:"";position:absolute;left:4px;top:20px;width:9px;height:9px;border-radius:50%;border:2px solid var(--acc);background:var(--card);z-index:1} .linea li:not(:last-child):after{content:"";position:absolute;left:9.5px;top:32px;bottom:-20px;width:2px;background:var(--line)} .linea .hecho:before{background:var(--acc)} .linea .act:before{background:var(--sun);border-color:var(--sun)} .linea .hecho .pdr{opacity:.7} .linea li:first-child .pdr{border-top:0} .pdet{padding-bottom:8px} .pdet .fila{padding:8px 2px;min-height:44px}
 .hero .mute{color:inherit;opacity:.85} .hero .alerta{margin-top:6px}
-.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
+.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .tira{display:flex;gap:3px;margin:12px 0} .tira i{min-width:0;height:26px;line-height:26px;border-radius:7px;text-align:center;font-style:normal;font-size:13px;font-weight:700;background:var(--acc-soft)} .tira .viaje{background:var(--line)} .tira .libre{background:none;border:2px dashed var(--sun);line-height:22px} .dias{list-style:none;margin:0;padding:0} .dias li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .dd{width:74px;flex:none;font-size:13px;color:var(--mute);padding-top:2px} .dias .libre b{color:var(--sun)} .dias .mal b{color:var(--bad)} .rev{padding:12px 0;border-top:1px solid var(--line)} .eti+.rev{border-top:0} .sug{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-top:10px} .sug>.grow{flex:1 1 180px} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 .scan{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;background:var(--acc-soft)}
 .scan textarea{margin:6px 0} .scan details{margin-top:8px} .scan summary{cursor:pointer}
 #scanMsg{margin-top:8px} #scanMsg:empty{display:none}
@@ -152,6 +152,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="inicio.js"></script>
 <script src="uso.js"></script>
 <script src="revisor.js"></script>
+<script src="dias.js"></script>
 <script src="offline.js"></script>
 <script src="compartir.js"></script>
 <script>
@@ -310,6 +311,7 @@ function render(){
   if(V.view==='conv')updConv();
   if(t&&V.view==='trip'&&V.tab==='ciudades')loadCity(t);
   if(t&&V.view==='trip'&&V.tab==='itinerario')loadTras(t);
+  if(t&&V.view==='trip'&&V.tab==='recorrido')loadRuta(t);
 }
 function viewHome(){
   const cards=S.trips.map(t=>{const st=situacion(t),x=st.enCurso||st.prox,n=t.desde?nDias(hoy(),t.desde):null; // la plata no se muestra acá: está en Más → Presupuesto
@@ -438,7 +440,7 @@ function syncRuta(t){
     let hs=t.items.find(x=>x.clase==='hospedaje'&&!enUso.has(x)&&misma(x.ciudad,l.a));
     if(!hs){hs={id:uid(),clase:'hospedaje',auto:true,ciudad:l.a,opciones:[],elegida:null,estado:'idea',porPersona:false,notas:''};t.items.push(hs)}
     enUso.add(hs);hs.ord=i*2+1;
-    if(!hs.opciones.length&&l.fin){hs.fecha=l.fin;hs.fechaFin=addDays(l.fin,l.p.noches)}
+    if(!hs.opciones.length&&l.fin&&(!hs.fecha||!reservado(hs))){hs.fecha=l.fin;hs.fechaFin=addDays(l.fin,l.p.noches)}
   });
   t.items=t.items.filter(x=>enUso.has(x)||cargado(x));
   t.items.forEach(x=>{if(!enUso.has(x)){delete x.ord;delete x.par;delete x.pend}});
@@ -465,7 +467,7 @@ function rutaForm(t){
 const MEDIOS=Object.entries(TIPOS).filter(([k])=>!URBANO.includes(k));
 function tabRuta(t){
   if(!t.ruta)return `<div class="card empty"><div style="font-size:42px">🗺️</div><p>Primero armamos el recorrido: de dónde salen, por dónde pasan y cuál es el último lugar antes de volver.<br>Con eso se crean solos todos los tramos.</p><button class="primary" data-a="rutaNueva">Armar el recorrido</button></div>`;
-  const legs=calcRuta(t),r=t.ruta,N=r.paradas.length,listos=legs.filter(l=>l.it&&(l.it.hora||l.it.opciones.length)).length;
+  const legs=calcRuta(t),sg=sugerir(t,legs),r=t.ruta,N=r.paradas.length,listos=legs.filter(l=>l.it&&(l.it.hora||l.it.opciones.length)).length;
   const sel=(id,f,v,ops)=>`<select id="r-${f}-${id}" data-r="${f}" data-id="${id}">${ops.map(([k,n])=>`<option value="${k}" ${String(v??'')===String(k)?'selected':''}>${n}</option>`).join('')}</select>`;
   const noches=[['','¿Se quedan?'],[0,'De paso'],...Array.from({length:30},(_,i)=>[i+1,(i+1)+(i?' noches':' noche')])];
   const fila=(l,i)=>{const p=l.p,ok=l.it&&(l.it.hora||l.it.opciones.length);
@@ -475,15 +477,17 @@ function tabRuta(t){
       <div class="parada"><div class="c1"><label for="r-ciudad-${p.id}">${l.vuelta?'Vuelven a':'Ciudad'}</label><input id="r-ciudad-${p.id}" data-r="ciudad" data-id="${p.id}" value="${h(p.ciudad)}"></div>
       <div><label for="r-medio-${p.id}">Desde ${h(l.de)} en</label>${sel(p.id,'medio',p.medio,MEDIOS)}</div>
       ${l.vuelta?'':`<div><label for="r-noches-${p.id}">Estadía</label>${sel(p.id,'noches',p.noches,noches)}</div>`}</div>
+      ${sugFila(t,l,sg,legs[i+1])}
       ${l.it&&nEsc(l.it)?`<div class="small mute" style="margin-top:8px">🔀 ${escTxt(l.it)}</div>`:''}
       <div class="row small" style="margin-top:8px">${l.propio?'':`<label class="row" style="gap:6px"><input type="checkbox" style="width:auto" id="r-noct-${p.id}" data-r="noct" data-id="${p.id}" ${p.noct?'checked':''}> 🌙 Viajan de noche y llegan al otro día</label>`}
       ${!l.it?'':l.it.estado==='pagado'?'<span class="badge b-pagado right">pagado</span>':`<button class="right" data-a="yaPago" data-id="${l.it.id}">💳 Ya está pago</button>`}
       <button class="${ok?'':'primary'}" data-a="editItem" data-id="${l.it?l.it.id:''}">${ok?'✅ Pasaje cargado':'📷 Cargar pasaje'}</button></div></div>`};
-  const L=legs.libres,sinDef=r.paradas.filter(p=>p.noches==null).length,rep=r.paradas.some(p=>p.noches!==0);
+  const sinDef=r.paradas.filter(p=>p.noches==null).length;
   return `<div class="card"><h3>${[r.salida,...legs.map(l=>l.a)].map(h).join(' → ')}</h3>
     <div class="small mute">${listos} de ${legs.length} pasajes cargados${sinDef?` · falta definir la estadía en ${sinDef} lugar(es)`:''}</div>
-    ${!t.desde||!t.hasta?'<p class="small neg">Cargá las fechas del viaje en «Editar viaje» para calcular los días.</p>':L>0?`<div class="row small" style="margin-top:8px"><b>Quedan ${L} noche${L>1?'s':''} por repartir.</b>${rep?'<button data-a="rRepartir">Repartirlas entre las paradas</button>':''}</div>`:L<0?`<p class="small neg"><b>Se pasan ${-L} día${L<-1?'s':''}</b> de la fecha de vuelta (${fDate(t.hasta)}). Quiten noches o alarguen el viaje.</p>`:'<p class="small pos" style="margin-bottom:0">✓ Los días cierran justo.</p>'}
+    ${!t.desde||!t.hasta?'<p class="small neg">Cargá las fechas de salida y de vuelta en «Editar viaje» para contar los días y sugerirles estadías.</p>':''}
     ${legs.avisos.map(a=>`<p class="small neg">${h(a)}</p>`).join('')}</div>
+  ${diasHtml(t,legs,sg)}
   <div class="card"><label class="small mute" for="r-salida">🚩 Salen de</label><input id="r-salida" data-r="salida" value="${h(r.salida)}"></div>
   ${legs.map((l,i)=>(i===N-1?'<div style="margin-bottom:12px"><button data-a="rAgregar">+ Agregar parada</button></div>':'')+fila(l,i)).join('')}`;
 }
@@ -493,13 +497,13 @@ document.addEventListener('change',e=>{
   if(f==='salida'){const v=el.value.trim();if(v){if(misma(r.vuelta.ciudad,r.salida))r.vuelta.ciudad=v;r.salida=v}}
   else{const p=[...r.paradas,r.vuelta].find(x=>x.id===el.dataset.id);
     if(f==='ciudad'){if(el.value.trim())p.ciudad=el.value.trim()}
-    else if(f==='noches')p.noches=el.value===''?null:+el.value;
+    else if(f==='noches'){p.noches=el.value===''?null:+el.value;if(p.noches)p.fijo=true;else delete p.fijo}
     else if(f==='noct')p.noct=el.checked;
     else{p.medio=el.value;const l=calcRuta(t).find(x=>x.p===p);if(l&&l.it)l.it.tipo=p.medio}}
   save();clearTimeout(rutaT); // espera breve para no perder un clic en curso
   rutaT=setTimeout(()=>{if(V.tab!=='recorrido')return;const id=document.activeElement&&document.activeElement.id;render();if(id&&!$('#dlg').open)document.getElementById(id)?.focus()},250);
 });
-function nochesForm(t,p){openForm(`¿Cuántas noches en ${p.ciudad}?`,[{k:'n',l:'Noches',type:'number',req:1}],{n:p.noches||1},o=>{p.noches=Math.max(1,Math.round(o.n||1))})}
+function nochesForm(t,p){openForm(`¿Cuántas noches en ${p.ciudad}?`,[{k:'n',l:'Noches',type:'number',req:1}],{n:p.noches||1},o=>{p.noches=Math.max(1,Math.round(o.n||1));p.fijo=true})}
 
 function preguntaHosp(t,it){
   if(it.pend)return true; // parada del recorrido sin definir
@@ -915,7 +919,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
@@ -960,7 +964,6 @@ const A={
   rAgregar(){openForm('Agregar parada',[{k:'c',l:'Ciudad',req:1,ph:'Ej. Arica'}],{},o=>{const p=trip().ruta.paradas;p.splice(p.length-1,0,nParada(o.c))});return false},
   rQuitar(d){const r=trip().ruta;r.paradas=r.paradas.filter(p=>p.id!==d.id)},
   rMover(d){const p=trip().ruta.paradas,i=p.findIndex(x=>x.id===d.id),j=i+ +d.o;if(p[j])[p[i],p[j]]=[p[j],p[i]]},
-  rRepartir(){const t=trip(),ps=t.ruta.paradas.filter(p=>p.noches!==0);let n=calcRuta(t).libres;for(let i=0;n>0&&ps.length;i++,n--){const p=ps[i%ps.length];p.noches=(p.noches||0)+1}},
   escAdd(){$('#escs').insertAdjacentHTML('beforeend',escFila());$('#escs .escr:last-child input').focus();return false},
   escDel(d,el){el.closest('.escr').remove();return false},
   chkHecho(d){const t=S.trips.find(x=>x.id===(d.t||V.tripId)),it=t.items.find(x=>x.id===d.id);if(it.checkinHecho)delete it.checkinHecho;else it.checkinHecho=true},
