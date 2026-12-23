@@ -37,7 +37,7 @@ function situacion(t,ya=new Date()){
   const enCurso=vs.find(x=>x.hora&&cuandoSale(x)<=ya&&cuandoLlega(x)>ya)||null;
   const hechos=vs.filter(x=>x.fecha&&cuandoLlega(x)<=ya&&x!==prox),ult=hechos[hechos.length-1];
   const ciudad=enCurso?enCurso.destino:ult?ult.destino:(t.ruta&&t.ruta.salida)||(vs[0]&&vs[0].origen)||'';
-  const f=hoy(),etapa=!t.desde?'antes':f<t.desde?'antes':t.hasta&&f>t.hasta?'despues':'durante';
+  const f=hoy(),etapa=!t.desde?'antes':f<t.desde?'antes':t.hasta&&f>t.hasta&&!enCurso?'despues':'durante';
   return {prox,enCurso,ciudad,etapa};
 }
 const monLocal=t=>{const s=situacion(t);return s.etapa==='durante'?MON_PAIS[paisDe(s.ciudad)]||S.ultMon||t.moneda:S.ultMon||t.moneda};
@@ -64,9 +64,9 @@ function alertas(t,it){
 function itemResumen(t,it){
   const p=itemPrice(t,it),l=it.clase==='tramo'?llegada(it):null,al=alertas(t,it),n=Docs.de(it.id).length;
   const noches=it.clase==='hospedaje'&&it.fecha&&it.fechaFin?nDias(it.fecha,it.fechaFin):0;
-  const d=[!it.hora&&it.est?`≈ ${it.est.s} → ${it.est.l}${masDias(nDias(it.fecha,it.fechaFin))} estimado`:'',it.hora?it.hora+(l&&l.hora?' → '+l.hora+(l.fecha>it.fecha?' (+'+nDias(it.fecha,l.fecha)+')':''):''):'',noches?`${noches} noche${noches>1?'s':''}, hasta el ${fDate(it.fechaFin)}`:'',it.clase==='actividad'?h(it.ciudad||''):'',nEsc(it)?`${nEsc(it)} escala${nEsc(it)>1?'s':''}`:'',p&&p.base!=null?fmt(p.base,t.moneda):''].filter(Boolean).join(' · ');
+  const d=[!it.hora&&it.est?`≈ ${it.est.s} → ${it.est.l}${masDias(nDias(it.fecha,it.fechaFin))} estimado`:'',it.hora?it.hora+(l&&l.hora?' → '+l.hora+(l.fecha>it.fecha?' (+'+nDias(it.fecha,l.fecha)+')':''):''):'',noches?`${noches} noche${noches>1?'s':''}, hasta el ${fDate(it.fechaFin)}`:'',it.clase==='actividad'?h(it.ciudad||''):'',p&&p.base!=null?fmt(p.base,t.moneda):''].filter(Boolean).join(' · ');
   return `<button class="res" data-a="abrir" data-id="${it.id}" aria-expanded="${V.ab.has(it.id)}"><span class="grow"><span class="tit">${itemTitle(it)}</span>
-    <span class="mute small sub">${d||'Sin datos todavía'}${n||it.codigo?' · 📎':''}</span>${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
+    <span class="mute small sub">${d||'Sin datos todavía'}${n||it.codigo?' · 📎':''}</span>${nEsc(it)?`<span class="small sub">🔀 ${viaDe(it)}</span>`:''}${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
     ${V.ab.has(it.id)?'':`<span class="badge b-${it.estado}">${it.estado}</span>`}<span class="fl" aria-hidden="true">${V.ab.has(it.id)?'▴':'▾'}</span></button>`;
 }
 

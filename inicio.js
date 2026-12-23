@@ -26,7 +26,9 @@ function mapaSvg(t){
   const W=400,H=280,M=34,la=ps.map(p=>p.g.lat),lo=ps.map(p=>p.g.lon),k=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);
   const dx=Math.max(.5,(Math.max(...lo)-Math.min(...lo))*k),dy=Math.max(.5,Math.max(...la)-Math.min(...la)),e=Math.min((W-2*M-120)/dx,(H-2*M)/dy);
   const x=p=>W/2+((p.g.lon-(Math.max(...lo)+Math.min(...lo))/2)*k)*e,y=p=>H/2-(p.g.lat-(Math.max(...la)+Math.min(...la))/2)*e;
-  const lin=ps.slice(1).map((p,i)=>{const a=ps[i],x1=x(a),y1=y(a),x2=x(p),y2=y(p),d=Math.hypot(x2-x1,y2-y1),avion=p.llega.tipo==='avion',c=avion?Math.min(40,d*.18):0,nx=d?-(y2-y1)/d*c:0,ny=d?(x2-x1)/d*c:0;
+  // con escalas, la línea pasa por cada una que ya esté ubicada
+  const seg=ps.slice(1).flatMap((p,i)=>{const v=[ps[i],...(p.llega.escalas||[]).map(e=>({g:geoDe(e.ciudad)})).filter(e=>e.g),p];return v.slice(1).map((b,k)=>[v[k],{...p,g:b.g}])});
+  const lin=seg.map(([a,p])=>{const x1=x(a),y1=y(a),x2=x(p),y2=y(p),d=Math.hypot(x2-x1,y2-y1),avion=p.llega.tipo==='avion',c=avion?Math.min(40,d*.18):0,nx=d?-(y2-y1)/d*c:0,ny=d?(x2-x1)/d*c:0;
     return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1+x2)/2+nx).toFixed(1)} ${((y1+y2)/2+ny).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" class="${p.est==='fut'?'fut':'ya'}" ${avion?'stroke-dasharray="6 5"':''}/>`}).join('');
   // Un punto por ciudad; los nombres se acomodan para no pisarse (primero donde duermen)
   const un=[];ps.forEach(p=>{const u=un.find(q=>misma(q.ciudad,p.ciudad));if(!u)un.push({...p});else if(p.est==='act')u.est='act'});
@@ -45,7 +47,7 @@ function encabezado(t,s){
   return [s.enCurso?'En viaje a '+h(s.enCurso.destino):'📍 '+h(s.ciudad||t.nombre),`${fLong(hoy())} · día ${nDias(t.desde,hoy())+1} de ${nDias(t.desde,t.hasta||hoy())+1}`];
 }
 const cuandoTxt=it=>{const d=it.fecha?nDias(hoy(),it.fecha):null;return d==null?'':d<=0?'hoy':d===1?'mañana':fLong(it.fecha)};
-function horasHtml(it){const l=llegada(it);return it.hora?`<div class="horas"><b>${it.hora}</b>${l.hora?` → <b>${l.hora}</b>${l.fecha>it.fecha?` <span class="small">del ${fDate(l.fecha)}</span>`:''}`:''}</div>`:'<div>Todavía sin horario.</div>'}
+function horasHtml(it){const l=llegada(it);return it.hora?`<div class="horas"><b>${it.hora}</b>${l.hora?` → <b>${l.hora}</b>${l.fecha>it.fecha?` <span class="small">del ${fDate(l.fecha)}</span>`:''}`:''}</div>${escDet(it)}`:'<div>Todavía sin horario.</div>'}
 function bProximo(t,s){
   const it=s.enCurso||s.prox;if(!it)return '';const ds=Docs.de(it.id);
   return `<div class="card"><div class="eti">${s.enCurso?'Viajando ahora':'Próximo viaje · '+cuandoTxt(it)}</div><div class="ptit">${itemTitle(it)}</div>${horasHtml(it)}
@@ -92,7 +94,7 @@ function vLinea(t,s){
     const ds=p.inicio?'Salida':p.fin?'Llegada'+(p.a?' el '+fDate(p.a,{weekday:'short',day:'numeric',month:'short'}):''):`${p.a?fDate(p.a,{weekday:'short',day:'numeric',month:'short'})+' · ':''}${p.n?`${p.n} noche${p.n>1?'s':''}`:'de paso'}`;
     const op=ab===i,f=(ac,id,ic,tx)=>`<button class="fila" data-a="${ac}" data-id="${h(id)}"><span class="ico">${ic}</span><span class="grow">${tx}</span><span class="mute">›</span></button>`,al=[p.llega,p.hosp].filter(Boolean).flatMap(x=>alertas(t,x));
     return `<li class="${p.est}"><button class="fila pdr" data-a="parada" data-id="${i}" aria-expanded="${op}"><span class="grow"><b>${h(p.ciudad)}</b><span class="mute small sub">${p.est==='act'&&s.etapa==='durante'&&!s.enCurso?'Están acá · ':''}${ds}</span>${al.length&&p.est!=='hecho'?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span><span class="fl">${op?'▴':'▾'}</span></button>
-      ${op?`<div class="pdet">${p.llega?f('verItem',p.llega.id,TIPOS[p.llega.tipo].split(' ')[0],p.llega.hora?`Desde ${h(p.llega.origen)}, ${p.llega.hora}${llegada(p.llega).hora?' → '+llegada(p.llega).hora:''}`:`Desde ${h(p.llega.origen)}, sin horario`):''}${p.hosp?f('verItem',p.hosp.id,'🛏️','Hospedaje'):''}${f('verCiudad',p.ciudad,'🏙️','Clima, mapa y transporte')}</div>`:''}</li>`}).join('');
+      ${op?`<div class="pdet">${p.llega?f('verItem',p.llega.id,TIPOS[p.llega.tipo].split(' ')[0],p.llega.hora?`Desde ${h(p.llega.origen)}, ${p.llega.hora}${llegada(p.llega).hora?' → '+llegada(p.llega).hora:''}`:`Desde ${h(p.llega.origen)}, sin horario`)+escDet(p.llega):''}${p.hosp?f('verItem',p.hosp.id,'🛏️','Hospedaje'):''}${f('verCiudad',p.ciudad,'🏙️','Clima, mapa y transporte')}</div>`:''}</li>`}).join('');
   return `<div class="card hero ancho"><div class="gran">${a}</div><div class="mute">${b}</div><div id="hoyClima" class="small"></div></div>
     <div class="card"><div class="eti">Recorrido</div><ol class="linea">${li}</ol></div><div class="pila">${bProximo(t,s)}${bDormir(t,s)}${bActividades(t)}${bRevisor(t)}${bPendientes(t,s)}${bPlata(t,s)}</div>`;
 }
