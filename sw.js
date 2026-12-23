@@ -1,5 +1,5 @@
 // Service worker: deja la app usable sin conexión.
-const CACHE = 'viajar-v16';
+const CACHE = 'viajar-v17';
 const DATOS = 'viajar-datos'; // clima y cotizaciones: se conservan al actualizar la app
 const SHELL = ['./', './index.html', './pasaje.js', './traslados.js', './consejos.js', './inicio.js', './uso.js', './revisor.js', './offline.js', './dias.js', './compartir.js', './equipaje.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
@@ -7,7 +7,7 @@ const SHELL = ['./', './index.html', './pasaje.js', './traslados.js', './consejo
 const DATA_HOSTS = ['api.open-meteo.com', 'geocoding-api.open-meteo.com', 'archive-api.open-meteo.com', 'open.er-api.com', 'dolarapi.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: u.startsWith('./') ? 'reload' : 'default' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== DATOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
   }
   const caja = propio ? CACHE : DATOS;
   if (propio || DATA_HOSTS.includes(u.hostname)) { // primero red, si no hay, lo último guardado
-    e.respondWith(fetch(req).then(res => guardar(req, res, caja)).catch(() => caches.match(req, { ignoreSearch: propio })));
+    e.respondWith(fetch(req, propio ? { cache: 'no-cache' } : {}).then(res => guardar(req, res, caja)).catch(() => caches.match(req, { ignoreSearch: propio })));
   }
   // el resto (teselas del mapa, etc.) va directo a la red
 });

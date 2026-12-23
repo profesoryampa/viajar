@@ -55,5 +55,12 @@ function eqGuardar(t,it,p){
   Object.assign(y,{nombre:`Equipaje ${it.origen} → ${it.destino}`,fecha:it.fecha,estado:s.pago?'pagado':'idea',elegida:id,opciones:[{id,proveedor:'Equipaje',precio:costo,moneda:mon,link:'',nota:auto&&!s.pago?'Precio «desde», aproximado':''}]});
 }
 const A_EQ={
+  // Solo mochila: va incluida, así que alcanza con un toque
+  eqSolo(d){
+    const t=trip(),it=item(d.id),solo=x=>{x.eq={mano:0,bod:0,kgP:null,kgM:null,kgB:null};t.items=t.items.filter(y=>y.eqDe!==x.id)};solo(it);
+    const n=t.items.filter(x=>x.clase==='tramo'&&x.tipo==='avion'&&!x.eq&&(!x.fecha||x.fecha>=hoy())).length;
+    globo(`<span class="grow">✓ Solo mochila en ${h(it.origen)} → ${h(it.destino)}.</span>${n?`<button data-a="eqSoloTodos">${n>1?`Igual en los otros ${n} vuelos`:'Igual en el otro vuelo'}</button>`:''}`);
+  },
+  eqSoloTodos(){trip().items.forEach(x=>{if(x.clase==='tramo'&&x.tipo==='avion'&&!x.eq&&(!x.fecha||x.fecha>=hoy()))x.eq={mano:0,bod:0,kgP:null,kgM:null,kgB:null}});globo('✓ Solo mochila en todos los vuelos.')},
   eqMas(d){eqLeer();eqS[d.k]=Math.max(0,eqS[d.k]+ +d.n);const it=item(eqS.id);if(eqPrecios(Equipaje.de(it),it))eqS.costo='';eqVer();const b=document.querySelector(`#dlg [data-k="${d.k}"][data-n="${d.n}"]`);if(b&&!b.disabled)b.focus({preventScroll:true});return false},
 };

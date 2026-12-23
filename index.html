@@ -576,14 +576,14 @@ function eqHtml(t,it,inter){
   const lim=!a?'<div>No sé con qué aerolínea vuelan: cargala en la empresa o en las notas para ver los límites. Lo más común es que la tarifa básica incluya solo una mochila chica.</div>'
     :!a.m?`<div>No tengo los límites de ${a.n} verificados: mirá tu reserva. Lo más común es que la tarifa básica incluya solo una mochila chica.</div>`
     :`<div>🎒 Tarifa básica: <b>1 mochila por persona</b>${a.p.cm?` de ${a.p.cm} cm`:''}${a.p.kg?`, hasta <b>${a.p.kg} kg</b>`:''}</div>
-      <div>🧳 De mano: ${a.m.cm} cm, hasta <b>${a.m[k]} kg</b> · Bodega: hasta <b>${a.b[k]} kg</b>${a.b.cm?' y '+a.b.cm:''}</div>
-      ${p&&(!e||av.length)?`<div>💰 Cada valija, desde ${fmt(Math.min(p.m[q],p.b[q]),p.mon)} ${q?'por la web':'al comprar el pasaje'} y ${fmt(Math.max(p.m[3],p.b[3]),p.mon)} en la puerta <span class="mute small">(orientativo)</span></div>`:''}
-      ${a.extra?`<div class="small mute">${a.extra}</div>`:''}`;
+      ${!e?'':`<div>🧳 De mano: ${a.m.cm} cm, hasta <b>${a.m[k]} kg</b> · Bodega: hasta <b>${a.b[k]} kg</b>${a.b.cm?' y '+a.b.cm:''}</div>`}
+      ${p&&av.length?`<div>💰 Cada valija, desde ${fmt(Math.min(p.m[q],p.b[q]),p.mon)} ${q?'por la web':'al comprar el pasaje'} y ${fmt(Math.max(p.m[3],p.b[3]),p.mon)} en la puerta <span class="mute small">(orientativo)</span></div>`:''}
+      ${a.extra&&e&&e.bod?`<div class="small mute">${a.extra}</div>`:''}`;
   const comp=e?[e.mano?`${e.mano} de mano`:'',e.bod?`${e.bod} de bodega`:''].filter(Boolean).join(' + ')||'solo mochila':'';
   return `<div>${e?(av.length?'<b class="neg">⚠️ Equipaje: revisar</b>':`✅ <b>Equipaje: ${comp}</b>`):'<b class="neg">⚠️ Equipaje sin confirmar</b>'} <span class="mute small">${a?'· '+a.n+(a.fte?', '+a.fte:''):''}</span></div>
-    ${av.map(x=>`<div class="neg">${x}</div>`).join('')}${lim}
+    ${av.map(x=>`<div class="neg">${x}</div>`).join('')}${e&&!e.mano&&!e.bod&&!av.length?`<div>🎒 ${a&&a.p?`Una por persona, incluida en el pasaje${a.p.kg?`: hasta <b>${a.p.kg} kg</b>`:''}${a.p.cm?` y ${a.p.cm} cm`:''}.`:'Una por persona: miren el límite en la reserva.'}</div>`:lim}
     ${inter&&(it.escalas||[]).length&&(!e||e.bod)?'<div class="small mute">Si despachan valija: pregunten en el mostrador dónde se retira. Al entrar al país suele haber que pasarla por Aduana en la primera escala y volver a despacharla.</div>':''}
-    <div class="row"><button data-a="eqEdit" data-id="${it.id}">🧳 ${e?'Cambiar equipaje':'Confirmar equipaje'}</button>${c?`<span class="small mute">✓ ${fmt(c.opciones[0].precio,c.opciones[0].moneda)} en el presupuesto</span>`:''}${a?`<a class="small" target="_blank" rel="noopener" href="${a.web}">Reglas de ${a.n} ↗</a>`:''}</div>`;
+    <div class="row">${e?`<button data-a="eqEdit" data-id="${it.id}">🧳 ${e.mano||e.bod?'Cambiar equipaje':'Agregar valija'}</button>`:`<button class="primary" data-a="eqSolo" data-id="${it.id}">🎒 Solo mochila, ya incluida</button><button data-a="eqEdit" data-id="${it.id}">🧳 Llevamos valija</button>`}${c?`<span class="small mute">✓ ${fmt(c.opciones[0].precio,c.opciones[0].moneda)} en el presupuesto</span>`:''}${a?`<a class="small" target="_blank" rel="noopener" href="${a.web}">Reglas de ${a.n} ↗</a>`:''}</div>`;
 }
 async function loadEq(t){
   for(const it of t.items){
@@ -1005,11 +1005,19 @@ $('#file').addEventListener('change',async e=>{
 
 // Si hay un viaje en curso o quedó uno abierto, se entra directo a «Hoy»
 {const f=hoy(),x=S.trips.find(t=>t.desde&&t.desde<=f&&(t.hasta||t.desde)>=f)||S.trips.find(t=>t.id===S.ult);if(x)abrirViaje(x.id)}
+try{const v=JSON.parse(sessionStorage.volver||'null');delete sessionStorage.volver;if(v&&(!v.tripId||S.trips.some(t=>t.id===v.tripId)))Object.assign(V,v)}catch{}
 render();
 Promise.allSettled([Docs.cargar(),Mapas.cargar()]).then(()=>{if(!$('#dlg').open)render()});
 Nube.arrancar();
 const verInvitacion=()=>{if(nubeUrl()&&location.hash.startsWith('#unir=')){const x=location.hash;history.replaceState(null,'',location.pathname);unirse(x)}};verInvitacion();addEventListener('hashchange',verInvitacion);
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  // Cuando se publica una versión nueva, la app se recarga sola en la misma pantalla (nunca con un formulario abierto)
+  const sw=navigator.serviceWorker;let habia=!!sw.controller,nueva=false;
+  const recargar=()=>{if(!nueva||$('#dlg').open||prepTx||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;nueva=false;try{sessionStorage.volver=JSON.stringify({view:V.view,tripId:V.tripId,tab:V.tab,city:V.city})}catch{}location.reload()};
+  sw.addEventListener('controllerchange',()=>{if(habia){nueva=true;recargar()}habia=true});
+  $('#dlg').addEventListener('close',()=>setTimeout(recargar,300));document.addEventListener('focusout',()=>setTimeout(recargar,300));
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // pide al navegador que no borre los datos
 if(!S.rates||Date.now()-S.rates.t>6*36e5)refreshRates().then(ok=>{if(ok&&!$('#dlg').open)render()});
 </script>
