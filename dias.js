@@ -54,17 +54,44 @@ function sugerir(t,legs){
   };
   for(const x of legs){
     if(x.propio||x.vuelta){cerrar(x.propio?x.fecha:t.hasta);ini=x.fin;g=[];enViaje=0}
-    else if(x.p.noct)enViaje++;
+    else enViaje+=nDias(x.fecha,x.fin)||0;
     if(!x.vuelta)g.push(x.p);
   }
   return r;
 }
-// Horas de ruta aproximadas, para avisar cuando conviene viajar de noche
-function horasRuta(l){
-  if(!['bus','combi','auto'].includes(l.p.medio))return 0;const a=geoDe(l.de),b=geoDe(l.a);if(!a||!b)return 0;
-  const k=Math.PI/180,x=Math.sin((b.lat-a.lat)*k/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin((b.lon-a.lon)*k/2)**2;
-  return Math.round(12742*Math.asin(Math.sqrt(x))*1.35/65);
+// Tramos sin pasaje: duración aproximada, hora de salida y a qué hora (y qué día) llegarían
+const enMin=x=>+x.slice(0,2)*60+ +x.slice(3),deMin=m=>dos(Math.floor(m/60))+':'+dos(m%60);
+function horasRuta(de,a,medio){
+  if(!['bus','combi','auto'].includes(medio))return 0;const x=geoDe(de),y=geoDe(a);if(!x||!y)return 0;
+  const k=Math.PI/180,q=Math.sin((y.lat-x.lat)*k/2)**2+Math.cos(x.lat*k)*Math.cos(y.lat*k)*Math.sin((y.lon-x.lon)*k/2)**2,p1=paisDe(de),p2=paisDe(a);
+  return Math.max(1,Math.round(12742*Math.asin(Math.sqrt(q))*1.35/65))+(p1&&p2&&p1!==p2?2:0); // la frontera suma unas 2 h
 }
+// Se guarda en la parada para que todos los dispositivos calculen igual
+function horasDe(p,de){
+  if(p.dur)return p.dur;const k=[sinT(de),sinT(p.ciudad),p.medio].join('|');if(p.hr&&p.hr.k===k)return p.hr.h;
+  const n=horasRuta(de,p.ciudad,p.medio);if(n)p.hr={k,h:n};return n;
+}
+function relojLlegada(fecha,hora,de,a,h){
+  const t=+instante(fecha,hora,de)+h*36e5,z=zonaDe(a),d=new Date(t+(z?desfase(z,t):-new Date(t).getTimezoneOffset())*6e4).toISOString();return {fin:d.slice(0,10),l:d.slice(11,16)};
+}
+const LARGO=9; // desde estas horas, si no eligen hora, se supone que viajan de noche
+function estimar(p,de,fecha,previa){
+  if(p.medio==='avion'||!fecha)return null;const h=horasDe(p,de);if(!h)return null;
+  const base=h>=LARGO||p.noct?'20:00':'09:00';let s=p.sale||base;
+  if(!p.sale&&previa){const m=Math.ceil((enMin(previa)+90)/30)*30; // de paso: siguen un rato después de llegar
+    if(m>=1440)fecha=addDays(fecha,1);else if(base==='09:00'||enMin(base)<m)s=deMin(m)}
+  return {fecha,s,h,sup:!p.sale,...relojLlegada(fecha,s,de,p.ciudad,h)};
+}
+const masDias=n=>n>0?` (+${n})`:'';
+function estFila(l){
+  const e=l.est,p=l.p;if(!e)return '';const n=nDias(e.fecha,e.fin),mad=enMin(e.l)<360,dia=x=>fDate(x,{weekday:'short',day:'numeric',month:'short'});
+  const ops=e.h>=5?['08:00','14:00','20:00','22:00'].map(s=>({s,...relojLlegada(e.fecha,s,l.de,l.a,e.h)})):[];
+  return `<div class="est"><div class="parada"><div><label for="r-sale-${p.id}">¿A qué hora piensan salir?</label><select id="r-sale-${p.id}" data-r="sale" data-id="${p.id}"><option value="">No sé (calculo ${e.sup?e.s:e.h>=LARGO?'20:00':'09:00'})</option>${Array.from({length:24},(_,i)=>dos(i)+':00').map(x=>`<option ${p.sale===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div><label for="r-dur-${p.id}">Horas de viaje</label><input id="r-dur-${p.id}" data-r="dur" data-id="${p.id}" type="number" min="0.5" max="90" step="0.5" inputmode="decimal" value="${p.dur||''}" placeholder="unas ${e.h}"></div></div>
+    <div class="sug">${n>0?'🌙':'🕑'} <span class="grow">Salen el ${dia(e.fecha)} a las ${e.s}${e.sup?' (supuesto)':''} y llegan el <b>${dia(e.fin)} a las ${e.l}</b>.${n>0?` Pasan ${nochesTx(n)} en viaje.`:''}${mad?` <b class="neg">Llegan de madrugada: necesitarían hospedaje ya desde la noche anterior, o salir más tarde.</b>`:''}</span></div>
+    ${ops.length?`<div class="ops">${ops.map(o=>`<button data-a="saleA" data-id="${p.id}" data-h="${o.s}" class="${o.s===e.s?'on':''}"><b>${o.s}</b><span class="small">llegan ${o.l}${masDias(nDias(e.fecha,o.fin))}</span></button>`).join('')}</div>`:''}</div>`;
+}
+const estTx=it=>it.est?`saliendo ${it.est.s}, con unas ${it.est.h} h de viaje`:'';
 const cambios=(legs,s)=>legs.filter(l=>!l.vuelta&&s.noches[l.p.id]!=null&&s.noches[l.p.id]!==l.p.noches);
 
 function diasHtml(t,legs,s){
@@ -97,20 +124,19 @@ function diaFila(t,l,sig){
   return {mal:true,tx:est+`<div class="sug">⚠️ <span class="grow"><b class="neg">${dif>0?`Falta${dif>1?'n':''} ${nochesTx(dif)}`:`Sobra${dif<-1?'n':''} ${nochesTx(-dif)}`}.</b> ${p.noches?`Con ${nochesTx(p.noches)} se van el ${fDate(sale)}`:`Pasan el ${fDate(sale)}`}, pero ${a}.</span>${N>=0&&!reservado(hospDe(t,p.ciudad))?`<button data-a="noches" data-id="${p.id}" data-n="${N}">${N?'Quedarse '+N:'Dejar de paso'}</button>`:''}</div>`};
 }
 function sugFila2(t,l,s){
-  const p=l.p,e=estadia(p.ciudad),n=s.noches[p.id],hr=l.propio||p.noct?0:horasRuta(l);
-  const noche=hr>=9?`<div class="sug">🌙 <span class="grow">Son unas ${hr} h de ruta: de noche ahorran un hospedaje y no pierden el día.</span><button data-a="sugNoct" data-id="${p.id}">Viajar de noche</button></div>`:'';
+  const p=l.p,e=estadia(p.ciudad),n=s.noches[p.id];
   const por=!e.por?'':n>=e.ideal?` Alcanza para ${e.por}.`:` Para ${e.por} harían falta unas ${e.ideal}.`;
-  if(p.noches===0||!t.desde||!t.hasta)return noche;
-  if(reservado(hospDe(t,p.ciudad)))return noche+`<div class="sug">🛏️ <span class="grow">Ya hay un hospedaje reservado: no lo muevo.</span></div>`;
-  if(p.fijo)return noche+`<div class="sug">📌 <span class="grow">Estadía elegida por ustedes. Lo habitual: unas ${nochesTx(e.ideal)}${e.por?', para '+e.por:''}.</span><button class="ghost" data-a="sugSoltar" data-id="${p.id}">Sugerirme</button></div>`;
-  if(n==null)return noche;
-  if(n===p.noches)return noche+`<div class="sug">✓ <span class="grow">Es lo que mejor entra en sus fechas.${por}</span></div>`;
-  return noche+`<div class="sug">💡 <span class="grow">Sugerencia: <b>${n?nochesTx(n):'pasar sin dormir'}</b>.${n?por:''}</span><span class="row" style="gap:6px"><button data-a="sugUna" data-id="${p.id}">Usar</button>${p.noches?`<button class="ghost" data-a="sugFijar" data-id="${p.id}">Dejar ${p.noches}</button>`:''}</span></div>`;
+  if(p.noches===0||!t.desde||!t.hasta)return '';
+  if(reservado(hospDe(t,p.ciudad)))return `<div class="sug">🛏️ <span class="grow">Ya hay un hospedaje reservado: no lo muevo.</span></div>`;
+  if(p.fijo)return `<div class="sug">📌 <span class="grow">Estadía elegida por ustedes. Lo habitual: unas ${nochesTx(e.ideal)}${e.por?', para '+e.por:''}.</span><button class="ghost" data-a="sugSoltar" data-id="${p.id}">Sugerirme</button></div>`;
+  if(n==null)return '';
+  if(n===p.noches)return `<div class="sug">✓ <span class="grow">Es lo que mejor entra en sus fechas.${por}</span></div>`;
+  return `<div class="sug">💡 <span class="grow">Sugerencia: <b>${n?nochesTx(n):'pasar sin dormir'}</b>.${n?por:''}</span><span class="row" style="gap:6px"><button data-a="sugUna" data-id="${p.id}">Usar</button>${p.noches?`<button class="ghost" data-a="sugFijar" data-id="${p.id}">Dejar ${p.noches}</button>`:''}</span></div>`;
 }
 let geoRuta='';
 function loadRuta(t){ // ubica las ciudades para estimar las horas de ruta
   if(!t.ruta)return;const f=[t.ruta.salida,...t.ruta.paradas.map(p=>p.ciudad)].filter(c=>c&&!geoDe(c)),k=f.join('|');if(!k||k===geoRuta)return;geoRuta=k;
-  Promise.allSettled(f.map(geocode)).then(()=>{if(V.tab==='recorrido'&&V.tripId===t.id&&!$('#dlg').open&&!/^(INPUT|SELECT)$/.test(document.activeElement.tagName))render()});
+  Promise.allSettled(f.map(geocode)).then(()=>{if(['hoy','itinerario','recorrido','revisor'].includes(V.tab)&&V.tripId===t.id&&!$('#dlg').open&&!/^(INPUT|SELECT)$/.test(document.activeElement.tagName))render()});
 }
 const paradaId=id=>trip().ruta.paradas.find(p=>p.id===id);
 const sugAhora=()=>{const t=trip();return sugerir(t,calcRuta(t))};
@@ -122,5 +148,5 @@ const A_DIAS={
   sugUna(d){const n=sugAhora().noches[d.id];if(n!=null)paradaId(d.id).noches=n},
   sugFijar(d){paradaId(d.id).fijo=true},
   sugSoltar(d){delete paradaId(d.id).fijo},
-  sugNoct(d){paradaId(d.id).noct=true},
+  saleA(d){const r=trip().ruta;[...r.paradas,r.vuelta].find(p=>p.id===d.id).sale=d.h},
 };

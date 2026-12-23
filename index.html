@@ -125,7 +125,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .mapa{display:block;width:100%;max-height:52vh;margin-top:6px} .mapa path{fill:none;stroke:var(--acc);stroke-width:2.5} .mapa path.fut{opacity:.5} .mapa .pt{cursor:pointer} .mapa circle{fill:var(--acc)} .mapa .fut circle{fill:var(--card);stroke:var(--acc);stroke-width:2} .mapa .act circle{fill:var(--sun)} .mapa .pt circle.toc{fill:transparent;stroke:none} .mapa text{font-size:13px;font-weight:600;fill:var(--ink)}
 .linea{list-style:none;margin:0;padding:0} .linea li{position:relative;padding-left:28px} .linea li:before{content:"";position:absolute;left:4px;top:20px;width:9px;height:9px;border-radius:50%;border:2px solid var(--acc);background:var(--card);z-index:1} .linea li:not(:last-child):after{content:"";position:absolute;left:9.5px;top:32px;bottom:-20px;width:2px;background:var(--line)} .linea .hecho:before{background:var(--acc)} .linea .act:before{background:var(--sun);border-color:var(--sun)} .linea .hecho .pdr{opacity:.7} .linea li:first-child .pdr{border-top:0} .pdet{padding-bottom:8px} .pdet .fila{padding:8px 2px;min-height:44px}
 .hero .mute{color:inherit;opacity:.85} .hero .alerta{margin-top:6px}
-.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .tira{display:flex;gap:3px;margin:12px 0} .tira i{min-width:0;height:26px;line-height:26px;border-radius:7px;text-align:center;font-style:normal;font-size:13px;font-weight:700;background:var(--acc-soft)} .tira .viaje{background:var(--line)} .tira .libre{background:none;border:2px dashed var(--sun);line-height:22px} .dias{list-style:none;margin:0;padding:0} .dias li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .dd{width:74px;flex:none;font-size:13px;color:var(--mute);padding-top:2px} .dias .libre b{color:var(--sun)} .dias .mal b{color:var(--bad)} .rev{padding:12px 0;border-top:1px solid var(--line)} .eti+.rev{border-top:0} .sug{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-top:10px} .sug>.grow{flex:1 1 180px} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
+.aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .tira{display:flex;gap:3px;margin:12px 0} .tira i{min-width:0;height:26px;line-height:26px;border-radius:7px;text-align:center;font-style:normal;font-size:13px;font-weight:700;background:var(--acc-soft)} .tira .viaje{background:var(--line)} .tira .libre{background:none;border:2px dashed var(--sun);line-height:22px} .dias{list-style:none;margin:0;padding:0} .dias li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .dd{width:74px;flex:none;font-size:13px;color:var(--mute);padding-top:2px} .dias .libre b{color:var(--sun)} .dias .mal b{color:var(--bad)} .est{margin-top:10px} .ops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px} .ops button{padding:8px 4px;line-height:1.25;text-align:center} .ops .small{display:block;font-weight:400} .ops .on{border-color:var(--acc);background:var(--acc-soft)} .rev{padding:12px 0;border-top:1px solid var(--line)} .eti+.rev{border-top:0} .sug{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-top:10px} .sug>.grow{flex:1 1 180px} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 .scan{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;background:var(--acc-soft)}
 .scan textarea{margin:6px 0} .scan details{margin-top:8px} .scan summary{cursor:pointer}
 #scanMsg{margin-top:8px} #scanMsg:empty{display:none}
@@ -311,7 +311,7 @@ function render(){
   if(V.view==='conv')updConv();
   if(t&&V.view==='trip'&&V.tab==='ciudades')loadCity(t);
   if(t&&V.view==='trip'&&V.tab==='itinerario')loadTras(t);
-  if(t&&V.view==='trip'&&V.tab==='recorrido')loadRuta(t);
+  if(t&&V.view==='trip')loadRuta(t);
 }
 function viewHome(){
   const cards=S.trips.map(t=>{const st=situacion(t),x=st.enCurso||st.prox,n=t.desde?nDias(hoy(),t.desde):null; // la plata no se muestra acá: está en Más → Presupuesto
@@ -409,19 +409,19 @@ const misma=(a,b)=>!!a&&!!b&&Pasaje.canon(a)===Pasaje.canon(b);
 const cargado=it=>!it.auto||!!(it.hora||it.codigo||it.conDoc||it.opciones.length||it.notas||it.estado!=='idea');
 const nParada=(ciudad,noches=null,medio='bus')=>({id:uid(),ciudad,noches,medio,noct:false});
 function calcRuta(t){
-  const r=t.ruta,usados=new Set(),avisos=[],legs=[];let cur=t.desde||'',desdeC=r.salida;
+  const r=t.ruta,usados=new Set(),avisos=[],legs=[];let cur=t.desde||'',desdeC=r.salida,previa='';
   const todas=[...r.paradas,...(r.vuelta.ciudad?[r.vuelta]:[])];
   todas.forEach((p,i)=>{
     const vuelta=p===r.vuelta;
     const it=t.items.find(x=>x.clase==='tramo'&&!usados.has(x)&&!URBANO.includes(x.tipo)&&misma(x.origen,desdeC)&&misma(x.destino,p.ciudad));
     if(it)usados.add(it);
-    const propio=it&&cargado(it)&&it.fecha;let fecha,fin;
+    const propio=it&&cargado(it)&&it.fecha;let fecha,fin,est=null;
     if(vuelta)legs.libres=t.hasta&&cur?nDias(cur,propio?it.fecha:t.hasta):0;
     if(propio){fecha=it.fecha;fin=llegada(it).fecha;
       if(cur&&fecha<cur)avisos.push(`El pasaje ${desdeC} → ${p.ciudad} es del ${fDate(fecha)}, pero según el recorrido recién llegan a ${desdeC} o terminan la estadía el ${fDate(cur)}.`);
       else if(cur&&fecha>cur&&!vuelta&&i)avisos.push(`Entre ${desdeC} y ${p.ciudad} hay ${nDias(cur,fecha)} noche(s) sin asignar.`);
-    }else{fecha=vuelta&&t.hasta&&cur&&cur<t.hasta?t.hasta:cur;fin=fecha&&p.noct?addDays(fecha,1):fecha}
-    legs.push({p,it,vuelta,de:desdeC,a:p.ciudad,fecha,fin,propio});
+    }else{fecha=vuelta&&t.hasta&&cur&&cur<t.hasta?t.hasta:cur;est=estimar(p,desdeC,fecha,fecha===cur?previa:'');if(est){fecha=est.fecha;fin=est.fin}else fin=fecha&&p.noct?addDays(fecha,1):fecha}
+    legs.push({p,it,vuelta,de:desdeC,a:p.ciudad,fecha,fin,propio,est});previa=p.noches?'':propio?llegada(it).hora:est?est.l:'';
     cur=fin&&p.noches?addDays(fin,p.noches):fin;desdeC=p.ciudad;
   });
   legs.avisos=avisos;return legs;
@@ -433,6 +433,7 @@ function syncRuta(t){
     if(!it){it={id:uid(),clase:'tramo',auto:true,opciones:[],elegida:null,tipo:l.p.medio,origen:l.de,destino:l.a,hora:'',horaFin:'',estado:'idea',porPersona:true,notas:''};t.items.push(it)}
     enUso.add(it);it.ord=i*2;it.par=l.p.id;
     if(cargado(it))l.p.medio=it.tipo;else Object.assign(it,{tipo:l.p.medio,origen:l.de,destino:l.a,fecha:l.fecha,fechaFin:l.fin});
+    if(l.est&&!cargado(it))it.est={s:l.est.s,l:l.est.l,h:l.est.h};else delete it.est;
     delete it.pend;delete it.sinHosp;
     if(l.vuelta)return;
     if(l.p.noches==null){it.pend=true;return}
@@ -477,9 +478,9 @@ function tabRuta(t){
       <div class="parada"><div class="c1"><label for="r-ciudad-${p.id}">${l.vuelta?'Vuelven a':'Ciudad'}</label><input id="r-ciudad-${p.id}" data-r="ciudad" data-id="${p.id}" value="${h(p.ciudad)}"></div>
       <div><label for="r-medio-${p.id}">Desde ${h(l.de)} en</label>${sel(p.id,'medio',p.medio,MEDIOS)}</div>
       ${l.vuelta?'':`<div><label for="r-noches-${p.id}">Estadía</label>${sel(p.id,'noches',p.noches,noches)}</div>`}</div>
-      ${sugFila(t,l,sg,legs[i+1])}
+      ${estFila(l)}${sugFila(t,l,sg,legs[i+1])}
       ${l.it&&nEsc(l.it)?`<div class="small mute" style="margin-top:8px">🔀 ${escTxt(l.it)}</div>`:''}
-      <div class="row small" style="margin-top:8px">${l.propio?'':`<label class="row" style="gap:6px"><input type="checkbox" style="width:auto" id="r-noct-${p.id}" data-r="noct" data-id="${p.id}" ${p.noct?'checked':''}> 🌙 Viajan de noche y llegan al otro día</label>`}
+      <div class="row small" style="margin-top:8px">${l.propio||l.est?'':`<label class="row" style="gap:6px"><input type="checkbox" style="width:auto" id="r-noct-${p.id}" data-r="noct" data-id="${p.id}" ${p.noct?'checked':''}> 🌙 Viajan de noche y llegan al otro día</label>`}
       ${!l.it?'':l.it.estado==='pagado'?'<span class="badge b-pagado right">pagado</span>':`<button class="right" data-a="yaPago" data-id="${l.it.id}">💳 Ya está pago</button>`}
       <button class="${ok?'':'primary'}" data-a="editItem" data-id="${l.it?l.it.id:''}">${ok?'✅ Pasaje cargado':'📷 Cargar pasaje'}</button></div></div>`};
   const sinDef=r.paradas.filter(p=>p.noches==null).length;
@@ -499,6 +500,8 @@ document.addEventListener('change',e=>{
     if(f==='ciudad'){if(el.value.trim())p.ciudad=el.value.trim()}
     else if(f==='noches'){p.noches=el.value===''?null:+el.value;if(p.noches)p.fijo=true;else delete p.fijo}
     else if(f==='noct')p.noct=el.checked;
+    else if(f==='sale'){if(el.value)p.sale=el.value;else delete p.sale}
+    else if(f==='dur'){if(+el.value>0)p.dur=Math.min(90,+el.value);else delete p.dur}
     else{p.medio=el.value;const l=calcRuta(t).find(x=>x.p===p);if(l&&l.it)l.it.tipo=p.medio}}
   save();clearTimeout(rutaT); // espera breve para no perder un clic en curso
   rutaT=setTimeout(()=>{if(V.tab!=='recorrido')return;const id=document.activeElement&&document.activeElement.id;render();if(id&&!$('#dlg').open)document.getElementById(id)?.focus()},250);
