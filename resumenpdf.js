@@ -117,7 +117,7 @@ async function armarPdf(t,op){
   let g='';
   for(const x of pen.filter(x=>!pre.includes(x))){
     // en el mismo renglón si entra: qué es y qué falta
-    const tx=x.tx+(x.it&&x.it.fecha?` (${diaSem(x.it.fecha)})`:''),fu=x.it||x.mal,a=D.partir(tx,10,fu,util-20),w=D.ancho(a[a.length-1],10,fu)+8,junto=x.sub&&D.partir(x.sub,9.5,0,1e4)[0],b=junto&&w+D.ancho(junto,9.5,0)<=util-20?null:x.sub?D.partir(x.sub,9.5,0,util-20):[];
+    const hn=x.it&&x.it.clase==='hospedaje'&&x.it.fecha&&x.it.fechaFin?nDias(x.it.fecha,x.it.fechaFin):0,tx=x.tx+(hn>0?` (del ${diaSem(x.it.fecha)} al ${diaSem(x.it.fechaFin)}, ${nochesTx(hn)})`:x.it&&x.it.fecha?` (${diaSem(x.it.fecha)})`:''),fu=x.it||x.mal,a=D.partir(tx,10,fu,util-20),w=D.ancho(a[a.length-1],10,fu)+8,junto=x.sub&&D.partir(x.sub,9.5,0,1e4)[0],b=junto&&w+D.ancho(junto,9.5,0)<=util-20?null:x.sub?D.partir(x.sub,9.5,0,util-20):[];
     D.lugar(a.length*14+(b?b.length*13:0)+4+(x.g!==g?24:0));if(x.g!==g){g=x.g;grupo(g)}
     D.marco(M+2,D.y+2.5,8.5);a.forEach(l=>{D.txt(l,M+20,D.y+10.5,10,{b:fu,c:x.mal?'rojo':'tinta'});D.y+=14});
     if(b)b.forEach(l=>{D.txt(l,M+20,D.y+9,9.5,{c:'gris'});D.y+=13});else D.txt(junto,M+20+w,D.y-3.5,9.5,{c:'gris'});D.y+=3;
