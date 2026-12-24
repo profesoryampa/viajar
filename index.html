@@ -164,6 +164,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="lugares.js"></script>
 <script src="reservas.js"></script>
 <script src="hospedaje.js"></script>
+<script src="resumenpdf.js"></script>
 <script src="copias.js"></script>
 <script>
 /* ============ Estado ============ */
@@ -652,7 +653,7 @@ async function recordatorios(t){
 function tabItin(t){
   let last=null;const f=hoy(),its=sorted(t.items),pas=its.filter(it=>it.fecha&&(it.fechaFin||it.fecha)<f),sig=its.filter(it=>!pas.includes(it));
   const lista=l=>{last=null;return l.map(it=>{const d=it.fecha||'';const head=d!==last?`<div class="day">${d===f?'Hoy · ':''}${d?fLong(d):'Sin fecha'}</div>`:'';last=d;const mas=sigueOtroDia(it).map(x=>{last=x.f;return `<div class="day">${x.f===f?'Hoy · ':''}${fLong(x.f)}</div>${x.html}`}).join('');return head+itemCard(t,it)+mas+escala(t,it)}).join('')};
-  return `<details class="agr"><summary>+ Agregar</summary><div class="row"><button data-a="addItem" data-id="tramo">🚌 Tramo</button><button data-a="addItem" data-id="hospedaje">🛏️ Hospedaje</button><button data-a="addItem" data-id="actividad">🎟️ Actividad</button></div></details>
+  return `${its.length?'<button style="float:right" data-a="pdf">📄 Descargar PDF</button>':''}<details class="agr"><summary>+ Agregar</summary><div class="row"><button data-a="addItem" data-id="tramo">🚌 Tramo</button><button data-a="addItem" data-id="hospedaje">🛏️ Hospedaje</button><button data-a="addItem" data-id="actividad">🎟️ Actividad</button></div></details>
   ${pas.length?`<button class="fila" style="border:0" data-a="pasados"><span class="grow mute">${V.pas?'Ocultar':'Ver'} lo que ya pasó (${pas.length})</span><span class="mute">${V.pas?'▴':'▾'}</span></button>${V.pas?lista(pas):''}`:''}
   ${lista(sig)||(pas.length?'':'<div class="card empty" style="margin-top:12px">Cargá un tramo (vuelo, bus, tren…), un hospedaje o una actividad.<br>En cada uno podés anotar varias opciones de precio y elegir la mejor.</div>')}`;
 }
@@ -921,7 +922,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_HOSP,...A_COPIA,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_HOSP,...A_PDF,...A_COPIA,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
