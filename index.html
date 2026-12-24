@@ -127,6 +127,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .mapa{display:block;width:100%;max-height:52vh;margin-top:6px} .mapa path{fill:none;stroke:var(--acc);stroke-width:2.5} .mapa path.fut{opacity:.5} .mapa .pt{cursor:pointer} .mapa circle{fill:var(--acc)} .mapa .fut circle{fill:var(--card);stroke:var(--acc);stroke-width:2} .mapa .act circle{fill:var(--sun)} .mapa .pt circle.toc{fill:transparent;stroke:none} .mapa text{font-size:13px;font-weight:600;fill:var(--ink)}
 .linea{list-style:none;margin:0;padding:0} .linea li{position:relative;padding-left:28px} .linea li:before{content:"";position:absolute;left:4px;top:20px;width:9px;height:9px;border-radius:50%;border:2px solid var(--acc);background:var(--card);z-index:1} .linea li:not(:last-child):after{content:"";position:absolute;left:9.5px;top:32px;bottom:-20px;width:2px;background:var(--line)} .linea .hecho:before{background:var(--acc)} .linea .act:before{background:var(--sun);border-color:var(--sun)} .linea .hecho .pdr{opacity:.7} .linea li:first-child .pdr{border-top:0} .pdet{padding-bottom:8px} .pdet .fila{padding:8px 2px;min-height:44px}
 .hero .mute{color:inherit;opacity:.85} .hero .alerta{margin-top:6px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600} .fform{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0} .fform>div{margin-top:6px} .fq{align-items:center;margin-bottom:0} .fb{padding-top:6px} .fb .small{margin-top:5px} .fron ul{margin:6px 0;padding-left:20px} .fron li{margin:4px 0} .fron summary{padding:6px 0;cursor:pointer}
 .aviso{border-left:4px solid var(--sun)} .aviso.ya{border-left-color:var(--ok)} .aviso.mal{border-left-color:var(--bad)} .aviso.inf{border-left-color:var(--acc)} .tira{display:flex;gap:3px;margin:12px 0} .tira i{min-width:0;height:26px;line-height:26px;border-radius:7px;text-align:center;font-style:normal;font-size:13px;font-weight:700;background:var(--acc-soft)} .tira .viaje{background:var(--line)} .tira .libre{background:none;border:2px dashed var(--sun);line-height:22px} .dias{list-style:none;margin:0;padding:0} .dias li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .dd{width:74px;flex:none;font-size:13px;color:var(--mute);padding-top:2px} .dias .libre b{color:var(--sun)} .dias .mal b{color:var(--bad)} .est{margin-top:10px} .ops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px} .ops button{padding:8px 4px;line-height:1.25;text-align:center} .ops .small{display:block;font-weight:400} .ops .on{border-color:var(--acc);background:var(--acc-soft)} .incl{display:flex;gap:10px;background:var(--acc-soft);border-radius:12px;padding:12px;margin-top:12px} .cont button{width:44px;height:44px;padding:0;font-size:22px;flex:none} .num{min-width:22px;text-align:center;font-size:18px} .opc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 6px;color:var(--ink);font-size:15px;cursor:pointer} .opc input{width:auto;margin:0} .opc.on{border-color:var(--acc);background:var(--acc-soft)} .tot{margin:10px 0;font-size:17px} .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .partes{margin:4px 0 10px} .partes .eti{margin:8px 0 2px} .parte{display:flex;gap:8px;padding:3px 0} .parte.ya{opacity:.6} .espera{margin-left:9px;padding:2px 0 2px 18px;border-left:2px dashed var(--line)} .mas1{color:var(--sun);font-weight:600} .subte{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:10px 0} .pasos{list-style:none;margin:6px 0;padding:0} .pasos li{padding:3px 0} .lin{color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13px} .pagado{border-top:1px solid var(--line);margin-top:10px;padding-top:8px} .rev{padding:12px 0;border-top:1px solid var(--line)} .eti+.rev{border-top:0} .sug{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-top:10px} .sug>.grow{flex:1 1 180px} .pin{font-size:20px;line-height:30px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 .scan{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;background:var(--acc-soft)}
 .scan textarea{margin:6px 0} .scan details{margin-top:8px} .scan summary{cursor:pointer}
@@ -164,6 +165,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="lugares.js"></script>
 <script src="reservas.js"></script>
 <script src="hospedaje.js"></script>
+<script src="fronteras.js"></script>
 <script src="resumenpdf.js"></script>
 <script src="copias.js"></script>
 <script>
@@ -334,7 +336,7 @@ function viewHome(){
     <div class="row" style="margin-top:12px"><button class="primary" data-a="open" data-id="${t.id}">Abrir</button>
     <button data-a="dup" data-id="${t.id}" title="Usar como plantilla">Duplicar</button>
     <button class="ghost danger right" data-a="delTrip" data-id="${t.id}">Borrar</button></div></div>`}).join('');
-  return avisoCopia()+avisosChk(S.trips)+`<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
+  return avisoCopia()+avisosFron(S.trips)+avisosChk(S.trips)+`<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
     <button class="primary" data-a="newTrip">+ Nuevo viaje</button></div>
   <div style="height:14px"></div>
   ${S.trips.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><div style="font-size:42px">🎒</div><p>Todavía no hay viajes.</p>
@@ -344,12 +346,12 @@ function viewHome(){
 }
 const barCls=(x,p)=>!p?'':x>p?'over':x>p*.85?'warn':'';
 function viewTrip(t){
-  const tabs={hoy:tabHoy,itinerario:tabItin,gastos:tabGastos,ciudades:tabCiudades,mas:tabMas,recorrido:tabRuta,resumen:tabResumen,consejos:consejosHtml,revisor:tabRevisor,offline:tabOffline,juntos:tabJuntos};
-  const sub={recorrido:'Recorrido',resumen:'Presupuesto',consejos:'Consejos',revisor:'Revisor del viaje',offline:'Usar sin internet',juntos:'Viajar juntos'}[V.tab],ed=['mas','recorrido','resumen'].includes(V.tab);
+  const tabs={hoy:tabHoy,itinerario:tabItin,gastos:tabGastos,ciudades:tabCiudades,mas:tabMas,recorrido:tabRuta,resumen:tabResumen,consejos:consejosHtml,revisor:tabRevisor,offline:tabOffline,juntos:tabJuntos,fronteras:tabFron};
+  const sub={recorrido:'Recorrido',resumen:'Presupuesto',consejos:'Consejos',revisor:'Revisor del viaje',offline:'Usar sin internet',juntos:'Viajar juntos',fronteras:'Fronteras y formularios'}[V.tab],ed=['mas','recorrido','resumen'].includes(V.tab);
   return `${sub?'<button class="ghost" data-a="tab" data-id="mas">‹ Más</button>':''}<div class="row" style="margin-bottom:12px"><div class="grow"><h1>${sub||h(t.nombre)}</h1>
     <div class="mute small">${sub?h(t.nombre)+' · ':''}${t.desde?fDate(t.desde)+' → '+fDate(t.hasta,{day:'numeric',month:'short',year:'numeric'})+' · '+(nDias(t.desde,t.hasta)+1)+' días':'Sin fechas'}${t.viajeros.length?' · '+h(t.viajeros.join(', ')):''}</div></div>
     ${ed?'<button data-a="editTrip">Editar viaje</button>':''}</div>
-  ${['hoy','itinerario'].includes(V.tab)?avisosChk([t]):''}${tabs[V.tab](t)}`;
+  ${['hoy','itinerario'].includes(V.tab)?avisosFron([t])+avisosChk([t]):''}${tabs[V.tab](t)}`;
 }
 function tabResumen(t){
   const T=totals(t),m=x=>fmt(x,t.moneda),P=t.presupuesto||0,disp=P-T.total,pv=T.presViaje,lv=pv==null?null:pv-T.viaje.total;
@@ -406,7 +408,7 @@ function itemCard(t,it){
   ${pagoHtml(t,it)}${p&&p.est&&it.opciones.length>1?'<div class="small mute" style="margin-top:4px">Todavía no elegiste: en el presupuesto cuenta la más barata.</div>':''}
   <div class="row" style="margin-top:10px"><button data-a="addOpt" data-id="${it.id}">+ ${it.opciones.length?'Comparar otra opción':'Cargar precio'}</button>${it.estado!=='pagado'?`<button data-a="yaPago" data-id="${it.id}">💳 Ya está pago</button>`:''}
     <button class="ghost right" data-a="editItem" data-id="${it.id}">Editar</button><button class="ghost danger" data-a="delItem" data-id="${it.id}">Borrar</button></div>
-  <div class="links" style="margin-top:8px"><span class="mute small">Buscar precios: </span>${searchLinks(t,it)}</div>${it.clase==='tramo'&&!URBANO.includes(it.tipo)?(it.tipo==='avion'?`<div class="tras" data-eq="${it.id}"></div>`:'')+chkHtml(it)+`<div class="tras" data-tras="${it.id}"></div>`:''}${it.clase==='actividad'?'':docsHtml(it)}</div></div>`;
+  <div class="links" style="margin-top:8px"><span class="mute small">Buscar precios: </span>${searchLinks(t,it)}</div>${it.clase==='tramo'&&!URBANO.includes(it.tipo)?(it.tipo==='avion'?`<div class="tras" data-eq="${it.id}"></div>`:'')+fronHtml(t,it)+chkHtml(it)+`<div class="tras" data-tras="${it.id}"></div>`:''}${it.clase==='actividad'?'':docsHtml(it)}</div></div>`;
 }
 /* ============ Entre un tramo y el siguiente: ¿hospedaje o conexión? ============ */
 const URBANO=['subte','taxi','pie'];
@@ -644,6 +646,7 @@ async function recordatorios(t){
   const add=(id,ini,tit,det,al)=>ev.push('BEGIN:VEVENT',`UID:${id}@viajar`,`DTSTAMP:${icsZ(new Date())}`,`DTSTART:${icsZ(ini)}`,`DTEND:${icsZ(new Date(+ini+18e5))}`,`SUMMARY:${x(tit)}`,`DESCRIPTION:${x(det)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${x(tit)}`,`TRIGGER:-PT${al}M`,'END:VALARM','END:VEVENT');
   for(const it of sorted(t.items)){
     if(it.clase!=='tramo'||URBANO.includes(it.tipo)||!it.fecha||it.fecha<hoy())continue;
+    const fr=fronFechas(it);if(fr&&!fr.ya&&fronFaltan(t,it).length)add(it.id+'-f',new Date(fr.abre+'T10:00:00'),`Hacer la declaración para entrar a ${fronDe(it).n}`,`${fronDe(it).form.url} Una por cada mayor de 18 años. Fecha de llegada: ${fDate(fr.dia)}`,0);
     const c=Traslados.checkin(it);if(c&&!c.hecho&&!c.abierto)add(it.id+'-c',aReal(chkHoraAviso(c),it.origen),`Hacer check-in ${it.origen} → ${it.destino}`,`${it.notas||''} Vuelo ${fDia(c.vuelo)} ${it.hora||''}`,0);
     if(it.hora){let p=null;try{p=await Traslados.calcular(t,it)}catch{}
       if(p&&p.salir&&!p.pegado)add(it.id+'-s',aReal(p.salir,it.origen),`Salir hacia ${p.est.txt}`,`${it.origen} → ${it.destino} a las ${it.hora}. Unos ${enHoras(p.min)} en auto desde ${p.desde.txt}. ${it.notas||''}`,60)}
@@ -922,7 +925,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_HOSP,...A_PDF,...A_COPIA,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_HOSP,...A_FRON,...A_PDF,...A_COPIA,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},

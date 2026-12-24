@@ -50,14 +50,16 @@ const CONSEJOS=[
  'Si viaja un menor, lleven el documento que prueba el vínculo. Si falta uno de los padres, hace falta su autorización.',
  'Contraten un <b>seguro de viaje</b> con traslado médico. Una guardia afuera puede costar más que todo el viaje.']],
 ['chile','🇨🇱 Entrar a Chile',['chile'],[
- 'Hagan la <b>declaración jurada del SAG</b> antes de llegar: es gratis, en ingresoachile.cl.',
+ 'Hagan la <b>declaración jurada del SAG</b> en las 48 horas antes de llegar: es gratis y va una por cada mayor de 18 años. <a href="https://www.ingresoachile.cl" target="_blank" rel="noopener">Completar el formulario ↗</a>',
+ 'Si entran con DNI, tiene que tener al menos 6 meses de vigencia, según el consulado de Chile.',
  '<b>No lleven fruta, verdura, carne, fiambres, lácteos ni miel sin declarar.</b> Revisan los equipajes y no declarar tiene multa. Terminen o tiren la comida antes del control. Ante la duda, declaren.',
  'Guarden la <b>tarjeta de la PDI</b> que les den al entrar: la piden al salir del país.',
  'El cruce por la cordillera puede cerrarse por el clima o demorar horas. Consulten el estado del paso el mismo día y no saquen conexiones ajustadas.',
  'En el bus, lleven a mano abrigo, agua, documentos y lapicera: hay que bajar a hacer los trámites.',
  'En verano Chile central y Argentina tienen la misma hora.']],
 ['peru','🇵🇪 Entrar a Perú',['peru'],[
- 'Se informa que los argentinos entran con DNI vigente, sin visa. No pudimos confirmarlo en una página oficial: <b>verifíquenlo en Migraciones de Perú o en el consulado</b> y lleven el pasaporte.',
+ 'Los argentinos entran con <b>DNI vigente</b> o con pasaporte con al menos 6 meses de validez, según el <a href="https://clima.cancilleria.gob.ar/es/recomendaciones-utiles-para-el-turista" target="_blank" rel="noopener">consulado argentino en Lima ↗</a>. Autorizan hasta 90 días.',
+ 'Solo hay que llenar la <a href="https://www.sunat.gob.pe/orientacionaduanera/viajeros/formatos/DDJJ-Espanol.pdf" target="_blank" rel="noopener">declaración de equipaje ↗</a> si llevan algo para declarar.',
  'Asegúrense de que <b>registren la entrada</b> al cruzar y guarden el comprobante. Sin ese registro hay problemas al salir.',
  'Perú tiene <b>2 horas menos</b> que Argentina y Chile en enero. Los horarios de los pasajes son siempre los del lugar de salida.',
  'No lleven fruta a Tacna y Moquegua: hay controles por la mosca de la fruta.',

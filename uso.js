@@ -56,6 +56,7 @@ function alertas(t,it){
   if(it.clase==='tramo'&&!URBANO.includes(it.tipo)){
     if(!it.hora)r.push('Falta cargar el pasaje');
     const c=Traslados.checkin(it);if(c&&c.abierto&&!c.hecho)r.push('Check-in abierto');
+    const fr=fronFechas(it);if(fr&&fr.ya&&fronFaltan(t,it).length)r.push('Falta la declaración de ingreso');
     if(it.agOjo)r.push('La agencia pide atención');
     if(faltaCod(it))r.push('Falta el número de reserva');
     if(it.tipo==='avion'&&it.hora){if(!it.eq)r.push('Falta el equipaje');else if(Equipaje.avisos(it,nV(t),cruza(it)).length)r.push('Revisar equipaje')}
@@ -90,7 +91,7 @@ async function loadHoy(t){
 /* ============ Más ============ */
 function tabMas(){
   const f=(a,id,i,tx,sub)=>`<button class="fila" data-a="${a}" data-id="${id}"><span class="ico">${i}</span><span class="grow"><b>${tx}</b><span class="mute small sub">${sub}</span></span><span class="mute">›</span></button>`;
-  return `<div class="colum"><div class="card">${f('reservas','','🎟️','Mis reservas','Códigos, agencia y pasajes guardados')}${f('tab','recorrido','🗺️','Recorrido','Ciudades, orden y noches')}${f('tab','resumen','💼','Presupuesto','Total, pagado antes y gasto en viaje')}${f('tab','consejos','🧭','Consejos','Lista para preparar, fronteras y seguridad')}${f('goConv','','💱','Conversor','Pesos, dólares, soles y más')}${f('tab','revisor','🔎','Revisor del viaje','Conexiones, noches sin cama y cambios de hora')}</div>
+  return `<div class="colum"><div class="card">${f('reservas','','🎟️','Mis reservas','Códigos, agencia y pasajes guardados')}${f('tab','recorrido','🗺️','Recorrido','Ciudades, orden y noches')}${f('tab','fronteras','🛂','Fronteras y formularios','Qué piden para entrar a cada país')}${f('tab','resumen','💼','Presupuesto','Total, pagado antes y gasto en viaje')}${f('tab','consejos','🧭','Consejos','Lista para preparar, fronteras y seguridad')}${f('goConv','','💱','Conversor','Pesos, dólares, soles y más')}${f('tab','revisor','🔎','Revisor del viaje','Conexiones, noches sin cama y cambios de hora')}</div>
   <div class="card">${nubeUrl()?f('tab','juntos','👥','Viajar juntos',Nube.comp(V.tripId)?'Compartido: invitar y ver el estado':'El mismo viaje en todos los celulares'):''}${f('tab','offline','📴','Usar sin internet','Guardar mapas, clima y pasajes')}${f('personalizar','','🎛️','Pantalla principal','Elegir la vista y los accesos')}${f('editTrip','','✏️','Editar viaje','Fechas, viajeros y presupuesto')}${f('ics','','🔔','Avisos al calendario','Check-in y horas de salida')}${f('pdf','','📄','Resumen en PDF','Itinerario, pendientes y presupuesto para descargar')}${f('export','','⬇️','Exportar copia','Para pasar el viaje a otro celular (sin los archivos adjuntos)')}</div></div>`;
 }
 const ABAJO=[['hoy','🏠','Hoy'],['itinerario','🗓️','Itinerario'],['gastos','💵','Gastos'],['ciudades','🏙️','Ciudades'],['mas','☰','Más']];

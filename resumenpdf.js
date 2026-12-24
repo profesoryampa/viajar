@@ -77,6 +77,7 @@ function lineasPdf(t,it,x,op){
     if(x&&x.salir&&!x.pegado)add(`Salir a más tardar a las ${hm(x.salir)}${fIso(x.salir)<it.fecha?' del '+diaSem(fIso(x.salir)):''} hacia ${x.est.txt}, unos ${enHoras(x.min)} en auto.`,'tinta');
     else if(x===undefined&&it.hora&&!URBANO.includes(it.tipo)&&it.fecha){const d=hospSalir(it).d;add(`Salir aprox. a las ${hm(d)}${fIso(d)<it.fecha?' del '+diaSem(fIso(d)):''} (sin calcular el traslado).`,'tinta')}
     const c=Traslados.checkin(it);if(c&&!c.hecho)add(c.abierto?'El check-in ya está abierto.':`Check-in: abre el ${diaSem(fIso(c.abre))}${c.soloDia?'':' a las '+hm(c.abre)}.`);
+    fronTexto(t,it).forEach(l=>add(l,'tinta'));
     if(it.eq)add(`Equipaje: mochila${it.eq.mano?` + ${it.eq.mano} de mano`:''}${it.eq.bod?` + ${it.eq.bod} de bodega`:''}.`);
   }else if(it.clase==='hospedaje'){
     if(o&&(it.opciones.length===1||!p.est))add(o.proveedor,'tinta');add(it.direccion);
