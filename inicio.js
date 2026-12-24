@@ -52,7 +52,7 @@ function bProximo(t,s){
   const it=s.enCurso||s.prox;if(!it)return '';const ds=Docs.de(it.id);
   return `<div class="card"><div class="eti">${s.enCurso?'Viajando ahora':'Próximo viaje · '+cuandoTxt(it)}</div><div class="ptit">${itemTitle(it)}</div>${horasHtml(it)}
     ${it.notas?`<div class="small mute">${h(it.notas)}</div>`:''}${s.enCurso?'':`<div id="hoyTras" data-id="${it.id}" class="small"></div>`}${faltaCod(it)?'':resHtml(it)}${alertas(t,it).map(x=>`<div class="alerta">⚠️ ${x}</div>`).join('')}
-    <div class="row" style="margin-top:10px">${ds.map(docBtn).join('')||(it.hora?`<button data-a="docMas" data-id="${it.id}">📎 Guardar pasaje</button>`:'')}<button data-a="verItem" data-id="${it.id}">Ver detalle</button></div></div>`;
+    <div class="row" style="margin-top:10px">${ds.map(docBtn).join('')||(it.hora?`<button data-a="docMas" data-id="${it.id}">📎 ${docTx(it)}</button>`:'')}<button data-a="verItem" data-id="${it.id}">Ver detalle</button></div></div>`;
 }
 const hospHoy=t=>{const f=hoy();return t.items.find(x=>x.clase==='hospedaje'&&x.fecha&&x.fecha<=f&&(x.fechaFin||x.fecha)>f)};
 function hospInfo(t,hs){
@@ -112,7 +112,7 @@ function tabHoy(t){
   const sel=`<div class="vistas" role="group" aria-label="Vista de la pantalla principal">${VISTAS.map(([k,i,l])=>`<button data-a="vista" data-id="${k}" class="${k===v?'on':''}" aria-pressed="${k===v}">${i} ${l}</button>`).join('')}<button data-a="personalizar" aria-label="Personalizar la pantalla principal">⚙️</button></div>`;
   if(s.etapa==='despues'){
     return sel+`<div class="colum"><div class="card hero ancho port"><div><div class="gran">¡Viaje terminado! 🧉</div><div class="mute">${fDate(t.desde)} → ${fDate(t.hasta)}</div><div class="row" style="margin-top:10px"><button data-a="tab" data-id="resumen">Ver cuánto costó</button><button data-a="tab" data-id="gastos">Ver las cuentas</button></div></div>${mapaSvg(t)}</div></div>`}
-  return sel+btnReservas(t)+`<div class="colum">${{mapa:vMapa,linea:vLinea,accesos:vAccesos}[v](t,s)}</div>`;
+  return sel+avisoCopia()+btnReservas(t)+`<div class="colum">${{mapa:vMapa,linea:vLinea,accesos:vAccesos}[v](t,s)}</div>`;
 }
 
 /* ---- Ventanas de los accesos ---- */
@@ -121,7 +121,7 @@ const EMERG={argentina:['Argentina',[['Policía','911'],['Ambulancia','107'],['B
 const ciudadUtil=(t,s)=>s.etapa==='durante'?s.ciudad:s.prox?s.prox.destino:s.ciudad;
 const IR={
   pasaje(t,s){const it=s.enCurso||s.prox;if(!it)return ventana('Mi pasaje','<p>No hay viajes próximos cargados.</p>');const ds=Docs.de(it.id);if(ds.length===1)return A.docVer({id:ds[0].id});
-    ventana('Mi pasaje',`<div class="ptit">${itemTitle(it)}</div>${horasHtml(it)}${resHtml(it)}${ds.length?`<div class="row">${ds.map(docBtn).join('')}</div>`:`<p class="mute">Todavía no guardaron el pasaje en este dispositivo.</p><button class="primary" data-a="docMas" data-id="${it.id}">📎 Guardar pasaje</button>`}`)},
+    ventana('Mi pasaje',`<div class="ptit">${itemTitle(it)}</div>${horasHtml(it)}${resHtml(it)}${ds.length?`<div class="row">${ds.map(docBtn).join('')}</div>`:`<p class="mute">Todavía no guardaron ${it.tipo==='avion'?'la tarjeta de embarque':'el pasaje'} en este dispositivo.</p><button class="primary" data-a="docMas" data-id="${it.id}">📎 ${docTx(it)}</button>`}`)},
   llegar(t,s){const it=s.prox;if(!it)return ventana('Cómo llegar','<p>No hay viajes próximos cargados.</p>');
     ventana('Cómo llegar',`<div class="ptit">${itemTitle(it)}</div><p class="mute" id="llg">Calculando…</p>`);
     Traslados.calcular(t,it).then(p=>{if($('#llg'))$('#llg').outerHTML=`<div id="llg" class="tras">${trasHtml(t,it,p)}</div>`}).catch(()=>{if($('#llg'))$('#llg').textContent='Sin conexión: no pude calcular el traslado.'})},

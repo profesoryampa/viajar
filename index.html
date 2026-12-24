@@ -163,6 +163,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="subte.js"></script>
 <script src="lugares.js"></script>
 <script src="reservas.js"></script>
+<script src="copias.js"></script>
 <script>
 /* ============ Estado ============ */
 const LS='viajar.v1';
@@ -331,7 +332,7 @@ function viewHome(){
     <div class="row" style="margin-top:12px"><button class="primary" data-a="open" data-id="${t.id}">Abrir</button>
     <button data-a="dup" data-id="${t.id}" title="Usar como plantilla">Duplicar</button>
     <button class="ghost danger right" data-a="delTrip" data-id="${t.id}">Borrar</button></div></div>`}).join('');
-  return avisosChk(S.trips)+`<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
+  return avisoCopia()+avisosChk(S.trips)+`<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
     <button class="primary" data-a="newTrip">+ Nuevo viaje</button></div>
   <div style="height:14px"></div>
   ${S.trips.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><div style="font-size:42px">🎒</div><p>Todavía no hay viajes.</p>
@@ -919,7 +920,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_COPIA,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
@@ -978,7 +979,7 @@ const A={
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='avisos-'+t.nombre.replace(/[^\p{L}\d]+/gu,'-')+'.ics';a.click()});return false},
   foto(){$('#scanFile').click();return false},
   leerTexto(){scanAplicar(Pasaje.interpretar($('#scanTxt').value,trip().desde||hoy(),scanRuta()));return false},
-  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({trips:S.trips},null,1)],{type:'application/json'}));a.download='mis-viajes-'+hoy()+'.json';a.click();return false},
+  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({trips:S.trips},null,1)],{type:'application/json'}));a.download='mis-viajes-'+hoy()+'.json';a.click();copiaHecha();save();render();globo('✓ Copia guardada en Descargas. Los archivos adjuntos no se incluyen.');return false},
   import(){$('#file').click();return false},
   demo(){const d=addDays(hoy(),20),o=(p,pr,m,n)=>({id:uid(),proveedor:p,precio:pr,moneda:m||'ARS',link:'',nota:n||''});
     const t={id:uid(),nombre:'Norte gasolero (ejemplo)',desde:d,hasta:addDays(d,8),viajeros:['Javi','Caro'],presupuesto:1500000,moneda:'ARS',gastos:[],ciudades:[],notasCiudad:{},items:[
@@ -1010,6 +1011,7 @@ $('#file').addEventListener('change',async e=>{
   try{const j=JSON.parse(await f.text());if(!Array.isArray(j.trips))throw 0;
     for(const t of j.trips){if(!t.id||!t.nombre)continue;t.items=t.items||[];t.gastos=t.gastos||[];t.viajeros=t.viajeros||[];
       const i=S.trips.findIndex(x=>x.id===t.id);if(i>=0)S.trips[i]=t;else S.trips.push(t)}
+    if(j.trips.length>=copiaDe().length)copiaHecha(); // lo importado ya está en un archivo
     save();render();alert('Listo: se importaron '+j.trips.length+' viaje(s).');
   }catch{alert('Ese archivo no es una copia válida de esta app.')}
   e.target.value='';

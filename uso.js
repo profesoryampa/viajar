@@ -21,7 +21,8 @@ return {
 })();
 const docBtn=x=>`<button data-a="docVer" data-id="${x.id}">${x.tipo==='application/pdf'?'📄':'🖼️'} ${h(x.nombre.length>24?x.nombre.slice(0,20)+'…':x.nombre)}</button>`;
 const codHtml=it=>it.codigo?`<div class="cod"><span>Número de reserva</span><b>${h(it.codigo)}</b></div>`:'';
-const docsHtml=it=>`<div class="tras"><div class="row">${Docs.de(it.id).map(docBtn).join('')}<button data-a="docMas" data-id="${it.id}">📎 Guardar ${it.clase==='tramo'?'pasaje':'reserva'}</button></div></div>`;
+const docTx=it=>it.clase!=='tramo'?'Guardar reserva':it.tipo==='avion'?'Guardar tarjeta de embarque':'Guardar pasaje';
+const docsHtml=it=>`<div class="tras"><div class="row">${Docs.de(it.id).map(docBtn).join('')}<button data-a="docMas" data-id="${it.id}">📎 ${docTx(it)}</button></div></div>`;
 
 /* ============ ¿Dónde están y qué sigue? ============ */
 const sinT=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
