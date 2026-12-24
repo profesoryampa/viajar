@@ -57,7 +57,7 @@ function bProximo(t,s){
 const hospHoy=t=>{const f=hoy();return t.items.find(x=>x.clase==='hospedaje'&&x.fecha&&x.fecha<=f&&(x.fechaFin||x.fecha)>f)};
 function hospInfo(t,hs){
   const o=hs.opciones.find(o=>o.id===hs.elegida)||(hs.opciones.length===1?hs.opciones[0]:null),q=hs.direccion?hs.direccion+', '+hs.ciudad:o?o.proveedor+', '+hs.ciudad:'';
-  return `<div class="ptit">🛏️ <b>${h(o&&o.proveedor||hs.ciudad)}</b></div><div class="mute small">${h(hs.direccion||'Sin dirección cargada')}${hs.fechaFin?' · hasta el '+fDate(hs.fechaFin):''}</div>${codHtml(hs)}
+  return `<div class="ptit">🛏️ <b>${h(o&&o.proveedor||hs.ciudad)}</b></div><div class="mute small">${h(hs.direccion||'Sin dirección cargada')}${hs.fechaFin?` · salida el ${diaSem(hs.fechaFin)}${hs.horaOut?' hasta las '+hs.horaOut:', entre las 10 y las 12 h'}`:''}</div>${codHtml(hs)}
     <div class="row" style="margin-top:10px">${q?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(q)}">Cómo llegar ↗</a>`:''}${Docs.de(hs.id).map(docBtn).join('')}<button data-a="verItem" data-id="${hs.id}">Ver detalle</button></div>`;
 }
 function bDormir(t,s){const hs=s.etapa==='durante'&&hospHoy(t);return hs?`<div class="card"><div class="eti">Esta noche duermen en</div>${hospInfo(t,hs)}</div>`:''}

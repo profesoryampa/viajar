@@ -66,7 +66,7 @@ function alertas(t,it){
 function itemResumen(t,it){
   const p=itemPrice(t,it),l=it.clase==='tramo'?llegada(it):null,al=alertas(t,it),n=Docs.de(it.id).length;
   const noches=it.clase==='hospedaje'&&it.fecha&&it.fechaFin?nDias(it.fecha,it.fechaFin):0;
-  const d=[!it.hora&&it.est?`≈ ${it.est.s} → ${it.est.l}${masDias(nDias(it.fecha,it.fechaFin))} estimado`:'',it.hora?it.hora+(l&&l.hora?' → '+l.hora+(l.fecha>it.fecha?' (+'+nDias(it.fecha,l.fecha)+')':''):''):'',noches?`${noches} noche${noches>1?'s':''}, hasta el ${fDate(it.fechaFin)}`:'',it.clase==='actividad'?h(it.ciudad||''):'',p&&p.base!=null?fmt(p.base,t.moneda):''].filter(Boolean).join(' · ');
+  const d=[!it.hora&&it.est?`≈ ${it.est.s} → ${it.est.l}${masDias(nDias(it.fecha,it.fechaFin))} estimado`:'',it.hora?it.hora+(l&&l.hora?' → '+l.hora+(l.fecha>it.fecha?' (+'+nDias(it.fecha,l.fecha)+')':''):''):'',noches?`${diaSem(it.fecha)} → ${diaSem(it.fechaFin)} · ${nochesTx(noches)}`:'',it.clase==='actividad'?h(it.ciudad||''):'',p&&p.base!=null?fmt(p.base,t.moneda):''].filter(Boolean).join(' · ');
   return `<button class="res" data-a="abrir" data-id="${it.id}" aria-expanded="${V.ab.has(it.id)}"><span class="grow"><span class="tit">${itemTitle(it)}</span>
     <span class="mute small sub">${d||'Sin datos todavía'}${it.codigo?` · 🎟️ <b>${h(it.codigo)}</b>`:''}${n?' · 📎':''}</span>${nEsc(it)?`<span class="small sub">🔀 ${viaDe(it)}</span>`:''}${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
     ${V.ab.has(it.id)?'':`<span class="badge b-${it.estado}">${it.estado}</span>`}<span class="fl" aria-hidden="true">${V.ab.has(it.id)?'▴':'▾'}</span></button>`;

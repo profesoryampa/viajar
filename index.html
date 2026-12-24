@@ -93,7 +93,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1
 .k{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--acc);margin:0 5px 0 0} .ley .k:not(:first-child){margin-left:12px} .k.ok{background:var(--ok)} .k.warn{background:var(--sun)} .k.over{background:var(--bad)}
 .escr{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px} .escr label{margin:0 0 2px;font-size:12px}
 @media (max-width:560px){.escr{grid-template-columns:1fr 1fr auto} .escr>div:first-child{grid-column:1/-1}}
-.tras{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:14px} .tras:empty{display:none} .tras .row{margin-top:6px}
+.tras{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:14px} .tras:empty{display:none} .inout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 8px} .inout .small{margin-top:4px} .tras .row{margin-top:6px}
 .cons{padding:0} .cons summary{cursor:pointer;padding:14px;font-weight:600} .cons ul{margin:0;padding:0 16px 12px 32px} .cons li{margin:7px 0}
 .lista label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;margin:0;font-size:15px;color:inherit} .lista input{width:20px;height:20px;flex:none;margin:0} .lista .ok{opacity:.6;text-decoration:line-through}
 #abajo{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--card);border-top:1px solid var(--line);display:none;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom))} .conNav #abajo{display:flex}
@@ -163,6 +163,7 @@ form .auto{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 <script src="subte.js"></script>
 <script src="lugares.js"></script>
 <script src="reservas.js"></script>
+<script src="hospedaje.js"></script>
 <script src="copias.js"></script>
 <script>
 /* ============ Estado ============ */
@@ -399,8 +400,8 @@ function itemCard(t,it){
     <button class="ghost" data-a="editOpt" data-id="${it.id}" data-o="${o.id}" title="Editar">✎</button><button class="ghost danger" data-a="delOpt" data-id="${it.id}" data-o="${o.id}" title="Quitar">✕</button></div>`}).join('');
   return `<div class="card item" data-item="${it.id}">${itemResumen(t,it)}<div class="det"><div class="row"><span class="grow small mute">Estado (tocá para cambiarlo)</span>
     <button class="badge b-${it.estado}" data-a="estado" data-id="${it.id}" title="Cambiar estado">${it.estado}${it.estado==='pagado'?(cuando(t,it)==='antes'?' antes de salir':' en viaje'):''}</button></div>
-  <div class="mute small" style="margin:2px 0 8px">${it.clase==='tramo'?TIPOS[it.tipo].replace(/^\S+ /,''):''}${it.hora?' · '+it.hora+' hs':''}${it.clase==='tramo'&&llegada(it).hora?' → '+llegada(it).hora+' hs'+(llegada(it).fecha>it.fecha?' del '+fDate(llegada(it).fecha):''):''}${noches?`${noches} noche${noches>1?'s':''} · hasta el ${fDate(it.fechaFin)}`:''}${it.clase==='actividad'&&it.ciudad?h(it.ciudad):''}${it.porPersona?' · precio por persona × '+nV(t):''}${it.notas?' · '+h(it.notas):''}</div>
-  ${it.clase==='actividad'?'':resHtml(it)}${escDet(it)}${it.clase==='tramo'&&!it.opciones.length&&!it.hora?`<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>`:opts||'<div class="mute small">Sin precios cargados todavía.</div>'}
+  <div class="mute small" style="margin:2px 0 8px">${it.clase==='tramo'?TIPOS[it.tipo].replace(/^\S+ /,''):''}${it.hora?' · '+it.hora+' hs':''}${it.clase==='tramo'&&llegada(it).hora?' → '+llegada(it).hora+' hs'+(llegada(it).fecha>it.fecha?' del '+fDate(llegada(it).fecha):''):''}${it.clase==='actividad'&&it.ciudad?h(it.ciudad):''}${it.porPersona?' · precio por persona × '+nV(t):''}${it.notas?' · '+h(it.notas):''}</div>
+  ${it.clase==='hospedaje'?`<div data-hosp="${it.id}">${hospHoras(t,it)}</div>`:''}${it.clase==='actividad'?'':resHtml(it)}${escDet(it)}${it.clase==='tramo'&&!it.opciones.length&&!it.hora?`<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>`:opts||'<div class="mute small">Sin precios cargados todavía.</div>'}
   ${pagoHtml(t,it)}${p&&p.est&&it.opciones.length>1?'<div class="small mute" style="margin-top:4px">Todavía no elegiste: en el presupuesto cuenta la más barata.</div>':''}
   <div class="row" style="margin-top:10px"><button data-a="addOpt" data-id="${it.id}">+ ${it.opciones.length?'Comparar otra opción':'Cargar precio'}</button>${it.estado!=='pagado'?`<button data-a="yaPago" data-id="${it.id}">💳 Ya está pago</button>`:''}
     <button class="ghost right" data-a="editItem" data-id="${it.id}">Editar</button><button class="ghost danger" data-a="delItem" data-id="${it.id}">Borrar</button></div>
@@ -416,7 +417,7 @@ const misma=(a,b)=>!!a&&!!b&&Pasaje.canon(a)===Pasaje.canon(b);
 
 /* ============ Recorrido: de acá salen los tramos y hospedajes ============ */
 // Con datos propios: no se pisa ni se borra al cambiar el recorrido
-const cargado=it=>!it.auto||!!(it.hora||it.codigo||it.conDoc||it.opciones.length||it.notas||it.estado!=='idea');
+const cargado=it=>!it.auto||!!(it.hora||it.codigo||it.conDoc||it.opciones.length||it.notas||it.horaIn||it.horaOut||it.estado!=='idea');
 const nParada=(ciudad,noches=null,medio='bus')=>({id:uid(),ciudad,noches,medio,noct:false});
 function calcRuta(t){
   const r=t.ruta,usados=new Set(),avisos=[],legs=[];let cur=t.desde||'',desdeC=r.salida,previa='';
@@ -625,7 +626,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
   const ab=[...document.querySelectorAll('.cons[open]')].map(x=>x.dataset.k);t.prep={...t.prep,[k]:e.target.checked};save();render();
   ab.forEach(x=>{const d=document.querySelector(`.cons[data-k="${x}"]`);if(d)d.open=true})});
 async function loadTras(t){
-  const n=++trasN;loadEq(t);
+  const n=++trasN;loadEq(t);loadHosp(t);
   for(const it of sorted(t.items)){
     const d=()=>document.querySelector(`[data-tras="${it.id}"]`);if(!d())continue;
     d().innerHTML='<span class="mute small">🚕 Calculando cómo llegar…</span>';
@@ -853,7 +854,7 @@ function itemForm(t,clase,it,ini){
       {k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora de salida',type:'time',half:1},
       {k:'fechaFin',l:'Llega el',type:'date',half:1},{k:'horaFin',l:'Hora de llegada',type:'time',half:1},
       {k:'escalas',l:'Escalas (si no es directo)',type:'escalas'},{k:'checkin',l:'El check-in abre el (solo vuelos, opcional)',type:'date'},{k:'codigo',l:'Número de reserva',ph:'Ej. AB12CD (está en el correo de confirmación)'}],
-    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'codigo',l:'Número de reserva (opcional)'},{k:'direccion',type:'lugar',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Entrada',type:'date',half:1},{k:'fechaFin',l:'Salida',type:'date',half:1}],
+    hospedaje:[{k:'ciudad',l:'Ciudad',req:1},{k:'codigo',l:'Número de reserva (opcional)'},{k:'direccion',type:'lugar',l:'Dirección (para calcular los traslados)',ph:'Ej. Av. España 1234'},{k:'fecha',l:'Día de ingreso',type:'date',half:1},{k:'horaIn',l:'Ingreso desde las',type:'time',half:1},{k:'fechaFin',l:'Día de salida',type:'date',half:1},{k:'horaOut',l:'Salida hasta las',type:'time',half:1}],
     actividad:[{k:'nombre',l:'Actividad',req:1,ph:'Ej. Excursión a las Salinas'},{k:'ciudad',l:'Ciudad'},{k:'fecha',l:'Fecha',type:'date',half:1},{k:'hora',l:'Hora',type:'time',half:1}]}[clase];
   const f=[...base,{k:'estado',l:'Estado',type:'select',opts:ESTADOS.map(e=>[e,e]),def:'idea',half:1},
     {k:'paga',l:'Se paga',type:'select',opts:[['','Automático'],['antes','Antes de salir'],['viaje','Durante el viaje']],half:1},
@@ -920,7 +921,7 @@ function gastoForm(t,g,ini){
 const item=id=>trip().items.find(x=>x.id===id);
 const abrirViaje=(id,tab='hoy')=>{V={view:'trip',tripId:id,tab,city:null,ab:new Set(),pas:false};S.ult=id};
 const A={
-  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_COPIA,...A_OFF,...A_NUBE,
+  ...A_USO,...A_REV,...A_DIAS,...A_EQ,...A_ESC,...A_PAGOS,...A_SUBTE,...A_LUG,...A_RES,...A_HOSP,...A_COPIA,...A_OFF,...A_NUBE,
   home(){V.view='home';V.tripId=null;S.ult=null},
   goConv(){V.view='conv'},
   goCons(){V.view='cons'},
