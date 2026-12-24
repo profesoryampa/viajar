@@ -73,6 +73,16 @@ async function calcular(t,it){
   return {desde,est,falla,km:r.km,min,inter,antic,salir:sal,mon,costo:redondo(p,mon),cmin:redondo(p*.75,mon),cmax:redondo(p*1.35,mon),pegado:r.km<.6};
 }
 
+// Desde donde llegan hasta el alojamiento (o el centro, si no hay dirección): minutos con la salida del avión o micro incluida
+const SALIR={avion:[30,60],bus:[10,10],combi:[5,5],tren:[10,20],barco:[20,40]};
+async function alHospedaje(it,hs){
+  const c=await ciudad(it.destino);if(!c)return null;
+  const inter=await internacional(it),est=await estacion(it.destino,it.tipo,inter,c);if(!est)return null;
+  const l=hs.direccion?await donde(hs,'direccion',c):null,r=await camino(est,l||c);if(!r||r.km>120)return null;
+  const min=Math.max(3,Math.round(r.min*(GRANDES.includes(Pasaje.canon(it.destino))?1.7:1.35))),baja=(SALIR[it.tipo]||[15,15])[inter?1:0];
+  return {min,baja,est:est.txt,centro:!l};
+}
+
 /* ---- Check-in ---- */
 const AERO=[[/jetsmart|\b(JA|WJ|JZ) ?\d{3,4}\b/i,'JetSMART',72],[/latam|\b(LA|JJ|LP) ?\d{3,4}\b/i,'LATAM',48],[/aerol[ií]neas argentinas|\bAR ?\d{4}\b/i,'Aerolíneas Argentinas',24]];
 // «ahora» es la hora de reloj en la ciudad de salida, para comparar con los horarios del pasaje
@@ -85,5 +95,5 @@ function checkin(it,ahora=ahoraEn(it.origen)){
   else{abre=new Date(vuelo-(a?a[2]:48)*36e5);fuente=a?`${a[1]}: ${a[2]} h antes`:'suele abrir 48 h antes; confirmalo con la aerolínea'}
   return {abre,vuelo,fuente,soloDia:!!it.checkin,emp:a?a[1]:'',abierto:ahora>=abre,hecho:!!it.checkinHecho,dias:Math.round((new Date(abre).setHours(12,0,0,0)-new Date(ahora).setHours(12,0,0,0))/864e5)};
 }
-return {calcular,checkin,internacional,lugar,donde,pedir,EST,ANT};
+return {calcular,alHospedaje,checkin,internacional,lugar,donde,pedir,EST,ANT};
 })();

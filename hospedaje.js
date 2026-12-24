@@ -15,16 +15,22 @@ function hospSalir(s,r){
 }
 const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const fIso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-function hospHoras(t,hs,r){
+// A qué hora estarían en el alojamiento; sin el traslado calculado, se suma una hora si llegan en avión y media si no
+function hospEntrar(a,hs,e){
+  const l=llegada(a),hl=l.hora||(a.est?a.est.l:'');if(!hl)return null;
+  const d=new Date(l.fecha+'T'+hl+':00'),m=e?e.baja+e.min:a.tipo==='avion'?60:30;d.setMinutes(Math.ceil((d.getMinutes()+m)/5)*5);return d;
+}
+function hospHoras(t,hs,r,e){
   if(!hs.fecha||!hs.fechaFin)return '<div class="small neg">Faltan las fechas de ingreso y de salida.</div>';
   const {a,s}=hospViajes(t,hs),n=nDias(hs.fecha,hs.fechaFin),av=(tx,mal)=>`<div class="small ${mal?'neg':'mute'}">${tx}</div>`;
-  let en='',sa='',bt='';
-  if(a){const l=llegada(a),hl=l.hora||(a.est?a.est.l:''),q=`${hl}${l.hora?'':' (estimado)'}`;
+  let en='',sa='',bt='',hi=hs.horaIn?`desde las ${hs.horaIn}`:'desde las 14 o 15 h <span class="mute small">(habitual)</span>',ho=hs.horaOut?`hasta las ${hs.horaOut}`:'entre las 10 y las 12 h <span class="mute small">(habitual)</span>';
+  if(a){const l=llegada(a),hl=l.hora||(a.est?a.est.l:''),q=`${hl}${l.hora?'':' (estimado)'}`,x=hospEntrar(a,hs,e),abre=hs.horaIn||'14:00',medio=TIPOS[a.tipo].split(' ')[0];
     if(l.fecha!==hs.fecha)en=av(`Llegan el ${diaSem(l.fecha)}${hl?' a las '+q:''}: revisen la fecha de ingreso.`,1);
-    else if(!hl)en=av('Cuando carguen el pasaje de llegada, les digo si llegan a tiempo.');
+    else if(!hl)en=av('Cuando carguen el pasaje de llegada, les digo a qué hora estarían ahí.');
     else if(hl<'06:00')en=av(`Llegan de madrugada, a las ${q}: pregunten si conviene reservar desde la noche anterior.`,1);
-    else if(hl<(hs.horaIn||'14:00'))en=av(`Llegan a la ciudad a las ${q}, antes del ingreso: pregunten si pueden entrar antes o dejar el equipaje.`);
-    else en=av(`Llegan a la ciudad a las ${q}.${hl>='20:00'?' Avisen al alojamiento que llegan tarde.':''}`)}
+    else{const hx=hm(x),otro=fIso(x)>hs.fecha,cam=`${medio} llega a las ${q}${e?` + ${e.baja} min para salir + ${e.min} min de viaje${e.centro?' al centro':''}`:' + salida y traslado'}.`;
+      if(!otro&&hx<abre)en=av(`Estarían ahí a las ${hx}, antes del ingreso: pregunten si pueden entrar antes o dejar el equipaje. ${cam}`);
+      else{hi=`aprox. a las ${hx}${otro?' del '+diaSem(fIso(x)):''}`;en=av(cam+(otro||hx>='21:00'?' <b>Avisen al alojamiento que llegan tarde.</b>':''))}}}
   if(s){const tx=`${TIPOS[s.tipo].split(' ')[0]} a ${h(s.destino)}`,x=hospSalir(s,r),est=s.hora?'':' (estimado)';
     if(!x)sa=av(`Cuando carguen el horario del viaje a ${h(s.destino)}, les digo a qué hora salir.`);
     else{const f=fIso(x.d),hx=hm(x.d),v=`${tx} de las ${horaSale(s)}${est}`,lim=hs.horaOut||'10:00',apr=x.ok?'':' aproximadamente';
@@ -32,18 +38,20 @@ function hospHoras(t,hs,r){
         sa=av(`Se van antes: para el ${v} del ${diaSem(s.fecha)} salen el ${diaSem(f)} a las ${hx}${apr}. ${k>1?`Sobran ${k} noches`:'Sobra la última noche'}.`,1);
         if(f>hs.fecha&&!reservado(hs))bt=`<button data-a="hospFin" data-id="${hs.id}" data-f="${f}">Cambiar la salida al ${diaSem(f)}</button>`}
       else if(f>hs.fechaFin)sa=av(`El ${v} es el ${diaSem(s.fecha)}: ${nDias(hs.fechaFin,f)>1?`faltan ${nDias(hs.fechaFin,f)} noches`:'falta 1 noche'} de hospedaje.`,1);
-      else if(hx<lim)sa=av(`<b>Dejen el alojamiento a las ${hx}${apr}</b>, antes del horario habitual: el ${v} no espera.${hx<'08:00'?' Avisen la noche anterior que salen temprano.':''}`);
-      else if(hx<=(hs.horaOut||'12:00'))sa=av(`<b>Dejen el alojamiento a las ${hx}${apr}</b> para llegar al ${v}.`);
+      else if(hx<lim){ho=`${x.ok?'':'aprox. '}a las ${hx}`;sa=av(`Más temprano que lo habitual, para llegar al ${v}.${hx<'08:00'?' Avisen la noche anterior que salen temprano.':''}`)}
+      else if(hx<=(hs.horaOut||'12:00')){ho=`${x.ok?'':'aprox. '}a las ${hx}`;sa=av(`Para llegar al ${v}.${hs.horaOut?` Tienen la habitación hasta las ${hs.horaOut}.`:''}`)}
       else sa=av(`Para el ${v}, salgan hacia allá a las ${hx}${apr}. Pregunten si les guardan el equipaje después de dejar la habitación.`)}}
-  return `<div class="inout"><div><div class="eti">Ingreso</div><b>${diaSem(hs.fecha)}</b><div>${hs.horaIn?`desde las ${hs.horaIn}`:'desde las 14 o 15 h <span class="mute small">(habitual)</span>'}</div>${en}</div>
-    <div><div class="eti">Salida</div><b>${diaSem(hs.fechaFin)}</b><div>${hs.horaOut?`hasta las ${hs.horaOut}`:'entre las 10 y las 12 h <span class="mute small">(habitual)</span>'}</div>${sa}</div></div>
+  return `<div class="inout"><div><div class="eti">Ingreso</div><b>${diaSem(hs.fecha)}</b><div>${hi}</div>${en}</div>
+    <div><div class="eti">Salida</div><b>${diaSem(hs.fechaFin)}</b><div>${ho}</div>${sa}</div></div>
     <div class="row small"><span class="mute grow">${nochesTx(n)}${hs.horaIn&&hs.horaOut?'':' · confirmen los horarios con el alojamiento'}</span>${bt}${hs.horaIn&&hs.horaOut?'':`<button data-a="hospHora" data-id="${hs.id}">🕒 Poner los horarios</button>`}</div>`;
 }
-// Al abrir la tarjeta, afina la hora de salida con el traslado real hasta la terminal o el aeropuerto
+// Al abrir la tarjeta, afina las horas con el traslado real desde y hasta la terminal o el aeropuerto
 async function loadHosp(t){
   for(const el of document.querySelectorAll('[data-hosp]')){
-    const hs=t.items.find(x=>x.id===el.dataset.hosp),s=hs&&hs.fecha&&hs.fechaFin&&hospViajes(t,hs).s;if(!s||!horaSale(s))continue;
-    try{const r=await Traslados.calcular(t,s.hora?s:{...s,hora:horaSale(s)});if(r&&r.salir&&el.isConnected)el.innerHTML=hospHoras(t,hs,r)}catch{}
+    const hs=t.items.find(x=>x.id===el.dataset.hosp);if(!hs||!hs.fecha||!hs.fechaFin)continue;const {a,s}=hospViajes(t,hs);let r=null,e=null;
+    if(a)try{e=await Traslados.alHospedaje(a,hs)}catch{}
+    if(s&&horaSale(s))try{r=await Traslados.calcular(t,s.hora?s:{...s,hora:horaSale(s)})}catch{}
+    if((r||e)&&el.isConnected)el.innerHTML=hospHoras(t,hs,r,e);
   }
 }
 const A_HOSP={
