@@ -51,7 +51,7 @@ function horasHtml(it){const l=llegada(it);return it.hora?`<div class="horas"><b
 function bProximo(t,s){
   const it=s.enCurso||s.prox;if(!it)return '';const ds=Docs.de(it.id);
   return `<div class="card"><div class="eti">${s.enCurso?'Viajando ahora':'Próximo viaje · '+cuandoTxt(it)}</div><div class="ptit">${itemTitle(it)}</div>${horasHtml(it)}
-    ${it.notas?`<div class="small mute">${h(it.notas)}</div>`:''}${s.enCurso?'':`<div id="hoyTras" data-id="${it.id}" class="small"></div>`}${faltaCod(it)?'':resHtml(it)}${alertas(t,it).map(x=>`<div class="alerta">⚠️ ${x}</div>`).join('')}
+    ${it.notas?`<div class="small mute">${h(it.notas)}</div>`:''}${s.enCurso?'':`<div id="hoyTras" data-id="${it.id}" class="small"></div>`}${faltaCod(it)&&!it.sep?'':resHtml(it)}${alertas(t,it).map(x=>`<div class="alerta">⚠️ ${x}</div>`).join('')}
     <div class="row" style="margin-top:10px">${ds.map(docBtn).join('')||(it.hora?`<button data-a="docMas" data-id="${it.id}">📎 ${docTx(it)}</button>`:'')}<button data-a="verItem" data-id="${it.id}">Ver detalle</button></div></div>`;
 }
 const hospHoy=t=>{const f=hoy();return t.items.find(x=>x.clase==='hospedaje'&&x.fecha&&x.fecha<=f&&(x.fechaFin||x.fecha)>f)};

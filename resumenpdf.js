@@ -50,7 +50,8 @@ function pendientesDe(t){
     if(it.clase==='hospedaje'&&!a.length&&it.estado==='idea')a.push(it.codigo?'Falta confirmar la reserva':'Falta elegir y reservar');
     if(it.clase==='hospedaje'&&it.estado!=='idea'&&!it.direccion)a.push('Falta la dirección');
     if(it.estado==='reservado')a.push('Falta pagar');
-    if(it.estado==='pagado'&&!it.opciones.length)a.push('Falta cargar cuánto costó');
+    if(it.sep&&sepFaltan(it,'precio').length&&!it.opciones.length)a.push(`Falta el precio de ${nombres(sepFaltan(it,'precio'))}`);
+    else if(it.estado==='pagado'&&!it.opciones.length&&!it.sep)a.push('Falta cargar cuánto costó');
     if(it.clase==='actividad'&&it.estado==='idea')a.push(it.eqDe?'Falta pagarlo':'Falta reservar o pagar');
     if(a.length)L.push({g:'Por reserva',it,tx:nomItem(it),sub:a.join(' · ')});
   }
@@ -76,7 +77,7 @@ function lineasPdf(t,it,x,op){
     ps.forEach(q=>add(`${diaSem(q.fs)}, ${q.sale||'—'} ${q.de} → ${q.llega||'—'} ${q.a}${q.cod?' · '+q.cod:''}${q.esc&&espera(q.esc)!=null?` · espera de ${enHoras(espera(q.esc))}`:''}`));
     if(x&&x.salir&&!x.pegado)add(`Salir a más tardar a las ${hm(x.salir)}${fIso(x.salir)<it.fecha?' del '+diaSem(fIso(x.salir)):''} hacia ${x.est.txt}, unos ${enHoras(x.min)} en auto.`,'tinta');
     else if(x===undefined&&it.hora&&!URBANO.includes(it.tipo)&&it.fecha){const d=hospSalir(it).d;add(`Salir aprox. a las ${hm(d)}${fIso(d)<it.fecha?' del '+diaSem(fIso(d)):''} (sin calcular el traslado).`,'tinta')}
-    const c=Traslados.checkin(it);if(c&&!c.hecho)add(c.abierto?'El check-in ya está abierto.':`Check-in: abre el ${diaSem(fIso(c.abre))}${c.soloDia?'':' a las '+hm(c.abre)}.`);
+    const c=Traslados.checkin(it);if(c&&!c.hecho)add(c.abierto?`El check-in ya está abierto${chkFaltan(t,it).length?': falta '+nombres(chkFaltan(t,it)):''}.`:`Check-in: abre el ${diaSem(fIso(c.abre))}${c.soloDia?'':' a las '+hm(c.abre)}.`);
     fronTexto(t,it).forEach(l=>add(l,'tinta'));
     if(it.eq)add(`Equipaje: mochila${it.eq.mano?` + ${it.eq.mano} de mano`:''}${it.eq.bod?` + ${it.eq.bod} de bodega`:''}.`);
   }else if(it.clase==='hospedaje'){
@@ -84,7 +85,8 @@ function lineasPdf(t,it,x,op){
     if(it.fecha&&it.fechaFin){const d=document.createElement('div');d.innerHTML=hospHoras(t,it,x&&x.r,x&&x.e);
       d.querySelectorAll('.inout>div').forEach((q,i)=>{const [,dia,hora,...no]=[...q.children].map(e=>e.textContent.replace(/\s+/g,' ').trim());add(`${i?'Salida':'Ingreso'}: ${dia}, ${hora}`,'tinta');no.forEach(n=>add(sinEmoji(n)))})}
   }else add([it.hora,it.ciudad].filter(Boolean).join(' · '));
-  if(op.cod){add([it.codigo?`Reserva ${it.codigo}`:'',it.agNom||it.agCod?`Agencia ${[it.agNom,it.agCod].filter(Boolean).join(' ')}`:''].filter(Boolean).join(' · '),'verde')}
+  if(op.cod&&it.sep)it.sep.forEach(s=>add(`${s.id}: `+([s.codigo?`reserva ${s.codigo}`:'falta el número de reserva',s.agNom||s.agCod?`agencia ${[s.agNom,s.agCod].filter(Boolean).join(' ')}`:''].filter(Boolean).join(' · ')),'verde'));
+  else if(op.cod){add([it.codigo?`Reserva ${it.codigo}`:'',it.agNom||it.agCod?`Agencia ${[it.agNom,it.agCod].filter(Boolean).join(' ')}`:''].filter(Boolean).join(' · '),'verde')}
   const ag=agDe(it);if(ag&&ag.tel)add(`Teléfono de la agencia: ${ag.tel} (${ag.hs}).`);
   if(it.notas)add('Notas: '+it.notas);
   return L;
@@ -126,7 +128,7 @@ async function armarPdf(t,op){
   if(op.plata&&(t.presupuesto||totals(t).total)){const T=totals(t),m=v=>fmt(v,t.moneda),F=[['Previsto en total',T.total],['Ya pagado',T.pagado],['Falta pagar',T.total-T.pagado]];
     if(t.presupuesto)F.push(['Presupuesto del viaje',t.presupuesto],[t.presupuesto<T.total?'Se pasan por':'Queda libre',Math.abs(t.presupuesto-T.total)]);
     D.lugar(130+F.length*18);titulo('Presupuesto');F.forEach(([a,b])=>{D.txt(a,M,D.y+11,10.5);D.txt(m(b),M+util,D.y+11,10.5,{b:1,der:true});D.y+=18;D.linea(D.y-3)});
-    const sp=its.filter(x=>!x.opciones.length&&!(x.clase==='tramo'&&URBANO.includes(x.tipo))).length,no=[sp?`No incluye ${sp} ${sp>1?'reservas o pasajes':'reserva o pasaje'} sin precio cargado.`:'',T.sin?`Hay ${T.sin} importe${T.sin>1?'s':''} sin convertir por falta de cotización.`:''].filter(Boolean).join(' ');
+    const sp=its.filter(x=>!itemPrice(t,x)&&!(x.clase==='tramo'&&URBANO.includes(x.tipo))).length,no=[sp?`No incluye ${sp} ${sp>1?'reservas o pasajes':'reserva o pasaje'} sin precio cargado.`:'',T.sin?`Hay ${T.sin} importe${T.sin>1?'s':''} sin convertir por falta de cotización.`:''].filter(Boolean).join(' ');
     if(no){D.y+=4;parr(no,M,9.5,{c:'gris'},util)}}
   D.y+=10;D.lugar(40);parr(`Las horas de salida, los traslados y los horarios marcados como estimados o con ~ son orientativos: confirmen con cada empresa y alojamiento.${op.cod&&its.some(x=>x.codigo||x.agCod)?' Este archivo tiene códigos de reserva: no lo compartan con cualquiera.':''}`,M,9,{c:'gris'},util);
   return D.fin(`Viajar gasolero · ${t.nombre} · hecho el ${fDate(hoy(),{day:'numeric',month:'short',year:'numeric'})}`,`Resumen ${t.nombre}`);

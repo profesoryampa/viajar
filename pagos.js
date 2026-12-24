@@ -24,7 +24,7 @@ function formasHtml(t){
 function pagoHtml(t,it){
   if(it.estado!=='pagado')return '';
   return `<div class="pagado"><div class="chips"><span class="small mute">Pagado con</span>${FORMAS.map(([k,i,l])=>`<button data-a="formaIt" data-id="${it.id}" data-k="${k}" class="${it.forma===k?'on':''}" aria-pressed="${it.forma===k}">${i} ${l}</button>`).join('')}</div>
-    <div class="row small">${it.cobro?`<span>Importe cobrado: <b>${fmt(it.cobro.monto,it.cobro.moneda)}</b></span>`:''}<button class="ghost" data-a="yaPago" data-id="${it.id}">${it.cobro?'Cambiar importe':it.opciones.length?'Cargar el importe en dólares':'Cargar importe'}</button></div></div>`;
+    <div class="row small">${it.cobro&&!sepPrecio(t,it)?`<span>Importe cobrado: <b>${fmt(it.cobro.monto,it.cobro.moneda)}</b></span>`:''}<button class="ghost" data-a="${sepPrecio(t,it)?'codEdit':'yaPago'}" data-id="${it.id}">${sepPrecio(t,it)?'Cambiar lo que pagó cada uno':it.cobro?'Cambiar importe':it.opciones.length?'Cargar el importe en dólares':'Cargar importe'}</button></div></div>`;
 }
 const A_PAGOS={
   formaIt(d){const it=item(d.id);if(it.forma===d.k)delete it.forma;else{it.forma=d.k;S.ultForma=d.k}},

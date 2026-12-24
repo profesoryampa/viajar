@@ -10,17 +10,18 @@ const de=id=>lista.filter(x=>x.item===id).sort((a,b)=>a.t-b.t);
 return {
   de,get:id=>lista.find(x=>x.id===id),
   async cargar(){lista=await op('readonly',s=>s.getAll())},
-  async agregar(item,f){
-    if(de(item).some(x=>x.nombre===f.name&&x.blob.size===f.size))return;
-    const x={id:uid(),item,nombre:f.name||'pasaje',tipo:f.type,blob:new Blob([await f.arrayBuffer()],{type:f.type}),t:Date.now()};
-    await op('readwrite',s=>s.put(x));lista.push(x);
+  async agregar(item,f,q=''){
+    if(de(item).some(x=>x.nombre===f.name&&x.blob.size===f.size))return null;
+    const x={id:uid(),item,nombre:f.name||'pasaje',tipo:f.type,blob:new Blob([await f.arrayBuffer()],{type:f.type}),t:Date.now(),...(q?{q}:{})};
+    await op('readwrite',s=>s.put(x));lista.push(x);return x;
   },
+  async duenio(id,q){const x=lista.find(x=>x.id===id);if(!x)return;const y={...x,q};await op('readwrite',s=>s.put(y));x.q=q},
   async quitar(id){await op('readwrite',s=>s.delete(id));lista=lista.filter(x=>x.id!==id)},
   quitarDe(ids){for(const x of lista.filter(x=>ids.includes(x.item)))this.quitar(x.id).catch(()=>{})},
 };
 })();
-const docBtn=x=>`<button data-a="docVer" data-id="${x.id}">${x.tipo==='application/pdf'?'📄':'🖼️'} ${h(x.nombre.length>24?x.nombre.slice(0,20)+'…':x.nombre)}</button>`;
-const codHtml=it=>it.codigo?`<div class="cod"><span>Número de reserva</span><b>${h(it.codigo)}</b></div>`:'';
+const docBtn=x=>`<button data-a="docVer" data-id="${x.id}">${x.tipo==='application/pdf'?'📄':'🖼️'} ${x.q?`<b>${h(x.q)}</b> · `:''}${h(x.nombre.length>24?x.nombre.slice(0,20)+'…':x.nombre)}</button>`;
+const codHtml=(it,q)=>it.sep?it.sep.filter(s=>s.codigo&&(!q||s.id===q)).map(s=>`<div class="cod"><span>Reserva de ${h(s.id)}</span><b>${h(s.codigo)}</b></div>`).join(''):it.codigo?`<div class="cod"><span>Número de reserva</span><b>${h(it.codigo)}</b></div>`:'';
 const docTx=it=>it.clase!=='tramo'?'Guardar reserva':it.tipo==='avion'?'Guardar tarjeta de embarque':'Guardar pasaje';
 const docsHtml=it=>`<div class="tras"><div class="row">${Docs.de(it.id).map(docBtn).join('')}<button data-a="docMas" data-id="${it.id}">📎 ${docTx(it)}</button></div></div>`;
 
@@ -55,10 +56,10 @@ function alertas(t,it){
   const r=[],pas=it.fecha&&((it.fechaFin||it.fecha)<hoy()||(it.clase==='tramo'&&it.hora&&cuandoSale(it)<=new Date()));if(pas)return r; // ya salió: no hay nada que resolver
   if(it.clase==='tramo'&&!URBANO.includes(it.tipo)){
     if(!it.hora)r.push('Falta cargar el pasaje');
-    const c=Traslados.checkin(it);if(c&&c.abierto&&!c.hecho)r.push('Check-in abierto');
+    const c=Traslados.checkin(it);if(c&&c.abierto&&!c.hecho){const q=chkFaltan(t,it);r.push(q.length&&q.length<t.viajeros.length?`Falta el check-in de ${nombres(q)}`:'Check-in abierto')};
     const fr=fronFechas(it);if(fr&&fr.ya&&fronFaltan(t,it).length)r.push('Falta la declaración de ingreso');
-    if(it.agOjo)r.push('La agencia pide atención');
-    if(faltaCod(it))r.push('Falta el número de reserva');
+    if(it.agOjo||(it.sep||[]).some(s=>s.agOjo))r.push('La agencia pide atención');
+    if(faltaCod(it))r.push(faltaCodTx(it));
     if(it.tipo==='avion'&&it.hora){if(!it.eq)r.push('Falta el equipaje');else if(Equipaje.avisos(it,nV(t),cruza(it)).length)r.push('Revisar equipaje')}
   }
   if(it.clase==='hospedaje'&&!it.opciones.length&&it.estado==='idea'&&!it.codigo)r.push('Falta reservar');
@@ -69,7 +70,7 @@ function itemResumen(t,it){
   const noches=it.clase==='hospedaje'&&it.fecha&&it.fechaFin?nDias(it.fecha,it.fechaFin):0;
   const d=[!it.hora&&it.est?`≈ ${it.est.s} → ${it.est.l}${masDias(nDias(it.fecha,it.fechaFin))} estimado`:'',it.hora?it.hora+(l&&l.hora?' → '+l.hora+(l.fecha>it.fecha?' (+'+nDias(it.fecha,l.fecha)+')':''):''):'',noches?`${diaSem(it.fecha)} → ${diaSem(it.fechaFin)} · ${nochesTx(noches)}`:'',it.clase==='actividad'?h(it.ciudad||''):'',p&&p.base!=null?fmt(p.base,t.moneda):''].filter(Boolean).join(' · ');
   return `<button class="res" data-a="abrir" data-id="${it.id}" aria-expanded="${V.ab.has(it.id)}"><span class="grow"><span class="tit">${itemTitle(it)}</span>
-    <span class="mute small sub">${d||'Sin datos todavía'}${it.codigo?` · 🎟️ <b>${h(it.codigo)}</b>`:''}${n?' · 📎':''}</span>${nEsc(it)?`<span class="small sub">🔀 ${viaDe(it)}</span>`:''}${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
+    <span class="mute small sub">${d||'Sin datos todavía'}${it.codigo?` · 🎟️ <b>${h(codTx(it))}</b>`:''}${n?' · 📎':''}</span>${nEsc(it)?`<span class="small sub">🔀 ${viaDe(it)}</span>`:''}${al.length?`<span class="alerta">⚠️ ${al[0]}${al.length>1?` y ${al.length-1} más`:''}</span>`:''}</span>
     ${V.ab.has(it.id)?'':`<span class="badge b-${it.estado}">${it.estado}</span>`}<span class="fl" aria-hidden="true">${V.ab.has(it.id)?'▴':'▾'}</span></button>`;
 }
 
@@ -136,7 +137,7 @@ const A_USO={
   docMas(d){const i=$('#docFile');i.dataset.item=d.id;i.click();return false},
   docVer(d){
     const x=Docs.get(d.id);if(!x)return false;const u=URL.createObjectURL(x.blob),dlg=$('#dlg'),it=item(x.item);
-    dlg.innerHTML=`<div class="doc"><div class="row"><h2 class="grow" style="margin:0">${h(x.nombre)}</h2><button data-a="close">Cerrar</button></div>${it?codHtml(it):''}
+    dlg.innerHTML=`<div class="doc"><div class="row"><h2 class="grow" style="margin:0">${h(x.nombre)}</h2><button data-a="close">Cerrar</button></div>${it?codHtml(it,x.q):''}${conDuenio(trip(),it)?docChips(trip(),x):''}
       ${x.tipo.startsWith('image/')?`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="${h(x.nombre)}"></a><div class="small mute">Tocá la imagen para ampliarla.</div>`:`<p><a class="btn" href="${u}" target="_blank" rel="noopener">Abrir el PDF ↗</a></p>`}
       <div class="row"><a class="small" href="${u}" download="${h(x.nombre)}">Descargar</a><button class="ghost danger right" data-a="docQuitar" data-id="${x.id}">Quitar</button></div></div>`;
     dlg.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(u),6e4),{once:true});if(!dlg.open)dlg.showModal();return false},
@@ -147,7 +148,7 @@ const C_USO={
     const id=el.dataset.item,fs=[...el.files];el.value='';const it=trip()&&item(id);if(!it||!fs.length)return;
     const ok=fs.filter(f=>/^image\/|^application\/pdf$/.test(f.type)&&f.size<2e7);
     if(ok.length<fs.length)alert('Se pueden guardar imágenes y PDF de hasta 20 MB.');
-    try{for(const f of ok)await Docs.agregar(id,f);if(ok.length){it.conDoc=true;if($('#vent'))$('#dlg').close();save();render();globo('✓ Guardado en este celular: se ve sin internet.')}}
+    try{const nv=[];for(const f of ok){const x=await Docs.agregar(id,f);if(x)nv.push(x)}if(ok.length){it.conDoc=true;if($('#vent'))$('#dlg').close();save();render();globo('✓ Guardado en este celular: se ve sin internet.');if(nv.length&&conDuenio(trip(),it))docPreguntar(trip(),nv)}}
     catch{alert('No pude guardar el archivo: puede faltar espacio o estar en modo privado.')}
   },
 };
