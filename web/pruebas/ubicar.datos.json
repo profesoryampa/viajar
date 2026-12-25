@@ -1,0 +1,2806 @@
+{
+  "ciudades": {
+    "La Paz": [
+      {
+        "name": "La Paz",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Baja California Sur",
+        "population": 250141
+      },
+      {
+        "name": "La Paz",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de La Paz",
+        "population": 2004652
+      },
+      {
+        "name": "La Paz",
+        "country_code": "HN",
+        "country": "Honduras",
+        "admin1": "Departamento de La Paz",
+        "population": 17555
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Luzón Central",
+        "population": 71978
+      },
+      {
+        "name": "La Paz",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Entre Ríos",
+        "population": 24716
+      },
+      {
+        "name": "La Paz",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Cesar",
+        "population": 13249
+      },
+      {
+        "name": "La Paz",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Mendoza",
+        "population": 9559
+      },
+      {
+        "name": "La Paz",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Santander",
+        "population": 1135
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Orientales",
+        "population": 4146
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Cordillera",
+        "population": 3405
+      },
+      {
+        "name": "La Paz",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Andalucía"
+      },
+      {
+        "name": "La Paz",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Andalucía"
+      },
+      {
+        "name": "La Paz",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "Zamora Chinchipe"
+      },
+      {
+        "name": "La Paz",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "Carchi"
+      },
+      {
+        "name": "La Paz",
+        "country_code": "UY",
+        "country": "Uruguay",
+        "admin1": "Departamento de Canelones",
+        "population": 19913
+      },
+      {
+        "name": "La Paz Centro",
+        "country_code": "NI",
+        "country": "Nicaragua",
+        "admin1": "Departamento de León",
+        "population": 23481
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Valle del Cagayán",
+        "population": 4017
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Caraga",
+        "population": 3618
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Región de Dávao",
+        "population": 2782
+      },
+      {
+        "name": "La Paz",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Caraga",
+        "population": 2314
+      }
+    ],
+    "San Juan": [
+      {
+        "name": "San Juan",
+        "country_code": "PR",
+        "admin1": "San Juan",
+        "population": 418140
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Metro Manila",
+        "population": 134312
+      },
+      {
+        "name": "Ciudad de San Juan",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de San Juan",
+        "population": 109123
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Calabarzón",
+        "population": 135535
+      },
+      {
+        "name": "San Juan de la Maguana",
+        "country_code": "DO",
+        "country": "República Dominicana",
+        "admin1": "Provincia de San Juan",
+        "population": 72950
+      },
+      {
+        "name": "San Juan",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Texas",
+        "population": 36556
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Loreto",
+        "population": 78153
+      },
+      {
+        "name": "San Juan de Marcona",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ica",
+        "population": 12795
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Ilocos",
+        "population": 3148
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Cajamarca",
+        "population": 908
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho",
+        "population": 712
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PA",
+        "country": "Panamá",
+        "admin1": "Provincia de Veraguas",
+        "population": 193
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Huancavelica",
+        "population": 146
+      },
+      {
+        "name": "San Juan",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guanajuato"
+      },
+      {
+        "name": "San Juan",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guanajuato"
+      },
+      {
+        "name": "San Juan",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guanajuato"
+      },
+      {
+        "name": "San Juan",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Hidalgo"
+      },
+      {
+        "name": "San Juan",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guerrero"
+      },
+      {
+        "name": "San Juan Bautista",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Nueva Esparta",
+        "population": 90387
+      },
+      {
+        "name": "San Juan",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Cordillera"
+      }
+    ],
+    "Santa Rosa": [
+      {
+        "name": "Santa Rosa",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Calabarzón",
+        "population": 216650
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "California",
+        "population": 178127
+      },
+      {
+        "name": "Ciudad de Santa Rosa",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de La Pampa",
+        "population": 102860
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Nuevo México",
+        "population": 2675
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "El Oro",
+        "population": 41816
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Departamento de Bolívar",
+        "population": 18375
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Río Grande del Sur",
+        "population": 77519
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Luzón Central",
+        "population": 11683
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho",
+        "population": 4702
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Texas",
+        "population": 2876
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Ancash",
+        "population": 380
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Apurímac",
+        "population": 331
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "PA",
+        "country": "Panamá",
+        "admin1": "Provincia de Chiriquí",
+        "population": 207
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Durango"
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Zacatecas"
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Cauca"
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Mendoza"
+      },
+      {
+        "name": "Sierra Santa Rosa",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de San Luis Potosí"
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Michoacán de Ocampo"
+      },
+      {
+        "name": "Santa Rosa",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Sonora"
+      }
+    ],
+    "Ilo": [
+      {
+        "name": "Ilorin",
+        "country_code": "NG",
+        "country": "Nigeria",
+        "admin1": "Kwara",
+        "population": 1080000
+      },
+      {
+        "name": "Iloilo",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Occidentales",
+        "population": 473728
+      },
+      {
+        "name": "Batman",
+        "country_code": "TR",
+        "country": "Turquía",
+        "admin1": "Provincia de Batman",
+        "population": 452157
+      },
+      {
+        "name": "Ilo",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Moquegua",
+        "population": 53476
+      },
+      {
+        "name": "Ilobu",
+        "country_code": "NG",
+        "country": "Nigeria",
+        "admin1": "Osun",
+        "population": 118089
+      },
+      {
+        "name": "Ilo",
+        "country_code": "UG",
+        "country": "Uganda",
+        "admin1": "Región Septentrional"
+      },
+      {
+        "name": "Ilok",
+        "country_code": "HR",
+        "country": "Croacia",
+        "admin1": "Vukovar-Srijem",
+        "population": 3842
+      },
+      {
+        "name": "Iłów",
+        "country_code": "PL",
+        "country": "Polonia",
+        "admin1": "Voivodato de Mazovia",
+        "population": 690
+      },
+      {
+        "name": "Īlo",
+        "country_code": "ET",
+        "country": "Etiopía",
+        "admin1": "Región de Oromía"
+      },
+      {
+        "name": "Ilo",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Orientales"
+      },
+      {
+        "name": "Ilo",
+        "country_code": "NG",
+        "country": "Nigeria",
+        "admin1": "Oyo"
+      },
+      {
+        "name": "Ilo",
+        "country_code": "NG",
+        "country": "Nigeria",
+        "admin1": "Ogun"
+      },
+      {
+        "name": "Iló",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Cundinamarca"
+      },
+      {
+        "name": "Ilo",
+        "country_code": "KE",
+        "country": "Kenia",
+        "admin1": "Condado de West Pokot"
+      },
+      {
+        "name": "Ilog",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Occidentales",
+        "population": 6741
+      },
+      {
+        "name": "Ilo Airport",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Moquegua"
+      },
+      {
+        "name": "Aeropuerto Internacional de Iloílo",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Occidentales"
+      },
+      {
+        "name": "Ilomo",
+        "country_code": "TZ",
+        "country": "Tanzania",
+        "admin1": "Región de Kigoma"
+      },
+      {
+        "name": "Iloi",
+        "country_code": "CD",
+        "country": "República Democrática del Congo",
+        "admin1": "Tshuapa"
+      },
+      {
+        "name": "Îlot",
+        "country_code": "MU",
+        "country": "Mauricio",
+        "admin1": "Pamplemousses District"
+      }
+    ],
+    "Belén": [
+      {
+        "name": "Belen",
+        "country_code": "TR",
+        "country": "Turquía",
+        "admin1": "Provincia de Hatay",
+        "population": 20113
+      },
+      {
+        "name": "Belén",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Catamarca",
+        "population": 15172
+      },
+      {
+        "name": "Belén",
+        "country_code": "NI",
+        "country": "Nicaragua",
+        "admin1": "Departamento de Rivas",
+        "population": 5415
+      },
+      {
+        "name": "Belén",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Departamento de Boyacá",
+        "population": 5411
+      },
+      {
+        "name": "Belén",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Nuevo México",
+        "population": 7152
+      },
+      {
+        "name": "Belén",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho",
+        "population": 506
+      },
+      {
+        "name": "Belene",
+        "country_code": "BG",
+        "country": "Bulgaria",
+        "admin1": "Pleven",
+        "population": 7487
+      },
+      {
+        "name": "Beleña",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma de Castilla y León",
+        "population": 177
+      },
+      {
+        "name": "Belén",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma de Extremadura"
+      },
+      {
+        "name": "Belen",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Mississippi"
+      },
+      {
+        "name": "Belén",
+        "country_code": "PS",
+        "admin1": "Cisjordania",
+        "population": 29019
+      },
+      {
+        "name": "Belén",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Tabasco",
+        "population": 5892
+      },
+      {
+        "name": "Belén",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Nariño",
+        "population": 3131
+      },
+      {
+        "name": "Belén",
+        "country_code": "CR",
+        "country": "Costa Rica",
+        "admin1": "Provincia de Guanacaste",
+        "population": 2715
+      },
+      {
+        "name": "Belén",
+        "country_code": "UY",
+        "country": "Uruguay",
+        "admin1": "Departamento de Salto",
+        "population": 2033
+      },
+      {
+        "name": "Belen",
+        "country_code": "TR",
+        "country": "Turquía",
+        "admin1": "Provincia de Diyarbakır",
+        "population": 1693
+      },
+      {
+        "name": "Belén",
+        "country_code": "PY",
+        "country": "Paraguay",
+        "admin1": "Departamento de Concepción",
+        "population": 1621
+      },
+      {
+        "name": "Belén",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guanajuato",
+        "population": 698
+      },
+      {
+        "name": "Belen",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de La Paz",
+        "population": 620
+      },
+      {
+        "name": "Belen",
+        "country_code": "TR",
+        "country": "Turquía",
+        "admin1": "Provincia de Mersin",
+        "population": 546
+      }
+    ],
+    "San Pedro": [
+      {
+        "name": "San Pedro",
+        "country_code": "CI",
+        "country": "Côte d’Ivoire",
+        "admin1": "Distrito de Bas-Sassandra",
+        "population": 390654
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Calabarzón",
+        "population": 348968
+      },
+      {
+        "name": "San Pedro Sula",
+        "country_code": "HN",
+        "country": "Honduras",
+        "admin1": "Departamento de Cortés",
+        "population": 801259
+      },
+      {
+        "name": "San Pedro de Las Colonias",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Coahuila de Zaragoza",
+        "population": 48746
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Buenos Aires",
+        "population": 47452
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "CR",
+        "country": "Costa Rica",
+        "admin1": "Provincia de San José",
+        "population": 27477
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Misiones",
+        "population": 23736
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Sucre",
+        "population": 11489
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Antioquia",
+        "population": 8801
+      },
+      {
+        "name": "San Pedro y San Pablo",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "California",
+        "population": 83556
+      },
+      {
+        "name": "San Pedro de Macorís",
+        "country_code": "DO",
+        "country": "República Dominicana",
+        "admin1": "San Pedro de Macorís",
+        "population": 217899
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma de Castilla-La Mancha",
+        "population": 1277
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho",
+        "population": 517
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Lima",
+        "population": 243
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guanajuato"
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de México"
+      },
+      {
+        "name": "Cerro San Pedro",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas"
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Nuevo León"
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas"
+      },
+      {
+        "name": "San Pedro",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma de Canarias"
+      }
+    ],
+    "Valencia": [
+      {
+        "name": "Valencia",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Valenciana",
+        "population": 824340
+      },
+      {
+        "name": "Valencia",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Estado Carabobo",
+        "population": 1619470
+      },
+      {
+        "name": "Valencia",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "California",
+        "population": 148456
+      },
+      {
+        "name": "NIA Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Mindanao del Norte",
+        "population": 223620
+      },
+      {
+        "name": "Valencia",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "Provincia de Los Ríos",
+        "population": 18841
+      },
+      {
+        "name": "Valencia",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Departamento de Córdoba",
+        "population": 10652
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Centrales",
+        "population": 2429
+      },
+      {
+        "name": "Valencia",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Pensilvania",
+        "population": 579
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Centrales"
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Centrales",
+        "population": 5027
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Orientales",
+        "population": 3771
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Centrales",
+        "population": 3471
+      },
+      {
+        "name": "Valencia",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Nuevo México",
+        "population": 2192
+      },
+      {
+        "name": "Valencia",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guanajuato",
+        "population": 337
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ica",
+        "population": 303
+      },
+      {
+        "name": "Valencia",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas",
+        "population": 9
+      },
+      {
+        "name": "Valencia",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas",
+        "population": 4
+      },
+      {
+        "name": "Valencia",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Veracruz-Llave",
+        "population": 3
+      },
+      {
+        "name": "Priest River",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Idaho",
+        "population": 1758
+      },
+      {
+        "name": "Valencia",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Calabarzón"
+      }
+    ],
+    "Toledo": [
+      {
+        "name": "Toledo",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Ohio",
+        "population": 265638
+      },
+      {
+        "name": "Toledo",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Centrales",
+        "population": 206692
+      },
+      {
+        "name": "Toledo",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Paraná",
+        "population": 160701
+      },
+      {
+        "name": "Toledo",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma de Castilla-La Mancha",
+        "population": 86526
+      },
+      {
+        "name": "Toledo",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Iowa",
+        "population": 2202
+      },
+      {
+        "name": "Toledo",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Illinois",
+        "population": 1221
+      },
+      {
+        "name": "Toledo",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Norte de Santander",
+        "population": 5911
+      },
+      {
+        "name": "Toledo",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Oregón",
+        "population": 3511
+      },
+      {
+        "name": "Toledo",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Washington",
+        "population": 727
+      },
+      {
+        "name": "Toledo",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Antioquia"
+      },
+      {
+        "name": "Toledo",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "Pichincha"
+      },
+      {
+        "name": "Toledo",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Minas Gerais",
+        "population": 7214
+      },
+      {
+        "name": "Toledo",
+        "country_code": "UY",
+        "country": "Uruguay",
+        "admin1": "Departamento de Canelones",
+        "population": 4397
+      },
+      {
+        "name": "Toledo",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Córdoba",
+        "population": 3046
+      },
+      {
+        "name": "Toledo",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Durango",
+        "population": 247
+      },
+      {
+        "name": "Toledo",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Puebla",
+        "population": 73
+      },
+      {
+        "name": "Toledo",
+        "country_code": "PT",
+        "country": "Portugal",
+        "admin1": "Azores",
+        "population": 60
+      },
+      {
+        "name": "Toledo",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de San Luis Potosí",
+        "population": 25
+      },
+      {
+        "name": "Toledo",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas",
+        "population": 5
+      },
+      {
+        "name": "Alto de Toledo",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Puno"
+      }
+    ],
+    "Cartagena": [
+      {
+        "name": "Cartagena de Indias",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Departamento de Bolívar",
+        "population": 914552
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Región de Murcia",
+        "population": 213943
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CL",
+        "country": "Chile",
+        "admin1": "Región de Valparaíso",
+        "population": 17978
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Occidentales",
+        "population": 3396
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Lambayeque",
+        "population": 259
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Durango",
+        "population": 150
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Jalisco",
+        "population": 47
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Nuevo León",
+        "population": 9
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Mindanao del Norte"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Veracruz-Llave"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CU",
+        "country": "Cuba",
+        "admin1": "Provincia de Cienfuegos"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CR",
+        "country": "Costa Rica",
+        "admin1": "Provincia de Guanacaste"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Magdalena"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Norte de Santander"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Casanare"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Departamento del Amazonas"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Nariño"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Nariño"
+      },
+      {
+        "name": "Cartagena",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Nariño"
+      }
+    ],
+    "Miami": [
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Florida",
+        "population": 487014
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Oklahoma",
+        "population": 13611
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Texas",
+        "population": 589
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Arizona",
+        "population": 1783
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Missouri",
+        "population": 175
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Virginia Occidental"
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Indiana"
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Nuevo México"
+      },
+      {
+        "name": "Miami",
+        "country_code": "CA",
+        "country": "Canadá",
+        "admin1": "Manitoba",
+        "population": 464
+      },
+      {
+        "name": "Miamitown",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Ohio",
+        "population": 1259
+      },
+      {
+        "name": "Mīāmī",
+        "country_code": "IR",
+        "country": "Irán",
+        "admin1": "Hormozgan"
+      },
+      {
+        "name": "Miami",
+        "country_code": "SL",
+        "country": "Sierra Leona",
+        "admin1": "Área Occidental"
+      },
+      {
+        "name": "Miami",
+        "country_code": "CG",
+        "country": "Congo",
+        "admin1": "Departamento de Pool"
+      },
+      {
+        "name": "Miami",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Magdalena"
+      },
+      {
+        "name": "Miami",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Antioquia"
+      },
+      {
+        "name": "Miami",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Iowa"
+      },
+      {
+        "name": "Miami",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas"
+      },
+      {
+        "name": "Miami",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de Pando"
+      },
+      {
+        "name": "Miami",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Campeche"
+      },
+      {
+        "name": "Mammi",
+        "country_code": "BJ",
+        "country": "Benín",
+        "admin1": "Donga"
+      }
+    ],
+    "Londres": [
+      {
+        "name": "Londres",
+        "country_code": "GB",
+        "country": "Reino Unido",
+        "admin1": "Inglaterra",
+        "population": 8961989
+      },
+      {
+        "name": "Londres",
+        "country_code": "GB",
+        "country": "Reino Unido",
+        "admin1": "Inglaterra",
+        "population": 8072
+      },
+      {
+        "name": "Londres",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Catamarca",
+        "population": 3004
+      },
+      {
+        "name": "Londres",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Jalisco",
+        "population": 41
+      },
+      {
+        "name": "Londres",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas",
+        "population": 4
+      },
+      {
+        "name": "Londres",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Bisayas Orientales"
+      },
+      {
+        "name": "Londres",
+        "country_code": "CR",
+        "country": "Costa Rica",
+        "admin1": "Provincia de Puntarenas"
+      },
+      {
+        "name": "Londres",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Estado Apure"
+      },
+      {
+        "name": "Londres",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Departamento de Córdoba"
+      },
+      {
+        "name": "Londres",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Norte de Santander"
+      },
+      {
+        "name": "Londres",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Norte de Santander"
+      },
+      {
+        "name": "Londres",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Estado Sucre"
+      },
+      {
+        "name": "Londres",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Durango"
+      },
+      {
+        "name": "Londres",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Sonora"
+      },
+      {
+        "name": "Londres",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de Pando"
+      },
+      {
+        "name": "Londres",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Madre de Dios"
+      },
+      {
+        "name": "Londres",
+        "country_code": "PA",
+        "country": "Panamá",
+        "admin1": "Provincia de Chiriquí"
+      },
+      {
+        "name": "Londres",
+        "country_code": "CR",
+        "country": "Costa Rica",
+        "admin1": "Provincia de Limón"
+      },
+      {
+        "name": "Londres",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Estado Lara"
+      },
+      {
+        "name": "Londres",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Estado Lara"
+      }
+    ],
+    "Lima": [
+      {
+        "name": "Lima",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Provincia de Lima",
+        "population": 7737002
+      },
+      {
+        "name": "Lima",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Ohio",
+        "population": 37873
+      },
+      {
+        "name": "Limassol",
+        "country_code": "CY",
+        "country": "Chipre",
+        "admin1": "Limasol",
+        "population": 154000
+      },
+      {
+        "name": "Lima",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Nueva York",
+        "population": 2095
+      },
+      {
+        "name": "Lima",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Montana",
+        "population": 222
+      },
+      {
+        "name": "Lima",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Illinois",
+        "population": 160
+      },
+      {
+        "name": "Limay",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Luzón Central",
+        "population": 81960
+      },
+      {
+        "name": "Lima",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Buenos Aires",
+        "population": 13871
+      },
+      {
+        "name": "Lima",
+        "country_code": "PY",
+        "country": "Paraguay",
+        "admin1": "San Pedro",
+        "population": 10367
+      },
+      {
+        "name": "Lima",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Pensilvania",
+        "population": 2735
+      },
+      {
+        "name": "Liman",
+        "country_code": "RU",
+        "country": "Rusia",
+        "admin1": "Astracán",
+        "population": 8858
+      },
+      {
+        "name": "Lima",
+        "country_code": "SE",
+        "country": "Suecia",
+        "admin1": "Provincia de Dalarna",
+        "population": 418
+      },
+      {
+        "name": "Lima",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Oaxaca",
+        "population": 370
+      },
+      {
+        "name": "Lima",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Oklahoma",
+        "population": 53
+      },
+      {
+        "name": "Howe",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Indiana",
+        "population": 807
+      },
+      {
+        "name": "Limay",
+        "country_code": "FR",
+        "country": "Francia",
+        "admin1": "Isla de Francia",
+        "population": 18559
+      },
+      {
+        "name": "Limal",
+        "country_code": "BE",
+        "country": "Bélgica",
+        "admin1": "Valonia",
+        "population": 9443
+      },
+      {
+        "name": "Limas",
+        "country_code": "FR",
+        "country": "Francia",
+        "admin1": "Auvernia-Ródano-Alpes",
+        "population": 4434
+      },
+      {
+        "name": "Līmā",
+        "country_code": "IR",
+        "country": "Irán",
+        "admin1": "Gilán"
+      },
+      {
+        "name": "Lima",
+        "country_code": "UG",
+        "country": "Uganda",
+        "admin1": "Región Septentrional"
+      }
+    ],
+    "Iquique": [
+      {
+        "name": "Iquique",
+        "country_code": "CL",
+        "country": "Chile",
+        "admin1": "Tarapacá",
+        "population": 199587
+      },
+      {
+        "name": "Iquique",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Loreto",
+        "population": 209
+      }
+    ],
+    "Arequipa": [
+      {
+        "name": "Arequipa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Arequipa",
+        "population": 1195700
+      },
+      {
+        "name": "Arequipa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Cajamarca"
+      },
+      {
+        "name": "Arequipa",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de La Paz"
+      },
+      {
+        "name": "Arequipa",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento del Beni"
+      },
+      {
+        "name": "Arequipa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Loreto"
+      },
+      {
+        "name": "Arequipa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de San Martín"
+      },
+      {
+        "name": "Arequipa",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho"
+      },
+      {
+        "name": "Arequipa Alta",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho"
+      },
+      {
+        "name": "Arequipa Baja",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Ayacucho"
+      }
+    ],
+    "Salta": [
+      {
+        "name": "Ciudad de Salta",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Salta",
+        "population": 520683
+      },
+      {
+        "name": "Salta",
+        "country_code": "BD",
+        "country": "Bangladesh",
+        "admin1": "Khulna",
+        "population": 583
+      },
+      {
+        "name": "Salta",
+        "country_code": "TD",
+        "country": "Chad",
+        "admin1": "Región de Salamat"
+      },
+      {
+        "name": "Salta",
+        "country_code": "RU",
+        "country": "Rusia",
+        "admin1": "Carelia"
+      },
+      {
+        "name": "Salta",
+        "country_code": "RU",
+        "country": "Rusia",
+        "admin1": "Daguestán"
+      },
+      {
+        "name": "Salta",
+        "country_code": "BD",
+        "country": "Bangladesh",
+        "admin1": "Barisal"
+      },
+      {
+        "name": "Salta",
+        "country_code": "LR",
+        "country": "Liberia",
+        "admin1": "Bong"
+      },
+      {
+        "name": "Sālta",
+        "country_code": "IN",
+        "country": "India",
+        "admin1": "Haryana"
+      },
+      {
+        "name": "Salta",
+        "country_code": "IN",
+        "country": "India",
+        "admin1": "Bihar"
+      },
+      {
+        "name": "Salta",
+        "country_code": "GB",
+        "country": "Reino Unido",
+        "admin1": "Inglaterra"
+      },
+      {
+        "name": "Sālteh",
+        "country_code": "IR",
+        "country": "Irán",
+        "admin1": "Azerbaiyán Occidental"
+      },
+      {
+        "name": "Salta",
+        "country_code": "RO",
+        "country": "Rumanía",
+        "admin1": "Maramureș"
+      },
+      {
+        "name": "Salta",
+        "country_code": "NP",
+        "country": "Nepal",
+        "admin1": "Sudurpashchim Pradesh"
+      },
+      {
+        "name": "Salta",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Salta"
+      },
+      {
+        "name": "Saltara",
+        "country_code": "IT",
+        "country": "Italia",
+        "admin1": "Región de Las Marcas",
+        "population": 761
+      },
+      {
+        "name": "Saltaq",
+        "country_code": "AZ",
+        "country": "Azerbaiyán",
+        "admin1": "República autónoma de Najicheván"
+      },
+      {
+        "name": "Saltaş",
+        "country_code": "TR",
+        "country": "Turquía",
+        "admin1": "Provincia de Bingöl"
+      },
+      {
+        "name": "Saltaş",
+        "country_code": "TR",
+        "country": "Turquía",
+        "admin1": "Provincia de Tunceli"
+      },
+      {
+        "name": "Saltak",
+        "country_code": "RU",
+        "country": "Rusia",
+        "admin1": "Mari-El"
+      },
+      {
+        "name": "Saltas",
+        "country_code": "VU",
+        "country": "Vanuatu",
+        "admin1": "Penama"
+      }
+    ],
+    "Tucumán": [
+      {
+        "name": "Tucumán",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Junín",
+        "population": 74
+      },
+      {
+        "name": "Tucumán",
+        "country_code": "VE",
+        "country": "Venezuela",
+        "admin1": "Estado Apure"
+      },
+      {
+        "name": "Tucumán",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Chiapas"
+      },
+      {
+        "name": "Tucumã",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Amazonas"
+      },
+      {
+        "name": "Tucumanao",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Catamarca"
+      },
+      {
+        "name": "Tucumandeua",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Pará"
+      },
+      {
+        "name": "Tucumancito",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de Santa Cruz"
+      },
+      {
+        "name": "Tucumanzal",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Rondonia"
+      },
+      {
+        "name": "El Tucumancito",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Formosa"
+      },
+      {
+        "name": "Tucumancillo",
+        "country_code": "BO",
+        "country": "Bolivia",
+        "admin1": "Departamento de Santa Cruz"
+      },
+      {
+        "name": "Tucumán, cabo",
+        "country_code": "AQ"
+      }
+    ],
+    "Santiago": [
+      {
+        "name": "Santiago de Chile",
+        "country_code": "CL",
+        "country": "Chile",
+        "admin1": "Región Metropolitana de Santiago de Chile",
+        "population": 4837295
+      },
+      {
+        "name": "Santiago de Cuba",
+        "country_code": "CU",
+        "country": "Cuba",
+        "admin1": "Provincia de Santiago de Cuba",
+        "population": 555865
+      },
+      {
+        "name": "Santiago",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Valle del Cagayán",
+        "population": 108414
+      },
+      {
+        "name": "Santiago de Querétaro",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Querétaro de Arteaga",
+        "population": 1594212
+      },
+      {
+        "name": "Ciudad de Santiago del Estero",
+        "country_code": "AR",
+        "country": "Argentina",
+        "admin1": "Provincia de Santiago del Estero",
+        "population": 252192
+      },
+      {
+        "name": "Santiago de los Caballeros",
+        "country_code": "DO",
+        "country": "República Dominicana",
+        "admin1": "Provincia de Santiago",
+        "population": 1200000
+      },
+      {
+        "name": "Santiago de Compostela",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma de Galicia",
+        "population": 99536
+      },
+      {
+        "name": "Santiago",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Putumayo",
+        "population": 6836
+      },
+      {
+        "name": "Santiago",
+        "country_code": "CO",
+        "country": "Colombia",
+        "admin1": "Norte de Santander",
+        "population": 1032
+      },
+      {
+        "name": "Santiago",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Guerrero"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Cusco",
+        "population": 64075
+      },
+      {
+        "name": "Santiago",
+        "country_code": "PH",
+        "country": "Filipinas",
+        "admin1": "Ilocos"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Asturias"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "ES",
+        "country": "España",
+        "admin1": "Comunidad Autónoma del País Vasco"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "Loja"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "EC",
+        "country": "Ecuador",
+        "admin1": "Bolívar"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "PE",
+        "country": "Perú",
+        "admin1": "Departamento de Lima"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "US",
+        "country": "Estados Unidos",
+        "admin1": "Minnesota"
+      },
+      {
+        "name": "Santiago",
+        "country_code": "BR",
+        "country": "Brasil",
+        "admin1": "Estado de Río Grande del Sur",
+        "population": 48938
+      },
+      {
+        "name": "Santiago",
+        "country_code": "MX",
+        "country": "México",
+        "admin1": "Estado de Nuevo León",
+        "population": 36840
+      }
+    ]
+  },
+  "estaciones": {
+    "bus": {
+      "salta": {
+        "centro": {
+          "lat": -24.80645,
+          "lon": -65.41999
+        },
+        "lugares": [
+          {
+            "name": "Terminal de Ómnibus de Salta",
+            "lat": "-24.7955142",
+            "lon": "-65.3985006"
+          },
+          {
+            "name": "",
+            "lat": "-24.7416079",
+            "lon": "-65.3938152"
+          },
+          {
+            "name": "Control Linea 1C",
+            "lat": "-24.8027653",
+            "lon": "-65.4280039"
+          },
+          {
+            "name": "Control Linea 1A San Carlos",
+            "lat": "-24.8528182",
+            "lon": "-65.4435135"
+          },
+          {
+            "name": "",
+            "lat": "-24.8357480",
+            "lon": "-65.3825292"
+          },
+          {
+            "name": "Control Linea 1A Las Palmas, 1A Valdivia, 1B",
+            "lat": "-24.8532746",
+            "lon": "-65.4287981"
+          },
+          {
+            "name": "Control de Colectivos",
+            "lat": "-24.7182427",
+            "lon": "-65.4208397"
+          }
+        ]
+      },
+      "tucuman": {
+        "centro": {
+          "lat": -26.8241,
+          "lon": -65.2226
+        },
+        "lugares": [
+          {
+            "name": "El Rayo Bus SRL",
+            "lat": "-26.7913018",
+            "lon": "-65.2171374"
+          },
+          {
+            "name": "El Rayo Bus SRL",
+            "lat": "-26.7914864",
+            "lon": "-65.2173482"
+          },
+          {
+            "name": "Terminal de Omnibus de San Miguel de Tucumán",
+            "lat": "-26.8355849",
+            "lon": "-65.1937594"
+          },
+          {
+            "name": "",
+            "lat": "-26.8008822",
+            "lon": "-65.3159485"
+          },
+          {
+            "name": "Parada Linea Nº 19",
+            "lat": "-26.8480733",
+            "lon": "-65.2124340"
+          }
+        ]
+      },
+      "cordoba": {
+        "centro": {
+          "lat": -31.4135,
+          "lon": -64.18105
+        },
+        "lugares": [
+          {
+            "name": "Taller Calcita - Cooperativa La Calera",
+            "lat": "-31.3543631",
+            "lon": "-64.3292761"
+          },
+          {
+            "name": "Terminal II de Córdoba",
+            "lat": "-31.4246993",
+            "lon": "-64.1726451"
+          },
+          {
+            "name": "Terminal de Ómnibus Córdoba",
+            "lat": "-31.4225634",
+            "lon": "-64.1756569"
+          },
+          {
+            "name": "",
+            "lat": "-31.4984175",
+            "lon": "-64.0671445"
+          }
+        ]
+      },
+      "rosario": {
+        "centro": {
+          "lat": -32.94682,
+          "lon": -60.63932
+        },
+        "lugares": [
+          {
+            "name": "Terminal de Ómnibus Mariano Moreno",
+            "lat": "-32.9393730",
+            "lon": "-60.6725998"
+          },
+          {
+            "name": "José Ignacio Rucci",
+            "lat": "-32.8871304",
+            "lon": "-60.7163719"
+          }
+        ]
+      },
+      "la serena": {
+        "centro": {
+          "lat": -29.90453,
+          "lon": -71.24894
+        },
+        "lugares": [
+          {
+            "name": "Terminal de Buses La Serena",
+            "lat": "-29.9106776",
+            "lon": "-71.2565935"
+          },
+          {
+            "name": "Terminal de Buses La Serena",
+            "lat": "-29.9106605",
+            "lon": "-71.2566484"
+          },
+          {
+            "name": "Buses a Valle del Elqui y Punta de Choros",
+            "lat": "-29.9027613",
+            "lon": "-71.2562776"
+          },
+          {
+            "name": "Terminal de Buses de Coquimbo",
+            "lat": "-29.9563264",
+            "lon": "-71.3374654"
+          }
+        ]
+      },
+      "calama": {
+        "centro": {
+          "lat": -22.45667,
+          "lon": -68.92371
+        },
+        "lugares": [
+          {
+            "name": "Terminal de bus Frontera Del Norte",
+            "lat": "-22.4591469",
+            "lon": "-68.9264471"
+          },
+          {
+            "name": "Terminal de bus Atacama 2000",
+            "lat": "-22.4593223",
+            "lon": "-68.9270798"
+          },
+          {
+            "name": "Terminal de Bus de Pullman",
+            "lat": "-22.4611407",
+            "lon": "-68.9230296"
+          },
+          {
+            "name": "Terminal de Buses Calama",
+            "lat": "-22.4502952",
+            "lon": "-68.9290013"
+          },
+          {
+            "name": "Terminal de Buses Calama",
+            "lat": "-22.4619234",
+            "lon": "-68.9294679"
+          },
+          {
+            "name": "Estacion de Buses Argentina",
+            "lat": "-22.4600348",
+            "lon": "-68.9291149"
+          },
+          {
+            "name": "Turbus Terminal",
+            "lat": "-22.4620134",
+            "lon": "-68.9230350"
+          },
+          {
+            "name": "Nuevo Terminal Rodoviario Calama",
+            "lat": "-22.4915261",
+            "lon": "-68.9235331"
+          },
+          {
+            "name": "Ciktur",
+            "lat": "-22.4615094",
+            "lon": "-68.9229400"
+          },
+          {
+            "name": "Andermar Chile",
+            "lat": "-22.4603760",
+            "lon": "-68.9229090"
+          },
+          {
+            "name": "Transportes Geminis",
+            "lat": "-22.4889981",
+            "lon": "-68.9256412"
+          }
+        ]
+      },
+      "cusco": {
+        "centro": {
+          "lat": -13.52264,
+          "lon": -71.96734
+        },
+        "lugares": [
+          {
+            "name": "Civa Bus Station",
+            "lat": "-13.5299767",
+            "lon": "-71.9698288"
+          },
+          {
+            "name": "Bus to Urcos",
+            "lat": "-13.5246420",
+            "lon": "-71.9561592"
+          },
+          {
+            "name": "PeruHop Bus Terminal",
+            "lat": "-13.5278449",
+            "lon": "-71.9712224"
+          },
+          {
+            "name": "Bus a Ocongate",
+            "lat": "-13.5274954",
+            "lon": "-71.9570520"
+          },
+          {
+            "name": "Bus to Tinki",
+            "lat": "-13.5278137",
+            "lon": "-71.9571901"
+          },
+          {
+            "name": "Terminal bus to Pisac + Calca",
+            "lat": "-13.5229054",
+            "lon": "-71.9725477"
+          },
+          {
+            "name": "Terminal Terrestre de Cusco",
+            "lat": "-13.5345640",
+            "lon": "-71.9656178"
+          },
+          {
+            "name": "Terminal Terrestre UTRASIC",
+            "lat": "-13.5261245",
+            "lon": "-71.9853374"
+          },
+          {
+            "name": "Pavitos",
+            "lat": "-13.5237720",
+            "lon": "-71.9777114"
+          },
+          {
+            "name": "Terminal de buses a Izcuchaca",
+            "lat": "-13.5239782",
+            "lon": "-71.9836518"
+          },
+          {
+            "name": "Final Cristo Blanco",
+            "lat": "-13.4810147",
+            "lon": "-71.9637665"
+          },
+          {
+            "name": "",
+            "lat": "-13.5463170",
+            "lon": "-71.8898827"
+          },
+          {
+            "name": "Estación E.T San Jerónimo S.A (RTU-01)",
+            "lat": "-13.5541142",
+            "lon": "-71.8566073"
+          },
+          {
+            "name": "Paradero Bombonera",
+            "lat": "-13.5171740",
+            "lon": "-71.9520227"
+          },
+          {
+            "name": "Taxibus to Quillabamba",
+            "lat": "-13.5253384",
+            "lon": "-71.9861669"
+          },
+          {
+            "name": "Transportes Ramos",
+            "lat": "-13.5272784",
+            "lon": "-71.9579828"
+          },
+          {
+            "name": "Palomino",
+            "lat": "-13.5330185",
+            "lon": "-71.9682659"
+          },
+          {
+            "name": "Terminal de Buses UTRASIC",
+            "lat": "-13.5266230",
+            "lon": "-71.9856259"
+          },
+          {
+            "name": "30 de setiembre",
+            "lat": "-13.5496968",
+            "lon": "-71.8970699"
+          },
+          {
+            "name": "Buses to Sicuani (via Ttio)",
+            "lat": "-13.5243868",
+            "lon": "-71.9651736"
+          },
+          {
+            "name": "Estación E.T Servicio Rápido S.A (RTU-16)",
+            "lat": "-13.5318184",
+            "lon": "-71.8988543"
+          },
+          {
+            "name": "Terminal Enaco - Andina - Calca",
+            "lat": "-13.5338785",
+            "lon": "-71.9107563"
+          },
+          {
+            "name": "Pavitos. Autos a Ollantaytambo",
+            "lat": "-13.5236619",
+            "lon": "-71.9777197"
+          },
+          {
+            "name": "Pavitos",
+            "lat": "-13.5235728",
+            "lon": "-71.9780754"
+          },
+          {
+            "name": "Tourismus MER",
+            "lat": "-13.5398561",
+            "lon": "-71.9301948"
+          },
+          {
+            "name": "Colectivo a Curahuasi Abancay",
+            "lat": "-13.5161676",
+            "lon": "-71.9866130"
+          },
+          {
+            "name": "Collectivo a Mollepata",
+            "lat": "-13.5157311",
+            "lon": "-71.9876410"
+          },
+          {
+            "name": "Almagro",
+            "lat": "-13.5188750",
+            "lon": "-71.9785587"
+          },
+          {
+            "name": "Terminal Enaco - Urubamba",
+            "lat": "-13.5331983",
+            "lon": "-71.9113148"
+          },
+          {
+            "name": "Flores Cargo",
+            "lat": "-13.5311982",
+            "lon": "-71.9674257"
+          },
+          {
+            "name": "La Encantada",
+            "lat": "-13.5533580",
+            "lon": "-71.8614815"
+          },
+          {
+            "name": "Peru Hop;Bolivia Hop",
+            "lat": "-13.5330624",
+            "lon": "-71.9698242"
+          },
+          {
+            "name": "Cruz del Sur",
+            "lat": "-13.5330648",
+            "lon": "-71.9687865"
+          },
+          {
+            "name": "Inversiones k'intu",
+            "lat": "-13.5253652",
+            "lon": "-71.9864219"
+          },
+          {
+            "name": "transportes turisticos Pto Malaga",
+            "lat": "-13.5260623",
+            "lon": "-71.9867930"
+          },
+          {
+            "name": "Buses al Cerro Colorado (Pitumarca)",
+            "lat": "-13.5248307",
+            "lon": "-71.9696587"
+          },
+          {
+            "name": "",
+            "lat": "-13.4240339",
+            "lon": "-71.8513777"
+          },
+          {
+            "name": "",
+            "lat": "-13.5336245",
+            "lon": "-71.9717716"
+          },
+          {
+            "name": "Autobus to Yaurisque",
+            "lat": "-13.5252782",
+            "lon": "-71.9782653"
+          },
+          {
+            "name": "Collectivos a Pisac Colca",
+            "lat": "-13.5191929",
+            "lon": "-71.9674428"
+          }
+        ]
+      },
+      "montevideo": {
+        "centro": {
+          "lat": -34.90328,
+          "lon": -56.18816
+        },
+        "lugares": [
+          {
+            "name": "Terminal Tres Cruces",
+            "lat": "-34.8938334",
+            "lon": "-56.1665762"
+          },
+          {
+            "name": "Terminal Baltasar Brum",
+            "lat": "-34.9001731",
+            "lon": "-56.1971876"
+          },
+          {
+            "name": "Intercambiador Belloni",
+            "lat": "-34.8556102",
+            "lon": "-56.1326495"
+          },
+          {
+            "name": "Terminal Colón",
+            "lat": "-34.7995396",
+            "lon": "-56.2223665"
+          },
+          {
+            "name": "Terminal del Cerro",
+            "lat": "-34.8734390",
+            "lon": "-56.2490217"
+          },
+          {
+            "name": "Terminal Portones",
+            "lat": "-34.8820987",
+            "lon": "-56.0832662"
+          },
+          {
+            "name": "Terminal Plaza España",
+            "lat": "-34.9096369",
+            "lon": "-56.2015150"
+          },
+          {
+            "name": "UAM",
+            "lat": "-34.8184937",
+            "lon": "-56.2691946"
+          }
+        ]
+      },
+      "la paz": {
+        "centro": {
+          "lat": -16.5,
+          "lon": -68.15
+        },
+        "lugares": [
+          {
+            "name": "Bus 13",
+            "lat": "-16.4859082",
+            "lon": "-68.1143260"
+          },
+          {
+            "name": "Parada de Bus 549",
+            "lat": "-16.5552959",
+            "lon": "-68.2416542"
+          },
+          {
+            "name": "Parada de Bus 549",
+            "lat": "-16.5558848",
+            "lon": "-68.2408434"
+          },
+          {
+            "name": "Terminal Minasa",
+            "lat": "-16.4691472",
+            "lon": "-68.1157846"
+          },
+          {
+            "name": "Terminal de Buses La Paz",
+            "lat": "-16.4887214",
+            "lon": "-68.1417713"
+          },
+          {
+            "name": "",
+            "lat": "-16.5008396",
+            "lon": "-68.1282575"
+          },
+          {
+            "name": "",
+            "lat": "-16.4967431",
+            "lon": "-68.1363437"
+          },
+          {
+            "name": "Trufi 453 San Pedro - Cruce Viacha",
+            "lat": "-16.5028026",
+            "lon": "-68.1334752"
+          },
+          {
+            "name": "Minibus a Apinguela, Chiltiwaya, Chuñavi, Lambate, Palca, Totoral, Tres Rios, Ventilla",
+            "lat": "-16.5031569",
+            "lon": "-68.1408859"
+          },
+          {
+            "name": "Parada MicroBus 893",
+            "lat": "-16.5062441",
+            "lon": "-68.1075241"
+          },
+          {
+            "name": "Parada Luis Uría",
+            "lat": "-16.4841105",
+            "lon": "-68.1169182"
+          },
+          {
+            "name": "Parada de 278",
+            "lat": "-16.4842119",
+            "lon": "-68.1143080"
+          },
+          {
+            "name": "Parada a Pinaya",
+            "lat": "-16.5008047",
+            "lon": "-68.1386790"
+          },
+          {
+            "name": "Parada MicroBus 893",
+            "lat": "-16.4954708",
+            "lon": "-68.1584327"
+          },
+          {
+            "name": "Parada a Desaguadero",
+            "lat": "-16.4941044",
+            "lon": "-68.1519421"
+          },
+          {
+            "name": "Parada de Minibus 864",
+            "lat": "-16.5106676",
+            "lon": "-68.1409018"
+          },
+          {
+            "name": "Colectivo a Palca y Ventilla (el camino Takesi)",
+            "lat": "-16.5029858",
+            "lon": "-68.1409641"
+          },
+          {
+            "name": "Parada a Desaguadero",
+            "lat": "-16.4945586",
+            "lon": "-68.1518970"
+          },
+          {
+            "name": "Parada a Sorata",
+            "lat": "-16.4942495",
+            "lon": "-68.1532986"
+          },
+          {
+            "name": "Trufi 408 San Pedro - Ciudad Satélite",
+            "lat": "-16.5027537",
+            "lon": "-68.1334186"
+          },
+          {
+            "name": "Parada a Tiwanaku y Copacabana",
+            "lat": "-16.4950486",
+            "lon": "-68.1512979"
+          },
+          {
+            "name": "Todo Turismo Check In",
+            "lat": "-16.4892419",
+            "lon": "-68.1395194"
+          },
+          {
+            "name": "386",
+            "lat": "-16.4891641",
+            "lon": "-68.1154026"
+          },
+          {
+            "name": "Parada 824",
+            "lat": "-16.4877848",
+            "lon": "-68.1126454"
+          },
+          {
+            "name": "Terminal Metropolitana El Alto",
+            "lat": "-16.5196204",
+            "lon": "-68.1756689"
+          },
+          {
+            "name": "Terminal de Transporte Interprovicial Ciudad de El Alto",
+            "lat": "-16.4881147",
+            "lon": "-68.2001140"
+          },
+          {
+            "name": "Terminal de Buses del Alto",
+            "lat": "-16.5104209",
+            "lon": "-68.1672268"
+          },
+          {
+            "name": "Parada a Patacamaya",
+            "lat": "-16.5103394",
+            "lon": "-68.1661735"
+          },
+          {
+            "name": "Colectivos a Patacamaya",
+            "lat": "-16.5098475",
+            "lon": "-68.1632931"
+          },
+          {
+            "name": "Pumakatari Jose Santos Vargas",
+            "lat": "-16.5326513",
+            "lon": "-68.1425280"
+          },
+          {
+            "name": "Parada a Tiahuanacu",
+            "lat": "-16.4906969",
+            "lon": "-68.2018114"
+          },
+          {
+            "name": "Parada a Oruro",
+            "lat": "-16.5104008",
+            "lon": "-68.1661104"
+          },
+          {
+            "name": "Parada a Achocalla",
+            "lat": "-16.5053932",
+            "lon": "-68.1617800"
+          },
+          {
+            "name": "Colectivos a Copacabana",
+            "lat": "-16.4899534",
+            "lon": "-68.2015216"
+          }
+        ]
+      }
+    },
+    "avion": {
+      "tucuman": {
+        "centro": {
+          "lat": -26.8241,
+          "lon": -65.2226
+        },
+        "lugares": [
+          {
+            "name": "Aeropuerto Internacional Teniente General Benjamín Matienzo",
+            "lat": "-26.8381095",
+            "lon": "-65.1065354"
+          },
+          {
+            "name": "Aeródromo Los Tucanes",
+            "lat": "-27.0359603",
+            "lon": "-65.1568737"
+          },
+          {
+            "name": "Aeródromo Aeroclub Horco Molle",
+            "lat": "-26.7961006",
+            "lon": "-65.3091965"
+          },
+          {
+            "name": "",
+            "lat": "-26.5766880",
+            "lon": "-65.4906875"
+          }
+        ]
+      },
+      "cordoba": {
+        "centro": {
+          "lat": -31.4135,
+          "lon": -64.18105
+        },
+        "lugares": [
+          {
+            "name": "Aeropuerto Internacional Ingeniero Ambrosio Taravella",
+            "lat": "-31.3035268",
+            "lon": "-64.2121917"
+          },
+          {
+            "name": "Aeródromo La Cumbre",
+            "lat": "-31.0071976",
+            "lon": "-64.5281520"
+          },
+          {
+            "name": "Escuela de Aviación Militar",
+            "lat": "-31.4430282",
+            "lon": "-64.2768646"
+          },
+          {
+            "name": "Aeródromo Coronel Olmedo",
+            "lat": "-31.4886745",
+            "lon": "-64.1446329"
+          },
+          {
+            "name": "Aeropuerto Capitán Omar Gelardi",
+            "lat": "-31.4419003",
+            "lon": "-64.2582016"
+          },
+          {
+            "name": "Aeródromo La Mezquita",
+            "lat": "-31.4008007",
+            "lon": "-64.3003006"
+          },
+          {
+            "name": "Aeródromo de Alta Gracia",
+            "lat": "-31.6493479",
+            "lon": "-64.3929434"
+          },
+          {
+            "name": "Aerodromo Juarez Celman",
+            "lat": "-31.2139904",
+            "lon": "-64.1598699"
+          },
+          {
+            "name": "Aeroclub Jesús María",
+            "lat": "-30.9877599",
+            "lon": "-64.0785720"
+          },
+          {
+            "name": "Aeródromo Pilar",
+            "lat": "-31.6786670",
+            "lon": "-63.8586639"
+          },
+          {
+            "name": "Aeródromo",
+            "lat": "-31.2852265",
+            "lon": "-64.4561817"
+          },
+          {
+            "name": "Aeródromo de Los Caranchos",
+            "lat": "-31.8338028",
+            "lon": "-64.2907666"
+          },
+          {
+            "name": "",
+            "lat": "-31.1835652",
+            "lon": "-64.2416520"
+          }
+        ]
+      },
+      "la paz": {
+        "centro": {
+          "lat": -16.5,
+          "lon": -68.15
+        },
+        "lugares": [
+          {
+            "name": "Aeropuerto Internacional El Alto",
+            "lat": "-16.5122305",
+            "lon": "-68.1902670"
+          },
+          {
+            "name": "I Brigada Aérea Mariscal Bernardino Bilbao Rioja",
+            "lat": "-16.5038590",
+            "lon": "-68.1772039"
+          }
+        ]
+      },
+      "calama": {
+        "centro": {
+          "lat": -22.45667,
+          "lon": -68.92371
+        },
+        "lugares": [
+          {
+            "name": "Aeropuerto Internacional El Loa",
+            "lat": "-22.4996754",
+            "lon": "-68.8960387"
+          }
+        ]
+      }
+    }
+  }
+}
