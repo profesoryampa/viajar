@@ -104,7 +104,7 @@ function diasHtml(t,legs,s){
     <div class="gran">${L<0?`Se pasan ${-L} día${L<-1?'s':''}`:l?`Quedan ${nochesTx(l)} libre${l>1?'s':''}`:pend?'Falta definir estadías':'Los días cierran justo ✓'}</div>
     <div class="mute small">Del ${fDate(t.desde)} al ${fDate(t.hasta)}: ${tot+1} días, ${nochesTx(tot)}. ${c} en destinos${v?`, ${v} viajando`:''}${l?`, ${l} sin asignar`:''}.</div>
     <div class="tira" aria-hidden="true">${sq.map(x=>`<i class="${x.tipo}" style="flex:${x.n}">${x.tipo==='viaje'?'🌙':x.n}</i>`).join('')}</div>
-    <ol class="dias">${sq.map(fila).join('')}<li class="${L<0?'mal':''}"><span class="dd">Día ${tot+1}</span><span class="grow"><b>Vuelta a ${h(t.ruta.vuelta.ciudad||t.ruta.salida)}</b><span class="small mute sub">${dia(t.hasta)}</span></span></li></ol></div>
+    <details ${l||L<0?'open':''}><summary class="small">Ver día por día</summary><ol class="dias">${sq.map(fila).join('')}<li class="${L<0?'mal':''}"><span class="dd">Día ${tot+1}</span><span class="grow"><b>Vuelta a ${h(t.ruta.vuelta.ciudad||t.ruta.salida)}</b><span class="small mute sub">${dia(t.hasta)}</span></span></li></ol></details></div>
   ${ch.length||s.faltan||s.sobran?`<div class="card aviso ${s.faltan?'mal':'inf'}"><div class="eti">💡 Reparto sugerido</div>
     ${s.faltan?`<p><b>Faltan ${nochesTx(s.faltan)} para dormir al menos una en cada lugar.</b> Dejen algún lugar de paso, saquen una parada o alarguen el viaje.</p>`:''}
     ${ch.map(x=>`<div class="fila"><span class="grow"><b>${h(x.a)}</b><span class="small mute sub">${x.p.noches==null?'sin definir':'ahora '+(x.p.noches?nochesTx(x.p.noches):'de paso')}</span></span><b>${s.noches[x.p.id]?nochesTx(s.noches[x.p.id]):'de paso'}</b></div>`).join('')}
@@ -121,7 +121,7 @@ function diaFila(t,l,sig){
   const est=p.noches?`<div class="small mute" style="margin-top:8px">🛏️ Del ${fDate(l.fin,{weekday:'short',day:'numeric',month:'short'})} al ${fDate(sale,{weekday:'short',day:'numeric',month:'short'})}</div>`:'';
   if(!dif)return {tx:est};
   const a=`${sig.vuelta?'la vuelta':'el viaje'} a ${h(sig.a)} es el ${fDate(fijo)}`;
-  return {mal:true,tx:est+`<div class="sug">⚠️ <span class="grow"><b class="neg">${dif>0?`Falta${dif>1?'n':''} ${nochesTx(dif)}`:`Sobra${dif<-1?'n':''} ${nochesTx(-dif)}`}.</b> ${p.noches?`Con ${nochesTx(p.noches)} se van el ${fDate(sale)}`:`Pasan el ${fDate(sale)}`}, pero ${a}.</span>${N>=0&&!reservado(hospDe(t,p.ciudad))?`<button data-a="noches" data-id="${p.id}" data-n="${N}">${N?'Quedarse '+N:'Dejar de paso'}</button>`:''}</div>`};
+  return {mal:true,dif,tx:est+`<div class="sug">⚠️ <span class="grow"><b class="neg">${dif>0?`Falta${dif>1?'n':''} ${nochesTx(dif)}`:`Sobra${dif<-1?'n':''} ${nochesTx(-dif)}`}.</b> ${p.noches?`Con ${nochesTx(p.noches)} se van el ${fDate(sale)}`:`Pasan el ${fDate(sale)}`}, pero ${a}.</span>${N>=0&&!reservado(hospDe(t,p.ciudad))?`<button data-a="noches" data-id="${p.id}" data-n="${N}">${N?'Quedarse '+N:'Dejar de paso'}</button>`:''}</div>`};
 }
 function sugFila2(t,l,s){
   const p=l.p,e=estadia(p.ciudad),n=s.noches[p.id];

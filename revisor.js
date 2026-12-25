@@ -96,7 +96,7 @@ const guardarAntes=t=>{antesRev={id:t.id,j:JSON.stringify(t)}};
 const avisoRev=tx=>globo(`<span class="grow">✓ ${h(tx)}</span><button data-a="revDeshacer">Deshacer</button>`);
 const A_REV={
   revIr(d){const t=trip(),x=revisar(t)[+d.id];if(!x)return false;if(x.fechas){tripForm(t);return false}
-    if(x.hosp){const p=x.p;if(p&&!p.noches)nochesForm(t,p);else if(p){V.tab='recorrido';return}else itemForm(t,'hospedaje',null,x.hosp);return false}
+    if(x.hosp){const p=x.p;if(p&&!p.noches)nochesForm(t,p);else if(p){V.tab='recorrido';V.ab.add(p.id);return}else itemForm(t,'hospedaje',null,x.hosp);return false}
     return A.verItem({id:x.id})},
   revFix(d){const t=trip(),x=revisar(t)[+d.id],f=x&&x.fix&&x.fix[+d.k];if(!f)return false;guardarAntes(t);const r=f.f();if(r===false){save();return false}if(t.ruta)syncRuta(t);avisoRev(f.ok||'Corregido.')},
   revTodo(){const t=trip();guardarAntes(t);let n=0;for(;n<12;n++){revMemo=null;const x=revisar(t).find(x=>x.fix&&x.fix[0]&&x.fix[0].auto);if(!x)break;x.fix[0].f();if(t.ruta)syncRuta(t)}revMemo=null;avisoRev('Corregido: revisen cómo quedó.')},
