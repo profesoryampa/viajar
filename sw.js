@@ -1,5 +1,5 @@
 // Service worker: deja la app usable sin conexión.
-const CACHE = 'viajar-v31';
+const CACHE = 'viajar-v32';
 const DATOS = 'viajar-datos'; // clima y cotizaciones: se conservan al actualizar la app
 const SHELL = ['./', './index.html', './pasaje.js', './traslados.js', './consejos.js', './inicio.js', './uso.js', './revisor.js', './offline.js', './dias.js', './compartir.js', './equipaje.js', './escalas.js', './pagos.js', './subte.js', './lugares.js', './reservas.js', './pasajeros.js', './copias.js', './hospedaje.js', './fronteras.js', './resumenpdf.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];

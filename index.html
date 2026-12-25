@@ -379,13 +379,20 @@ function tabResumen(t){
   ${prox?`<div class="card"><h3>Lo próximo</h3>${itemTitle(prox)} <span class="mute">· ${fLong(prox.fecha)}${prox.hora?' · '+prox.hora:''}</span></div>`:''}`;
 }
 const itemTitle=it=>it.clase==='tramo'?`${TIPOS[it.tipo].split(' ')[0]} <b>${h(it.origen)} → ${h(it.destino)}</b>`:it.clase==='hospedaje'?`🛏️ <b>Hospedaje en ${h(it.ciudad)}</b>`:`🎟️ <b>${h(it.nombre)}</b>`;
+// Kupos: buses en Chile y Perú. Abre la búsqueda con ciudades y fecha; si no reconoce la ruta, muestra el buscador
+function kupos(it){
+  const a=paisDe(it.origen),b=paisDe(it.destino),c=x=>enc(sinT(Pasaje.canon(x)).replace(/^santiago de chile$/,'santiago').trim().replace(/\s+/g,'-')),f=it.fecha>=hoy()?'?date_onward='+it.fecha.split('-').reverse().join('-'):'',
+    u=(d,ok)=>`https://www.kupos.${d}/`+(ok&&f?`es/pasajes-bus/${c(it.origen)},${a}/${c(it.destino)},${b}${f}`:'');
+  return [...(a==='chile'||b==='chile'?[['Kupos Chile',u('cl',a&&b)]]:[]),...(a==='peru'||b==='peru'?[['Kupos Perú',u('pe',a===b)]]:[])];
+}
 function searchLinks(t,it){
   const n=nV(t),L=[];
   if(it.clase==='tramo'){
     if(it.tipo==='avion'){L.push(['Google Flights',`https://www.google.com/travel/flights?q=${enc(`vuelos de ${it.origen} a ${it.destino}${it.fecha?' el '+it.fecha:''}`)}`],['Turismocity','https://www.turismocity.com.ar/'],['Skyscanner','https://www.skyscanner.com.ar/'])}
-    else if(it.tipo==='bus'||it.tipo==='combi'){L.push(['Plataforma 10','https://www.plataforma10.com.ar/'],['Busbud','https://www.busbud.com/es'])}
+    else if(it.tipo==='bus'||it.tipo==='combi'){L.push(...kupos(it),['Plataforma 10','https://www.plataforma10.com.ar/'],['Busbud','https://www.busbud.com/es'])}
     else if(it.tipo==='taxi'){L.push(['Uber','https://m.uber.com/'],['Cabify','https://cabify.com/'],['DiDi','https://web.didiglobal.com/'])}
-    L.push(['Rome2Rio (todas las formas)',`https://www.rome2rio.com/es/map/${enc(it.origen)}/${enc(it.destino)}`],['Google Maps',`https://www.google.com/maps/dir/?api=1&origin=${enc(it.origen)}&destination=${enc(it.destino)}&travelmode=transit`]);
+    if(![it.origen,it.destino].some(c=>['chile','peru'].includes(paisDe(c))))L.push(['Rome2Rio (todas las formas)',`https://www.rome2rio.com/es/map/${enc(it.origen)}/${enc(it.destino)}`]);
+    L.push(['Google Maps',`https://www.google.com/maps/dir/?api=1&origin=${enc(it.origen)}&destination=${enc(it.destino)}&travelmode=transit`]);
   }else if(it.clase==='hospedaje'){
     const q=it.fecha&&it.fechaFin;
     L.push(['Booking',`https://www.booking.com/searchresults.es.html?ss=${enc(it.ciudad)}${q?`&checkin=${it.fecha}&checkout=${it.fechaFin}`:''}&group_adults=${n}&order=price`],
