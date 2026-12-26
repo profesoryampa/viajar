@@ -185,7 +185,9 @@ function pendientesDe(t) {
     if (it.estado === 'reservado') a.push('Falta pagar');
     if (it.sep && sepFaltan(it, 'precio').length && !it.opciones.length) a.push(`Falta el precio de ${nombres(sepFaltan(it, 'precio'))}`);
     else if (it.estado === 'pagado' && !it.opciones.length && !it.sep) a.push('Falta cargar cuánto costó');
-    if (it.clase === 'actividad' && it.estado === 'idea') a.push(it.eqDe ? 'Falta pagarlo' : 'Falta reservar o pagar');
+    // un lugar para visitar sin precio cargado no tiene nada que reservar
+    if (it.clase === 'actividad' && it.estado === 'idea' && !(it.lug && !it.opciones.length))
+      a.push(it.eqDe ? 'Falta pagarlo' : 'Falta reservar o pagar');
     if (a.length) L.push({ g: 'Por reserva', it, tx: nomItem(it), sub: a.join(' · ') });
   }
   const pr =
@@ -283,7 +285,7 @@ function lineasPdf(t, it, x, op) {
         no.forEach((n) => add(sinEmoji(n)));
       });
     }
-  } else add([it.hora, it.ciudad].filter(Boolean).join(' · '));
+  } else add([it.hora, it.direccion || it.ciudad].filter(Boolean).join(' · '));
   if (op.cod && it.sep)
     it.sep.forEach((s) =>
       add(

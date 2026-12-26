@@ -17,6 +17,8 @@ import { ficha } from './transporte';
 import { Traslados } from './traslados';
 import { kmEntre } from './ubicar';
 import { sinT, situacion } from './uso';
+import { lugarDe, nombresEn, puntoDe } from './visitas';
+import { render } from './vistas';
 
 const MODOS = [
   ['transit', '🚇 En transporte público'],
@@ -32,6 +34,12 @@ const hospedajes = (t, c) => t.items.filter((x) => x.clase === 'hospedaje' && x.
 /* ---- Encontrar el lugar ---- */
 // Lo conocido va primero, porque la ubicación es exacta; lo demás se busca en el mapa alrededor de la ciudad
 async function ubicar(t, c, g, tx) {
+  const v = lugarDe(t, c, tx);
+  if (v && v.pos) return puntoDe(v);
+  if (v) {
+    const l = await Traslados.lugar(v.direccion || v.nombre, g);
+    if (l) return { txt: v.nombre, ...l, aprox: true };
+  }
   const b = sinT(tx).replace(/^(el|la) /, ''),
     e = Traslados.EST[Pasaje.canon(c)] || {},
     tipo = /^aeropuerto( de .*)?$/.test(b)
@@ -86,7 +94,7 @@ async function trazar(a, b, modo) {
 const enKm = (k) =>
   k < 1 ? `${Math.max(50, Math.round((k * 1000) / 50) * 50)} m` : `${k.toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`;
 const conCiudad = (tx, c) => (sinT(tx).includes(sinT(c)) ? tx : `${tx}, ${c}`);
-const exacto = (x) => (x && !x.aprox ? x.txt.replace(/^.* \(metro (.*)\)$/, 'Metro $1') : '');
+const exacto = (x) => (x && !x.aprox ? x.google || x.txt.replace(/^.* \(metro (.*)\)$/, 'Metro $1') : '');
 // Con los nombres Google encuentra mejores combinaciones que con las coordenadas
 const google = (u, tx, cls = 'small') =>
   `<a class="${cls}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${enc(conCiudad(exacto(u.A) || u.de, u.c))}&destination=${enc(conCiudad(exacto(u.B) || u.a, u.c))}&travelmode=${u.modo}">${tx} ↗</a>`;
@@ -186,6 +194,7 @@ function llegarHtml(t, c) {
     r = Subte.de(c),
     l = [
       ...new Set([
+        ...nombresEn(t, c),
         ...(e.length ? e : ['Aeropuerto', 'Terminal de ómnibus']),
         ...hospedajes(t, c).map((x) => x.direccion),
         'Centro de ' + c,
@@ -201,6 +210,39 @@ function llegarHtml(t, c) {
     <div class="row" style="margin-top:8px">${MODOS.map(([k, tx]) => `<button class="${k === u.modo ? 'primary' : ''}" data-a="ruta" data-id="${k}">${tx}</button>`).join('')}</div>
     <div id="rOut" role="status">${u.html}</div>${conGuia(c) ? guiasHtml(t, c) : ''}
     <div id="map"></div><button style="margin-top:8px" data-a="dondeEstoy">📍 ¿Dónde estoy?</button><div class="small mute" style="margin-top:6px">El mapa muestra líneas de subte, tren y bus.</div></div>`;
+}
+// De dónde salen si no lo dicen: del hospedaje de ese día, o del centro
+function salida(t, c, f) {
+  const hs = hospedajes(t, c),
+    x = hs.find((i) => f && i.fecha && i.fecha <= f && (i.fechaFin || i.fecha) >= f) || hs[0];
+  return x ? x.direccion : 'Centro de ' + c;
+}
+/** Abre «Cómo llegar» en la ciudad con el destino ya puesto y calcula el recorrido. */
+function irA(t, c, a, cuando = '') {
+  const sigue = deAca(t, c) && ult.de && sinT(ult.de) !== sinT(a), // si ya eligieron desde dónde, se respeta
+    u = {
+      viaje: t.id,
+      c,
+      de: sigue ? ult.de : salida(t, c, (cuando || cuandoIr(t, c)).slice(0, 10)),
+      a,
+      modo: (ult && ult.modo) || 'transit',
+      html: '',
+      cuando,
+    };
+  poner(u);
+  if (V.view === 'trip' && V.tab === 'ciudades' && V.city === c && $('#rDesde')) {
+    // ya están en la ficha: se completa el formulario sin volver a dibujar el mapa
+    $('#rDesde').value = u.de;
+    $('#rHasta').value = a;
+    if ($('#rCuando')) $('#rCuando').value = cuando || cuandoIr(t, c);
+    document.querySelectorAll('[data-a=ruta]').forEach((b) => b.classList.toggle('primary', b.dataset.id === u.modo));
+  } else {
+    Object.assign(V, { view: 'trip', tab: 'ciudades', city: c });
+    render();
+  }
+  const e = document.querySelector('[data-bl="llegar"]');
+  if (e) e.scrollIntoView({ block: 'start' });
+  buscar(t, u);
 }
 const A_LLEGAR = {
   ruta(d) {
@@ -224,4 +266,4 @@ const A_LLEGAR = {
   },
 };
 
-export { A_LLEGAR, actual, llegarHtml, mostrar, pintar, poner };
+export { A_LLEGAR, actual, enKm, irA, llegarHtml, mostrar, pintar, poner };

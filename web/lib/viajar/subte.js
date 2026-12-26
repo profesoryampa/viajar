@@ -12,6 +12,7 @@ import { A } from './registro';
 import { ahoraEn } from './revisor';
 import { Traslados } from './traslados';
 import { sinT, situacion } from './uso';
+import { lugarDe, nombresEn, puntoDe } from './visitas';
 
 const Subte = (() => {
   const RED = {
@@ -335,7 +336,7 @@ function subteCiudad(t, c) {
   return `<div class="card" data-bl="subte"><h3>🚇 En subte por ${r.nom}</h3>
     <div class="small mute" style="margin-bottom:8px">Elijan un lugar, una estación o escriban una dirección. Con lugares y estaciones funciona sin internet.</div>
     <div class="f2"><div><label for="suDe">Desde</label><input id="suDe" list="suL" autocomplete="off" value="${h(dir[0] || '')}" placeholder="Ej. ${h(r.lug[0][0])}"></div><div><label for="suA">Hasta</label><input id="suA" list="suL" autocomplete="off" placeholder="Ej. Aeropuerto"></div></div>
-    <datalist id="suL">${['Aeropuerto', ...dir, ...r.lug.map((l) => l[0]), ...est].map((x) => `<option value="${h(x)}"></option>`).join('')}</datalist>
+    <datalist id="suL">${['Aeropuerto', ...nombresEn(t, c), ...dir, ...r.lug.map((l) => l[0]), ...est].map((x) => `<option value="${h(x)}"></option>`).join('')}</datalist>
     <div class="row" style="margin-top:8px"><button class="primary" data-a="subteIr">Ver cómo ir</button><button data-a="subteDar">⇅ Al revés</button></div><div id="suOut" role="status"></div>
     <details style="margin-top:12px"><summary>Cómo se paga, precios y horarios</summary><p><b>Pago:</b> ${r.pago}</p><p><b>Precio:</b> ${r.precioTx}</p><p><b>Horario:</b> ${r.horaTx}</p><p><b>Aeropuerto:</b> ${r.aero.nota}</p></details>
     <p class="small" style="margin:8px 0 0">${r.ojo}</p>
@@ -362,6 +363,8 @@ const A_SUBTE = {
     o.innerHTML = '<p class="mute">Buscando…</p>';
     (async () => {
       const p = async (tx) => {
+        const v = lugarDe(trip(), c, tx);
+        if (v && v.pos) return puntoDe(v);
         const q = Subte.punto(c, tx);
         if (q) return q;
         const g = await geocode(Pasaje.canon(c)),

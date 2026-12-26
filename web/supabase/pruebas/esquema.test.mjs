@@ -35,6 +35,9 @@ const ejemplo = (id = randomUUID()) => ({
   ciudades: ['Tacna'],
   notasCiudad: { Tacna: 'Feria «Polvos Rosados»' },
   prep: { sag: true, seguro: false },
+  lugares: [
+    { id: 'l1', c: 'Lima', nombre: 'Museo', direccion: 'Calle 123, Lima', pos: { lat: -12.07, lon: -77.07 }, clase: 'museo', nota: '' },
+  ],
   ruta: {
     salida: 'Córdoba',
     vuelta: { id: 'v1', ciudad: 'Córdoba', medio: 'avion', noct: false, sale: '', dur: 95 },
@@ -135,7 +138,7 @@ test('los datos quedan en sus columnas, no en «extra»', async () => {
   const [r] = await como(ana, `select codigo from reservas where viaje_id = $1 and persona = 'Beto'`, [v.id]);
   assert.equal(r.codigo, 'BBB222');
   const [t] = await como(ana, `select salida, extra from viajes where id = $1`, [v.id]);
-  assert.deepEqual(t, { salida: 'Córdoba', extra: { presViaje: null } });
+  assert.deepEqual(t, { salida: 'Córdoba', extra: { presViaje: null, lugares: v.lugares } });
 });
 
 test('valores raros: nada se pierde ni se rompe', async () => {

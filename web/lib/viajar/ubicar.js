@@ -82,4 +82,21 @@ function mejorEstacion(lugares, tipo, ciudad, centro) {
   return l ? l.x : null;
 }
 
-export { ESTACION, comoFigura, kmEntre, mejorCiudad, mejorEstacion, quedaEn };
+/* ---- Lugares para visitar ---- */
+// La dirección como se la da a un taxista: calle y número, barrio o comuna si se llama distinto, y ciudad
+const direccionDe = ({ calle, numero, comuna, ciudad }) =>
+  [[calle, calle && numero].filter(Boolean).join(' '), comuna, ciudad]
+    .filter(Boolean)
+    .filter((x, i, a) => a.findIndex((y) => llano(y) === llano(x)) === i)
+    .join(', ');
+// Qué clase de lugar es, según cómo figura en OpenStreetMap
+const CLASE_DE = [
+  ['compras', /^shop:|^landuse:retail|^amenity:marketplace/],
+  ['comida', /^amenity:(restaurant|cafe|fast_food|bar|pub|food_court|ice_cream)/],
+  ['museo', /^tourism:(museum|gallery)|^historic:|^amenity:(place_of_worship|arts_centre|theatre)|^building:(church|cathedral)/],
+  ['verde', /^natural:|^leisure:(park|garden|nature_reserve|beach_resort)|^boundary:/],
+  ['paseo', /^tourism:(attraction|viewpoint|theme_park|zoo|aquarium)|^aerialway:|^man_made:|^leisure:|^place:square/],
+];
+const claseLugar = (k, v) => (CLASE_DE.find((x) => x[1].test(`${k}:${v}`)) || ['otro'])[0];
+
+export { ESTACION, claseLugar, comoFigura, direccionDe, kmEntre, mejorCiudad, mejorEstacion, quedaEn };

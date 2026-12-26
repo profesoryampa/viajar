@@ -18,6 +18,7 @@ import { btnReservas, faltaCod, resHtml } from './reservas';
 import { bRevisor } from './revisor';
 import { Traslados } from './traslados';
 import { MON_PAIS, alertas, codHtml, cuandoLlega, docBtn, docTx, paisDe, paraHoy, situacion, viajes } from './uso';
+import { bVisitar, btnIr } from './visitas';
 import { itemTitle, render } from './vistas';
 
 const VISTAS = [
@@ -30,6 +31,7 @@ const ACCESOS = [
   ['llegar', '🚕', 'Cómo llegar'],
   ['dormir', '🛏️', 'Dónde dormimos'],
   ['mover', '🚌', 'Cómo moverse'],
+  ['visitar', '📍', 'Para visitar'],
   ['clima', '🌤️', 'Clima'],
   ['emerg', '☎️', 'Emergencias'],
   ['conversor', '💱', 'Conversor'],
@@ -208,7 +210,7 @@ function bDormir(t, s) {
 function bActividades(t) {
   const ac = sorted(t.items).filter((x) => x.clase === 'actividad' && !x.eqDe && x.fecha === hoy());
   return ac.length
-    ? `<div class="card"><div class="eti">Para hoy</div>${ac.map((x) => `<button class="fila" data-a="verItem" data-id="${x.id}"><span class="grow">${itemTitle(x)}</span><span class="mute">${x.hora || ''} ›</span></button>`).join('')}</div>`
+    ? `<div class="card"><div class="eti">Para hoy</div>${ac.map((x) => `<div class="cab"><button class="fila" data-a="verItem" data-id="${x.id}"><span class="grow">${itemTitle(x)}</span><span class="mute">${x.hora || ''} ›</span></button>${x.direccion && x.ciudad ? btnIr(x.id, x.nombre) : ''}</div>`).join('')}</div>`
     : '';
 }
 function bPlata(t, s) {
@@ -263,7 +265,7 @@ function vMapa(t, s) {
   const [a, b] = encabezado(t, s),
     svg = mapaSvg(t);
   return `<div class="card hero ancho port"><div><div class="gran">${a}</div><div class="mute">${b}</div><div id="hoyClima" class="small"></div></div>${svg || '<div class="small mute">Ubicando las ciudades en el mapa…</div>'}</div>
-    ${bProximo(t, s)}${bDormir(t, s)}${bActividades(t)}${bRevisor(t)}${bPendientes(t, s)}${bPlata(t, s)}`;
+    ${bProximo(t, s)}${bDormir(t, s)}${bActividades(t)}${bVisitar(t, s)}${bRevisor(t)}${bPendientes(t, s)}${bPlata(t, s)}`;
 }
 function vLinea(t, s) {
   const [a, b] = encabezado(t, s),
@@ -284,7 +286,7 @@ function vLinea(t, s) {
     })
     .join('');
   return `<div class="card hero ancho"><div class="gran">${a}</div><div class="mute">${b}</div><div id="hoyClima" class="small"></div></div>
-    <div class="card"><div class="eti">Recorrido</div><ol class="linea">${li}</ol></div><div class="pila">${bProximo(t, s)}${bDormir(t, s)}${bActividades(t)}${bRevisor(t)}${bPendientes(t, s)}${bPlata(t, s)}</div>`;
+    <div class="card"><div class="eti">Recorrido</div><ol class="linea">${li}</ol></div><div class="pila">${bProximo(t, s)}${bDormir(t, s)}${bActividades(t)}${bVisitar(t, s)}${bRevisor(t)}${bPendientes(t, s)}${bPlata(t, s)}</div>`;
 }
 function vAccesos(t, s) {
   const [a, b] = encabezado(t, s),
@@ -309,7 +311,7 @@ function vAccesos(t, s) {
             .join('')}</div>`
         : ''
     }
-    ${bActividades(t)}${bRevisor(t)}${bPendientes(t, s)}${bPlata(t, s)}`;
+    ${bActividades(t)}${bVisitar(t, s)}${bRevisor(t)}${bPendientes(t, s)}${bPlata(t, s)}`;
 }
 function tabHoy(t) {
   if (!t.items.length)
@@ -395,6 +397,9 @@ const IR = {
   },
   mover(t, s) {
     A.verCiudad({ id: ciudadUtil(t, s), o: 'mover' });
+  },
+  visitar(t, s) {
+    A.verCiudad({ id: ciudadUtil(t, s), o: 'visitar' });
   },
   clima(t, s) {
     A.verCiudad({ id: ciudadUtil(t, s), o: 'clima' });

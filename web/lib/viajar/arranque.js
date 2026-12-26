@@ -21,6 +21,7 @@ import { A_PDF } from './resumenpdf';
 import { A_REV } from './revisor';
 import { A_SUBTE } from './subte';
 import { A_USO, C_USO } from './uso';
+import { A_VIS } from './visitas';
 import { refreshRates } from './cotizaciones';
 import { avisar, confirmar } from './dialogos';
 import { Docs } from './docs';
@@ -43,6 +44,7 @@ Object.assign(A, {
   ...A_LLEGAR,
   ...A_GUIA,
   ...A_LUG,
+  ...A_VIS,
   ...A_RES,
   ...A_SEP,
   ...A_HOSP,

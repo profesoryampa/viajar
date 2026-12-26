@@ -87,6 +87,7 @@ const A_BASE = {
       delete i.cobro;
     });
     delete n.prep;
+    (n.lugares || []).forEach((x) => delete x.hecho);
     S.trips.push(n);
   },
   delTrip(d) {

@@ -7,11 +7,12 @@ import { PIN } from './marcador';
 import { Pasaje } from './pasaje';
 import { norm } from './transporte';
 import { Traslados } from './traslados';
+import { claseLugar, direccionDe } from './ubicar';
 
 const Lugares = (() => {
   const RADIO = 0.45,
     API = 'https://photon.komoot.io/';
-  const cerca = (p, c) => Math.abs(p.lat - c.lat) <= RADIO && Math.abs(p.lon - c.lon) <= RADIO;
+  const cerca = (p, c, r = RADIO) => Math.abs(p.lat - c.lat) <= r && Math.abs(p.lon - c.lon) <= r;
   const valido = (a, b) => (Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: +(+a).toFixed(6), lon: +(+b).toFixed(6) } : null);
   // Enlace o coordenadas de Google Maps → {lat,lon,nombre} | {corto,resto} | null
   function deGoogle(tx) {
@@ -48,7 +49,9 @@ const Lugares = (() => {
     }
     return null;
   }
+  let caido = 0; // si no responde, por un minuto se ofrece directamente el otro buscador
   const traer = async (u, signal) => {
+    if (Date.now() - caido < 6e4) throw new Error('caido');
     const c = new AbortController(),
       k = setTimeout(() => c.abort(), 6000),
       f = () => c.abort();
@@ -57,6 +60,9 @@ const Lugares = (() => {
       const r = await fetch(u, { signal: c.signal });
       if (!r.ok) throw new Error(r.status);
       return (await r.json()).features || [];
+    } catch (e) {
+      if (!signal || !signal.aborted) caido = Date.now();
+      throw e;
     } finally {
       clearTimeout(k);
     }
@@ -72,8 +78,13 @@ const Lugares = (() => {
         properties: {
           ...via,
           name: esVia || r.name === a.house_number ? (a.house_number ? '' : r.name) : r.name,
-          osm_key: esVia ? 'highway' : '',
+          osm_key: esVia ? 'highway' : r.class || r.category,
+          osm_value: r.type,
+          revisar: true,
+          osm_type: (r.osm_type || '')[0]?.toUpperCase(),
+          osm_id: r.osm_id,
           locality: a.neighbourhood || a.suburb,
+          district: a.city_district || a.suburb,
           city: a.city || a.town || a.village || a.county,
         },
         geometry: { coordinates: [+r.lon, +r.lat] },
@@ -114,16 +125,27 @@ const Lugares = (() => {
           .filter((x, i, a) => a.indexOf(x) === i)
           .join(', '),
         aprox: !!alt,
+        // por separado, para guardar un lugar con su nombre y su dirección
+        nom: p.name && (p.osm_key !== 'highway' || p.osm_value === 'bus_stop') ? p.name : '',
+        dir: direccionDe({
+          calle: p.street || (p.osm_key === 'highway' && p.osm_value !== 'bus_stop' ? p.name : ''),
+          numero: p.housenumber || alt,
+          comuna: p.district,
+          ciudad: p.city || p.county,
+        }),
+        calle: p.osm_key === 'highway' || (!!p.street && !p.revisar), // si es segura, o hay que buscarla con direccion()
+        clase: claseLugar(p.osm_key, p.osm_value),
+        osm: p.osm_id && p.osm_type ? p.osm_type + p.osm_id : '',
       }
     );
   }
   return {
     cerca,
     deGoogle,
-    async buscar(tx, c, signal) {
+    async buscar(tx, c, signal, r = RADIO) {
       const pedir = (q) =>
         traer(
-          `${API}api/?q=${encodeURIComponent(q)}&limit=8&lat=${c.lat}&lon=${c.lon}&bbox=${c.lon - RADIO},${c.lat - RADIO},${c.lon + RADIO},${c.lat + RADIO}`,
+          `${API}api/?q=${encodeURIComponent(q)}&limit=8&lat=${c.lat}&lon=${c.lon}&bbox=${c.lon - r},${c.lat - r},${c.lon + r},${c.lat + r}`,
           signal,
         );
       // con altura se busca también la calle sola: muchas no tienen los números cargados
@@ -136,17 +158,17 @@ const Lugares = (() => {
         va = (x) => (w.length && w.every((k) => palabras(x.t).includes(k)) ? (x.aprox ? 1 : /\d/.test(x.t) ? 0 : 2) : 3);
       return l
         .map((f) => leer(f, tx))
-        .filter((x) => x && cerca(x, c) && !v.has(x.t + x.sub) && v.add(x.t + x.sub))
+        .filter((x) => x && cerca(x, c, r) && !v.has(x.t + x.sub) && v.add(x.t + x.sub))
         .map((x, i) => [va(x), i, x])
         .sort((a, b) => a[0] - b[0] || a[1] - b[1])
         .map((x) => x[2])
         .slice(0, 5);
     },
-    async buscarMas(tx, c) {
+    async buscarMas(tx, c, r = RADIO) {
       const v = new Set(),
         ir = (q) =>
           Traslados.pedir(
-            `${NOM}search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${c.lon - RADIO},${c.lat + RADIO},${c.lon + RADIO},${c.lat - RADIO}&q=${encodeURIComponent(q)}`,
+            `${NOM}search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${c.lon - r},${c.lat + r},${c.lon + r},${c.lat - r}&q=${encodeURIComponent(q)}`,
           );
       let l = await ir(tx);
       const sin = tx.replace(/^\s*(barrio|b[°ºo]\.?)\s+/i, '');
@@ -167,6 +189,37 @@ const Lugares = (() => {
       }
       return l ? l.txt : '';
     },
+    // La dirección que el lugar tiene cargada en OpenStreetMap. Nominatim la reemplaza por la calle más cercana, que en un
+    // shopping puede ser un pasillo: esa solo se usa si no hay otra, sin número y nunca para un cerro o una playa
+    async direccion(p) {
+      const q = 'format=json&addressdetails=1&accept-language=es&',
+        ver = async (u) => [await Traslados.pedir(NOM + u)].flat()[0] || {},
+        r = await ver(p.osm ? `lookup?${q}osm_ids=${p.osm}` : `reverse?${q}zoom=18&lat=${p.lat}&lon=${p.lon}`),
+        via = (x) => x.road || x.pedestrian || x.footway || '';
+      let a = r.address || {},
+        g = {};
+      if (r.osm_id) {
+        const x = await fetch(`https://api.openstreetmap.org/api/0.6/${r.osm_type}/${r.osm_id}.json`, { signal: AbortSignal.timeout(6000) })
+          .then((y) => (y.ok ? y.json() : {}))
+          .catch(() => ({}));
+        g = (x.elements && x.elements[0].tags) || {};
+      }
+      const propia = g['addr:street'] || '',
+        numero = g['addr:housenumber'] || '',
+        abierto = p.clase === 'verde';
+      let calle = propia || (abierto ? '' : via(a));
+      if (!calle && !abierto && p.osm) {
+        const b = (await ver(`reverse?${q}zoom=18&lat=${p.lat}&lon=${p.lon}`)).address || {};
+        calle = via(b);
+        if (!a.city && !a.town) a = b;
+      }
+      return direccionDe({
+        calle,
+        numero,
+        comuna: a.city_district || a.suburb || a.neighbourhood,
+        ciudad: a.city || a.town || a.village || a.county,
+      });
+    },
   };
 })();
 
@@ -176,7 +229,7 @@ let lugMapa = null,
   lugT = 0,
   lugCorte = null;
 function lugarCampo(f, v, pos) {
-  return `<div class="lug" data-lug="${f.k}" data-ciudad="${h(f.ciudad || '')}" data-pos="${h(pos ? JSON.stringify(pos) : '')}"><label for="lug-${f.k}">${f.l}</label>
+  return `<div class="lug" data-lug="${f.k}" data-ciudad="${h(f.ciudad || '')}" ${f.radio ? `data-radio="${f.radio}"` : ''} data-pos="${h(pos ? JSON.stringify(pos) : '')}"><label for="lug-${f.k}">${f.l}</label>
     <input id="lug-${f.k}" name="${f.k}" value="${h(v)}" autocomplete="off" placeholder="${h(f.ph || '')}">
     <div class="sug" hidden></div><div class="small lugMsg" role="status">${pos ? '✓ Ubicación confirmada' : ''}</div>
     <div class="row"><button type="button" data-a="lugMapa">🗺️ Marcar en el mapa</button><button type="button" data-a="lugAca">📍 Estoy acá</button><button type="button" data-a="lugGoogle">Buscar en Google Maps ↗</button></div>
@@ -190,6 +243,7 @@ const lugCaja = (e) => e.closest('.lug'),
     m.textContent = t;
     m.classList.toggle('neg', !!mal);
   };
+const lugRadio = (b) => +b.dataset.radio || undefined;
 const lugPos = (b) => (b.dataset.pos ? JSON.parse(b.dataset.pos) : null);
 const lugSug = (b, html) => {
   const s = b.querySelector('.sug');
@@ -211,16 +265,17 @@ function lugPoner(b, p, msg) {
   b.dataset.pos = JSON.stringify({ lat: p.lat, lon: p.lon });
   lugMsg(b, msg || '✓ Ubicación confirmada. Si no es justo ahí, corran el punto en el mapa.');
   lugVer(b, p);
+  b.dispatchEvent(new CustomEvent('lugar', { bubbles: true, detail: p })); // para completar el resto del formulario
 }
 async function lugPunto(b, p, nombre) {
   // desde coordenadas: se le busca un nombre
   const c = await lugCiudad(b).catch(() => null);
   if (!b.isConnected) return;
-  if (c && !Lugares.cerca(p, c)) {
+  if (c && !Lugares.cerca(p, c, lugRadio(b))) {
     lugMsg(b, `Ese punto queda lejos de ${b.dataset.ciudad || c.nombre}: elijan uno en la ciudad.`, 1);
     return;
   }
-  lugPoner(b, { ...p, txt: nombre || 'Punto en el mapa' });
+  lugPoner(b, { ...p, txt: nombre || 'Punto en el mapa', nom: nombre || '' });
   if (nombre) return;
   const n = lugN,
     t = await Lugares.nombrar(p).catch(() => '');
@@ -290,11 +345,14 @@ async function lugEscribe(b) {
         return;
       }
       lugCorte = new AbortController();
-      const r = await Lugares.buscar(q, c, lugCorte.signal);
+      lugMsg(b, 'Buscando…');
+      const r = await Lugares.buscar(q, c, lugCorte.signal, lugRadio(b));
       if (!vivo()) return;
       lugLista(b, r);
     } catch {
-      if (vivo()) lugSug(b, `<button type="button" data-a="lugBuscar">🔎 Buscar «${h(q)}»</button>`);
+      if (!vivo()) return;
+      lugMsg(b, '');
+      lugSug(b, `<button type="button" data-a="lugBuscar">🔎 Buscar «${h(q)}»</button>`);
     }
   }, 400);
 }
@@ -331,7 +389,7 @@ const A_LUG = {
     (async () => {
       try {
         const c = await lugCiudad(b),
-          r = await Lugares.buscarMas(g && g.corto ? g.resto : tx, c);
+          r = await Lugares.buscarMas(g && g.corto ? g.resto : tx, c, lugRadio(b));
         if (vivo()) lugLista(b, r);
       } catch {
         if (vivo()) lugMsg(b, 'No pude buscar ahora. Pueden marcarlo en el mapa o guardar la dirección así como está.');

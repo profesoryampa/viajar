@@ -201,6 +201,7 @@ function itemForm(t, clase, it, ini) {
     actividad: [
       { k: 'nombre', l: 'Actividad', req: 1, ph: 'Ej. Excursión a las Salinas' },
       { k: 'ciudad', l: 'Ciudad' },
+      { k: 'direccion', type: 'lugar', l: 'Dirección (para saber cómo llegar)', ph: 'Ej. Av. España 1234' },
       { k: 'fecha', l: 'Fecha', type: 'date', half: 1 },
       { k: 'hora', l: 'Hora', type: 'time', half: 1 },
     ],
@@ -239,7 +240,7 @@ function itemForm(t, clase, it, ini) {
   scanArch = [];
   scanFijo = !!(it && it.par);
   openForm(
-    (it ? 'Editar ' : 'Nuevo ') + clase,
+    (it ? 'Editar ' : clase === 'actividad' ? 'Nueva ' : 'Nuevo ') + clase,
     f,
     def,
     (o) => {

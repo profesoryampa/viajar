@@ -21,6 +21,7 @@ import { syncRuta, tabRuta } from './recorrido';
 import { resHtml } from './reservas';
 import { olvidarRevision, tabRevisor } from './revisor';
 import { salaHtml, tabSalas } from './salasver';
+import { btnIr } from './visitas';
 import { abajoHtml, docsHtml, itemResumen, loadHoy, paisDe, sinT, situacion, tabMas } from './uso';
 
 /* ============ Vistas ============ */
@@ -251,8 +252,8 @@ function itemCard(t, it) {
     .join('');
   return `<div class="card item" data-item="${it.id}">${itemResumen(t, it)}<div class="det"><div class="row"><span class="grow small mute">Estado (tocá para cambiarlo)</span>
     <button class="badge b-${it.estado}" data-a="estado" data-id="${it.id}" title="Cambiar estado">${it.estado}${it.estado === 'pagado' ? (cuando(t, it) === 'antes' ? ' antes de salir' : ' en viaje') : ''}</button></div>
-  <div class="mute small" style="margin:2px 0 8px">${it.clase === 'tramo' ? TIPOS[it.tipo].replace(/^\S+ /, '') : ''}${it.hora ? ' · ' + it.hora + ' hs' : ''}${it.clase === 'tramo' && llegada(it).hora ? ' → ' + llegada(it).hora + ' hs' + (llegada(it).fecha > it.fecha ? ' del ' + fDate(llegada(it).fecha) : '') : ''}${it.clase === 'actividad' && it.ciudad ? h(it.ciudad) : ''}${it.porPersona ? ' · precio por persona × ' + nV(t) : ''}${it.notas ? ' · ' + h(it.notas) : ''}</div>
-  ${it.clase === 'hospedaje' ? `<div data-hosp="${it.id}">${hospHoras(t, it)}</div>` : ''}${it.clase === 'actividad' ? '' : resHtml(it)}${escDet(it)}${it.clase === 'tramo' && !it.opciones.length && !it.hora ? `<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>` : opts || (p ? '' : '<div class="mute small">Sin precios cargados todavía.</div>')}
+  <div class="mute small" style="margin:2px 0 8px">${it.clase === 'tramo' ? TIPOS[it.tipo].replace(/^\S+ /, '') : ''}${it.hora ? (it.clase === 'tramo' ? ' · ' : '') + it.hora + ' hs' : ''}${it.clase === 'tramo' && llegada(it).hora ? ' → ' + llegada(it).hora + ' hs' + (llegada(it).fecha > it.fecha ? ' del ' + fDate(llegada(it).fecha) : '') : ''}${it.clase === 'actividad' && it.ciudad ? (it.hora ? ' · ' : '') + h(it.ciudad) : ''}${it.porPersona ? ' · precio por persona × ' + nV(t) : ''}${it.notas ? ' · ' + h(it.notas) : ''}</div>
+  ${it.clase === 'hospedaje' ? `<div data-hosp="${it.id}">${hospHoras(t, it)}</div>` : ''}${it.clase === 'actividad' ? (it.direccion ? `<div class="cab"><span class="grow small">📍 ${h(it.direccion)}</span>${it.ciudad ? btnIr(it.id, it.nombre) : ''}</div>` : '') : resHtml(it)}${escDet(it)}${it.clase === 'tramo' && !it.opciones.length && !it.hora ? `<button class="primary" data-a="editItem" data-id="${it.id}">📷 Cargar pasaje (captura o a mano)</button>` : opts || (p ? '' : '<div class="mute small">Sin precios cargados todavía.</div>')}
   ${pagoHtml(t, it)}${p && p.est && it.opciones.length > 1 ? '<div class="small mute" style="margin-top:4px">Todavía no elegiste: en el presupuesto cuenta la más barata.</div>' : ''}
   <div class="row" style="margin-top:10px"><button data-a="addOpt" data-id="${it.id}">+ ${it.opciones.length ? 'Comparar otra opción' : 'Cargar precio'}</button>${it.estado !== 'pagado' ? `<button data-a="yaPago" data-id="${it.id}">💳 Ya está pago</button>` : ''}
     <button class="ghost right" data-a="editItem" data-id="${it.id}">Editar</button><button class="ghost danger" data-a="delItem" data-id="${it.id}">Borrar</button></div>

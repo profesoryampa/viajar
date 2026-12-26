@@ -32,7 +32,8 @@ const enHoras = (m) =>
   [Math.floor(m / 60) ? Math.floor(m / 60) + ' h' : '', m % 60 ? (m % 60) + ' min' : ''].filter(Boolean).join(' ') || '0 min';
 const nEsc = (it) => (it.escalas || []).length;
 const monOpts = Object.keys(MONEDAS).map((m) => [m, m]);
-function openForm(title, fields, vals, onSave, top = '') {
+// `otro` agrega un segundo botón que guarda y avisa a onSave que quieren seguir cargando. Va después en el código para que Enter use «Guardar»
+function openForm(title, fields, vals, onSave, top = '', otro = '') {
   const dlg = $('#dlg');
   const fld = (f) => {
     const v = vals[f.k] ?? f.def ?? '';
@@ -57,7 +58,7 @@ function openForm(title, fields, vals, onSave, top = '') {
       i += 2;
     } else html += fld(fields[i++]);
   }
-  dlg.innerHTML = `<form><h2>${h(title)}</h2>${top}${html}<div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`;
+  dlg.innerHTML = `<form><h2>${h(title)}</h2>${top}${html}<div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" data-a="close">Cancelar</button><button class="primary">Guardar</button>${otro ? `<button name="_otro" value="1" style="order:-1">${otro}</button>` : ''}</div></form>`;
   dlg.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
     const o = {},
@@ -72,7 +73,7 @@ function openForm(title, fields, vals, onSave, top = '') {
       if (f.type === 'lugar') o[f.k + 'Pos'] = x.value.trim() ? lugPos(x.closest('.lug')) : null;
       o[f.k] = f.type === 'checkbox' ? x.checked : f.type === 'number' ? (x.value === '' ? null : +x.value) : x.value.trim();
     });
-    const luego = onSave(o);
+    const luego = onSave(o, !!e.submitter && e.submitter.name === '_otro');
     save();
     dlg.close();
     render();

@@ -23,6 +23,7 @@ import { ficha } from './transporte';
 import { Traslados } from './traslados';
 import { paisDe } from './uso';
 import { loadEq } from './valijas';
+import { visitarHtml } from './visitas';
 import { itemCard, render } from './vistas';
 
 /* ============ Consejos ============ */
@@ -231,6 +232,7 @@ function tabCiudades(t) {
     nota = (t.notasCiudad || {})[c.toLowerCase()] || '';
   return (
     chips +
+    visitarHtml(t, c) +
     `<div class="grid2">
   <div class="card" data-bl="clima"><h3>Clima en ${h(c)}</h3><div id="clima" class="mute">Cargando…</div></div>
   <div class="card" data-bl="mover"><h3>Moverse y cómo se paga</h3>

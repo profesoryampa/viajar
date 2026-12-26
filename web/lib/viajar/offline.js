@@ -13,6 +13,7 @@ import { conGuia, guardarRed } from './guia';
 import { Pasaje } from './pasaje';
 import { Traslados } from './traslados';
 import { globo, sinT, viajes } from './uso';
+import { globoMapa, icono, lugaresEn } from './visitas';
 import { itemTitle, render } from './vistas';
 
 const Mapas = (() => {
@@ -90,12 +91,15 @@ const Mapas = (() => {
 })();
 // Capas propias del mapa de una ciudad: estaciones, hospedaje y calles guardadas
 async function capasCiudad(t, c, g, m) {
-  const pin = (la, lo, ic, tx) =>
+  const pin = (la, lo, ic, html) =>
     L.marker([la, lo], { icon: L.divIcon({ className: 'pin', html: ic, iconSize: [30, 30] }) })
       .addTo(m)
-      .bindPopup(h(tx));
+      .bindPopup(html);
   const e = Traslados.EST[Pasaje.canon(c)] || {};
-  Object.entries(e).forEach(([k, x]) => pin(x[1], x[2], k === 'avion' ? '✈️' : '🚌', x[0]));
+  Object.entries(e).forEach(([k, x]) => pin(x[1], x[2], k === 'avion' ? '✈️' : '🚌', h(x[0])));
+  lugaresEn(t, c)
+    .filter((x) => x.pos && !x.hecho)
+    .forEach((x) => pin(x.pos.lat, x.pos.lon, icono(x), globoMapa(x)));
   const s = Mapas.get(c);
   if (s) {
     const calles = L.layerGroup([L.polyline(s.l.c, { color: '#8a94a0', weight: 1.5 }), L.polyline(s.l.g, { color: '#d97706', weight: 3 })]);
@@ -113,7 +117,7 @@ async function capasCiudad(t, c, g, m) {
   for (const x of t.items.filter((x) => x.clase === 'hospedaje' && x.direccion && misma(x.ciudad, c))) {
     try {
       const l = await Traslados.donde(x, 'direccion', g);
-      if (l && m === map) pin(l.lat, l.lon, '🛏️', x.direccion);
+      if (l && m === map) pin(l.lat, l.lon, '🛏️', h(x.direccion));
     } catch {}
   }
 }

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { comoFigura, kmEntre, mejorCiudad, mejorEstacion } from '../lib/viajar/ubicar.js';
+import { claseLugar, comoFigura, direccionDe, kmEntre, mejorCiudad, mejorEstacion } from '../lib/viajar/ubicar.js';
 
 const { ciudades, estaciones } = JSON.parse(readFileSync(new URL('./ubicar.datos.json', import.meta.url), 'utf8'));
 
@@ -57,4 +57,30 @@ test('elige el aeropuerto comercial y no un aeroclub', () => {
   const esperado = { tucuman: /Teniente General Benj/, cordoba: /Taravella/, 'la paz': /El Alto/, calama: /El Loa/ };
   for (const [c, r] of Object.entries(esperado))
     assert.match(mejorEstacion(estaciones.avion[c].lugares, 'avion', c, estaciones.avion[c].centro)?.txt ?? 'nada', r, c);
+});
+
+test('la dirección de un lugar se arma sin repetir ni inventar', () => {
+  const d = (calle, numero, comuna, ciudad) => direccionDe({ calle, numero, comuna, ciudad });
+  assert.equal(d('Matucana', '501', 'Quinta Normal', 'Santiago'), 'Matucana 501, Quinta Normal, Santiago');
+  assert.equal(d('Santa Catalina', '301', 'Arequipa', 'Arequipa'), 'Santa Catalina 301, Arequipa');
+  assert.equal(d('General José María Paz', '262', undefined, 'Mendoza'), 'General José María Paz 262, Mendoza');
+  assert.equal(d(undefined, '262', '', 'Iquique'), 'Iquique'); // un número sin calle no sirve
+  assert.equal(d(), '');
+});
+
+test('el tipo de lugar sale de cómo figura en el mapa', () => {
+  const casos = {
+    'shop:mall': 'compras',
+    'landuse:retail': 'compras',
+    'amenity:marketplace': 'compras',
+    'amenity:restaurant': 'comida',
+    'tourism:museum': 'museo',
+    'historic:monument': 'museo',
+    'natural:beach': 'verde',
+    'leisure:park': 'verde',
+    'tourism:viewpoint': 'paseo',
+    'amenity:bank': 'otro',
+  };
+  for (const [k, v] of Object.entries(casos)) assert.equal(claseLugar(...k.split(':')), v, k);
+  assert.equal(claseLugar(undefined, undefined), 'otro');
 });

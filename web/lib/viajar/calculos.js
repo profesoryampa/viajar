@@ -1,4 +1,4 @@
-import { URBANO } from './conexiones';
+import { URBANO, misma } from './conexiones';
 import { conv } from './cotizaciones';
 import { hoy } from './fechas';
 import { sepPrecio } from './pasajeros';
@@ -108,6 +108,7 @@ function cityList(t) {
       add(it.ciudad);
     });
   (t.ciudades || []).forEach(add);
+  (t.lugares || []).forEach((x) => [...m.values()].some((n) => misma(n, x.c)) || add(x.c)); // que ningún lugar cargado quede escondido
   return [...m.values()];
 }
 // Por fecha; en el mismo día manda el orden del recorrido y si no, la hora

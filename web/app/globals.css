@@ -1674,3 +1674,46 @@ dialog.dialogo.sale::backdrop {
     animation: none;
   }
 }
+/* Lugares para visitar */
+.cab {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cab .fila {
+  flex: 1;
+  min-width: 0;
+  border-top: 0;
+}
+.cab .ir {
+  flex: none;
+  background: var(--acc-soft);
+  border-color: var(--acc);
+  font-weight: 600;
+}
+.visita,
+.cab + .cab,
+.cab + .fila {
+  border-top: 1px solid var(--line);
+}
+.row + .visita {
+  margin-top: 8px;
+}
+.visita.hecho .fila {
+  opacity: 0.65;
+}
+.visita .mas {
+  padding: 0 0 12px 42px;
+}
+.visita .mas .small {
+  margin-bottom: 8px;
+  white-space: pre-line;
+}
+.leaflet-popup .ir {
+  margin-top: 8px;
+}
+@media (max-width: 480px) {
+  .visita .mas {
+    padding-left: 0;
+  }
+}
