@@ -12,9 +12,9 @@ import { olvidarRevision } from './revisor';
 import { globo } from './uso';
 import { render } from './vistas';
 
-async function pedir(ruta, { metodo = 'GET', cuerpo } = {}) {
+async function pedir(ruta, { metodo = 'GET', cuerpo, limite = 20000 } = {}) {
   const a = new AbortController(),
-    k = setTimeout(() => a.abort(), 20000);
+    k = setTimeout(() => a.abort(), limite);
   try {
     const r = await fetch('/api/' + ruta, {
       method: metodo,

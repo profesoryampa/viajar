@@ -9,6 +9,7 @@ import { avisar } from './dialogos';
 import { Docs } from './docs';
 import { $, S, h, save, trip } from './estado';
 import { hoy } from './fechas';
+import { conGuia, guardarRed } from './guia';
 import { Pasaje } from './pasaje';
 import { Traslados } from './traslados';
 import { globo, sinT, viajes } from './uso';
@@ -124,7 +125,8 @@ async function prepararViaje(t) {
   const n = ++prepN,
     cs = cityList(t),
     vs = viajes(t).filter((x) => x.hora && x.fecha >= hoy()),
-    tot = cs.length * 2 + vs.length + 1;
+    guia = cs.some(conGuia),
+    tot = cs.length * 2 + vs.length + (guia ? 2 : 1);
   let i = 0;
   const fallo = [];
   const paso = async (tx, f) => {
@@ -160,6 +162,7 @@ async function prepararViaje(t) {
       }
     });
   }
+  if (guia) await paso('Metro y buses de Santiago', guardarRed);
   for (const it of vs)
     await paso(`Traslado en ${it.origen}`, async () => {
       if (!(await Traslados.calcular(t, it))) throw 0;

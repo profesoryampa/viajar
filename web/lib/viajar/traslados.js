@@ -62,10 +62,10 @@ const Traslados = (() => {
 
   // Un pedido por vez y espaciados, como piden estos servicios
   let cola = Promise.resolve();
-  const pedir = (u) => {
+  const pedir = (u, limite = 9000) => {
     const p = cola.then(async () => {
       const c = new AbortController(),
-        k = setTimeout(() => c.abort(), 9000);
+        k = setTimeout(() => c.abort(), limite);
       try {
         const r = await fetch(u, { signal: c.signal });
         if (!r.ok) throw new Error(r.status);

@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // La ruta del asistente lee los recorridos desde el disco: hay que llevar el archivo con ella
+  outputFileTracingIncludes: { '/api/asistente': ['./public/datos/*.json'] },
   headers: async () => [
     {
       source: '/:path*',

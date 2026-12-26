@@ -1,5 +1,6 @@
 /* «Cómo llegar» en la ficha de cada ciudad: busca los dos lugares, dibuja el recorrido en el mapa y dice
-   distancia, tiempo y costo. Los colectivos y sus horarios solo los tiene Google Maps: para eso va el enlace. */
+   distancia, tiempo y costo. En Santiago, los buses están en guia.js; en las demás ciudades solo los tiene
+   Google Maps: para eso va el enlace. */
 import * as L from 'leaflet';
 import { nV } from './calculos';
 import { map } from './ciudad';
@@ -8,6 +9,8 @@ import { misma } from './conexiones';
 import { $, V, enc, h, trip } from './estado';
 import { fmt } from './fechas';
 import { enHoras } from './formularios';
+import { conGuia, cuandoIr, guiar, guiasHtml, lugarGuia } from './guia';
+import { LUGARES } from './micros';
 import { Pasaje } from './pasaje';
 import { Subte, avisoSubte, pasosSubte } from './subte';
 import { ficha } from './transporte';
@@ -36,7 +39,9 @@ async function ubicar(t, c, g, tx) {
       : /^(terminal|rodoviario|terrapuerto)( de (omnibus|buses|micros))?$/.test(b)
         ? 'bus'
         : '',
-    x = Object.values(e).find((l) => sinT(l[0]) === sinT(tx)) || e[tipo];
+    x = Object.values(e).find((l) => sinT(l[0]) === sinT(tx)) || e[tipo],
+    ae = x && x === e.avion && (await lugarGuia(c, 'aeropuerto'));
+  if (ae) return ae;
   if (x) return { txt: x[0], lat: x[1], lon: x[2] };
   if (/^(centro|zona centrica)( de .*)?$/.test(b) || b === sinT(c)) return { txt: 'Centro de ' + c, lat: g.lat, lon: g.lon };
   const hs = hospedajes(t, c).find((i) => sinT(i.direccion) === sinT(tx));
@@ -44,6 +49,8 @@ async function ubicar(t, c, g, tx) {
     const l = await Traslados.donde(hs, 'direccion', g);
     return l && { txt: hs.direccion, ...l, aprox: !hs.direccionPos };
   }
+  const gu = await lugarGuia(c, tx);
+  if (gu) return gu;
   const s = Subte.de(c) && Subte.punto(c, tx);
   if (s) return s;
   const l = tipo ? await Traslados.estacion(c, tipo, false, g) : await Traslados.lugar(tx, g);
@@ -79,7 +86,7 @@ async function trazar(a, b, modo) {
 const enKm = (k) =>
   k < 1 ? `${Math.max(50, Math.round((k * 1000) / 50) * 50)} m` : `${k.toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`;
 const conCiudad = (tx, c) => (sinT(tx).includes(sinT(c)) ? tx : `${tx}, ${c}`);
-const exacto = (x) => (x && !x.aprox ? x.txt : '');
+const exacto = (x) => (x && !x.aprox ? x.txt.replace(/^.* \(metro (.*)\)$/, 'Metro $1') : '');
 // Con los nombres Google encuentra mejores combinaciones que con las coordenadas
 const google = (u, tx, cls = 'small') =>
   `<a class="${cls}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${enc(conCiudad(exacto(u.A) || u.de, u.c))}&destination=${enc(conCiudad(exacto(u.B) || u.a, u.c))}&travelmode=${u.modo}">${tx} ↗</a>`;
@@ -87,7 +94,11 @@ const nota = (u) =>
   u.A.aprox || u.B.aprox
     ? '<div class="small mute">La ubicación es aproximada: miren en el mapa que los dos puntos estén donde esperan.</div>'
     : '';
-function enPublico(t, u) {
+async function enPublico(t, u) {
+  if (conGuia(u.c)) {
+    const x = await guiar(t, u);
+    if (x) return `${x}${nota(u)}${google(u, 'Comparar con Google Maps')}`;
+  }
   const durante = situacion(t).etapa === 'durante',
     // antes de viajar, la hora de este momento no dice nada: se calcula para una mañana hábil
     v = Subte.de(u.c) && Subte.viaje(u.c, u.A, u.B, durante ? undefined : new Date(2027, 0, 13, 11)),
@@ -95,7 +106,7 @@ function enPublico(t, u) {
   if (v && v.T) {
     u.linea = [u.A, ...v.T.flatMap((x) => [x.de, x.a]), u.B].map((p) => [p.lat, p.lon]);
     u.cortes = true;
-    return `<div>🚇 Unos <b>${enHoras(v.min)}</b> · <b>${fmt(v.costo * n, v.mon)}</b>${n > 1 ? ` los ${n}` : ''}</div>${pasosSubte(v)}${avisoSubte(v)}${nota(u)}${google(u, 'Ver también los buses en Google Maps')}`;
+    return `${u.fuera ? `<div class="small">Para esa fecha no tengo los buses (${h(u.fuera)}): este es el camino solo en metro.</div>` : ''}<div>🚇 Unos <b>${enHoras(v.min)}</b> · <b>${fmt(v.costo * n, v.mon)}</b>${n > 1 ? ` los ${n}` : ''}</div>${pasosSubte(v)}${avisoSubte(v)}${nota(u)}${google(u, 'Ver también los buses en Google Maps')}`;
   }
   const f = ficha(u.c);
   return `<div>🚌 Son <b>${enKm(kmEntre(u.A, u.B))}</b> en línea recta. Qué colectivo tomar, dónde subir y a qué hora pasa está en Google Maps.</div>
@@ -118,6 +129,10 @@ function pintar() {
   if (!map || !t || !deAca(t, V.city) || !ult.A || !ult.B) return;
   const p = [ult.A, ult.B].map((x) => [x.lat, x.lon]);
   capa = L.featureGroup([
+    ...(ult.tramos || []).flatMap((x) => [
+      L.polyline(x.p, { color: '#fff', weight: x.color ? 9 : 7, opacity: 0.9 }),
+      L.polyline(x.p, x.color ? { color: x.color, weight: 5 } : { color: '#2563eb', weight: 4, dashArray: '2 8' }),
+    ]),
     ...(ult.linea
       ? [
           L.polyline(ult.linea, { color: '#fff', weight: 9, opacity: 0.9 }),
@@ -132,6 +147,11 @@ function pintar() {
   ]).addTo(map);
   map.fitBounds(capa.getBounds(), { padding: [40, 40], maxZoom: 16 });
 }
+const actual = () => ult;
+const poner = (u) => {
+  turno++; // si había una búsqueda en curso, ya no se muestra
+  ult = u;
+};
 function mostrar(u, html) {
   u.html = html;
   const o = $('#rOut');
@@ -169,14 +189,17 @@ function llegarHtml(t, c) {
         ...(e.length ? e : ['Aeropuerto', 'Terminal de ómnibus']),
         ...hospedajes(t, c).map((x) => x.direccion),
         'Centro de ' + c,
+        ...(conGuia(c) ? [...LUGARES.map((x) => x[0]), 'Providencia', 'Las Condes', 'Barrio Italia', 'Quilicura'] : []),
         ...(r ? r.lug.map((x) => x[0]) : []),
+        ...(conGuia(c) ? r.nodos.map((x) => 'Metro ' + x.n) : []),
       ]),
     ];
   return `<div class="card" data-bl="llegar"><h3>Cómo llegar</h3>
     <div class="f2"><div><label for="rDesde">Desde</label><input id="rDesde" list="rL" autocomplete="off" value="${h(u.de)}" placeholder="Ej. aeropuerto, terminal, hostel"></div><div><label for="rHasta">Hasta</label><input id="rHasta" list="rL" autocomplete="off" value="${h(u.a)}" placeholder="Ej. centro, museo, calle y número"></div></div>
     <datalist id="rL">${l.map((x) => `<option value="${h(x)}"></option>`).join('')}</datalist>
+    ${conGuia(c) ? `<div style="margin-top:8px"><label for="rCuando">Cuándo salen</label><input id="rCuando" type="datetime-local" value="${h(u.cuando || cuandoIr(t, c))}"></div>` : ''}
     <div class="row" style="margin-top:8px">${MODOS.map(([k, tx]) => `<button class="${k === u.modo ? 'primary' : ''}" data-a="ruta" data-id="${k}">${tx}</button>`).join('')}</div>
-    <div id="rOut" role="status">${u.html}</div>
+    <div id="rOut" role="status">${u.html}</div>${conGuia(c) ? guiasHtml(t, c) : ''}
     <div id="map"></div><button style="margin-top:8px" data-a="dondeEstoy">📍 ¿Dónde estoy?</button><div class="small mute" style="margin-top:6px">El mapa muestra líneas de subte, tren y bus.</div></div>`;
 }
 const A_LLEGAR = {
@@ -185,7 +208,7 @@ const A_LLEGAR = {
       de = $('#rDesde').value.trim(),
       a = $('#rHasta').value.trim();
     document.querySelectorAll('[data-a=ruta]').forEach((b) => b.classList.toggle('primary', b.dataset.id === d.id));
-    ult = { viaje: t.id, c: V.city, de, a, modo: d.id, html: '' };
+    ult = { viaje: t.id, c: V.city, de, a, modo: d.id, html: '', cuando: ($('#rCuando') || {}).value || '' };
     if (!de || !a) {
       turno++;
       mostrar(ult, '<div class="neg">Escriban desde dónde salen y hasta dónde van.</div>');
@@ -193,6 +216,12 @@ const A_LLEGAR = {
     } else buscar(t, ult);
     return false;
   },
+  rutaDar() {
+    const a = $('#rDesde'),
+      b = $('#rHasta');
+    [a.value, b.value] = [b.value, a.value];
+    return A_LLEGAR.ruta({ id: 'transit' });
+  },
 };
 
-export { A_LLEGAR, llegarHtml, pintar };
+export { A_LLEGAR, actual, llegarHtml, mostrar, pintar, poner };

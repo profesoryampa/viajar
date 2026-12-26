@@ -1442,6 +1442,23 @@ th.n {
 .pasos li {
   padding: 3px 0;
 }
+.guia > li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.guia > li:first-child {
+  border-top: 0;
+}
+.ia {
+  background: var(--acc-soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.ia::before {
+  content: '✨ ';
+}
 .lin {
   color: #fff;
   border-radius: 6px;

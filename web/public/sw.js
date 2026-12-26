@@ -51,6 +51,8 @@ self.addEventListener('fetch', (e) => {
     if (req.mode === 'navigate' && u.pathname === '/') e.respondWith(fetch(req).catch(() => caches.match('/')));
     else if (u.pathname.startsWith('/_next/static/'))
       e.respondWith(primeroGuardado(req, APP)); // tienen la versión en el nombre
+    else if (u.pathname.startsWith('/datos/'))
+      e.respondWith(primeroGuardado(req, LIBRERIAS)); // recorridos de metro y buses, con la fecha en el nombre
     else if (FIJOS.includes(u.pathname)) e.respondWith(primeroRed(req, APP));
   } else if (u.hostname === 'unpkg.com') e.respondWith(primeroGuardado(req, LIBRERIAS));
   else if (HOSTS_DATOS.includes(u.hostname)) e.respondWith(primeroRed(req, DATOS));

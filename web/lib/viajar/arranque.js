@@ -7,6 +7,7 @@ import { A_DIAS } from './dias';
 import { A_EQ } from './equipaje';
 import { A_ESC } from './escalas';
 import { A_FRON } from './fronteras';
+import { A_GUIA } from './guia';
 import { A_HOSP } from './hospedaje';
 import { A_INICIO } from './inicio';
 import { A_JUNTOS } from './juntos';
@@ -40,6 +41,7 @@ Object.assign(A, {
   ...A_PAGOS,
   ...A_SUBTE,
   ...A_LLEGAR,
+  ...A_GUIA,
   ...A_LUG,
   ...A_RES,
   ...A_SEP,

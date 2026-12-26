@@ -380,6 +380,17 @@ test('perfil: cada persona cambia solo su nombre', async () => {
   assert.equal((await como(ana, `update perfiles set nombre = 'x' where id = $1 returning 1`, [caro])).length, 0);
 });
 
+test('asistente: quince explicaciones por día y por persona', async () => {
+  const usar = async (quien) => (await como(quien, 'select public.usar_asistente() r'))[0].r;
+  for (let i = 14; i >= 0; i--) assert.equal(await usar(ana), i);
+  assert.equal(await usar(ana), null);
+  assert.equal(await usar(ana), null);
+  assert.equal(await usar(beto), 14);
+  await db.exec('update privado.asistente_uso set dia = dia - 1');
+  assert.equal(await usar(ana), 14); // al otro día se renueva
+  await rechaza(como(ana, 'delete from privado.asistente_uso'), '42501');
+  await rechaza(como(null, 'select public.usar_asistente()'), '42501');
+});
 test('todas las tablas tienen seguridad por filas', async () => {
   const r = await db.query(
     `select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`,

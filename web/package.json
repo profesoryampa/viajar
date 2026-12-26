@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test --test-reporter=spec supabase/pruebas/esquema.test.mjs pruebas/ubicar.test.mjs pruebas/salas.test.mjs",
+    "test": "node --test --test-reporter=spec supabase/pruebas/esquema.test.mjs pruebas/ubicar.test.mjs pruebas/salas.test.mjs pruebas/micros.test.mjs",
     "tipos": "tsc --noEmit",
-    "formato": "prettier --write app components lib proxy.ts next.config.ts public/sw.js supabase/pruebas"
+    "formato": "prettier --write app components lib proxy.ts next.config.ts public/sw.js supabase/pruebas herramientas pruebas/micros.test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "leaflet": "^1.9.4",
