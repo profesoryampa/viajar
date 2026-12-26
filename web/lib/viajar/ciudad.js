@@ -12,6 +12,7 @@ import { enHoras } from './formularios';
 import { fronDe, fronFaltan, fronFechas } from './fronteras';
 import { loadHosp } from './hospedaje';
 import { llegarHtml, pintar } from './llegar';
+import { conPantalla } from './mapagrande';
 import { PIN } from './marcador';
 import { capasCiudad } from './offline';
 import { formaTx, formasHtml } from './pagos';
@@ -271,6 +272,7 @@ async function loadCity(t) {
   }
   {
     map = L.map('map').setView([g.lat, g.lon], 12);
+    conPantalla(map);
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
     const tp = L.tileLayer('https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png', {
       maxZoom: 18,

@@ -7,7 +7,7 @@ import { S, save } from './estado';
 import { Lugares } from './lugares';
 import { Pasaje } from './pasaje';
 import { ahoraEn } from './revisor';
-import { ESTACION, kmEntre, mejorEstacion } from './ubicar';
+import { ESTACION, busquedas, kmEntre, mejorEstacion, partirDireccion } from './ubicar';
 
 const Traslados = (() => {
   // Ubicaciones verificadas en OpenStreetMap. Lo que no está acá se busca cerca del centro de la ciudad.
@@ -88,8 +88,9 @@ const Traslados = (() => {
       pedir(
         `https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox=${c.lon - 0.45},${c.lat + 0.45},${c.lon + 0.45},${c.lat - 0.45}&q=${encodeURIComponent(t)}`,
       );
-    const l = (await q(txt)).map((x) => ({ lat: +x.lat, lon: +x.lon })),
-      r = l.find((x) => kmEntre(c, x) <= 15) || l[0]; // primero en la ciudad; si no hay, en los alrededores
+    let l = [];
+    for (const t of busquedas(partirDireccion(txt))) if (!l.length) l = (await q(t)).map((x) => ({ lat: +x.lat, lon: +x.lon }));
+    const r = l.find((x) => kmEntre(c, x) <= 15) || l[0]; // primero en la ciudad; si no hay, en los alrededores
     m[k] = r || null;
     save();
     return m[k];

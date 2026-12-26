@@ -10,6 +10,7 @@ import { $, V, enc, h, trip } from './estado';
 import { fmt } from './fechas';
 import { enHoras } from './formularios';
 import { conGuia, cuandoIr, guiar, guiasHtml, lugarGuia } from './guia';
+import { achicarMapa } from './mapagrande';
 import { LUGARES } from './micros';
 import { Pasaje } from './pasaje';
 import { Subte, avisoSubte, pasosSubte } from './subte';
@@ -230,6 +231,7 @@ function irA(t, c, a, cuando = '') {
       cuando,
     };
   poner(u);
+  achicarMapa();
   if (V.view === 'trip' && V.tab === 'ciudades' && V.city === c && $('#rDesde')) {
     // ya están en la ficha: se completa el formulario sin volver a dibujar el mapa
     $('#rDesde').value = u.de;

@@ -99,4 +99,87 @@ const CLASE_DE = [
 ];
 const claseLugar = (k, v) => (CLASE_DE.find((x) => x[1].test(`${k}:${v}`)) || ['otro'])[0];
 
-export { ESTACION, claseLugar, comoFigura, direccionDe, kmEntre, mejorCiudad, mejorEstacion, quedaEn };
+/* ---- Direcciones copiadas de Google Maps ---- */
+// Google escribe «San Ignacio 500, Y 300, Quilicura, Región Metropolitana, Chile». Con el código postal, la región o el local,
+// el buscador de OpenStreetMap no encuentra nada: se separan las partes y se prueba con las que sirven.
+const PAIS = /^(argentina|chile|peru|bolivia|uruguay|paraguay|brasil|brazil)$/,
+  UNIDAD =
+    /^(local|loc|piso|oficina|ofic|of|dpto|depto|dto|departamento|torre|block|bloque|nivel|interior|int|tienda|stand|[a-z]{1,2})[. ]*(n[°ºo]?\.? ?)?#?\d+ ?[a-z]?$/,
+  REGION = /^(region|provincia|departamento|prov\.?|partido)( |$)/,
+  VIA =
+    /^(av|avda|avenida|calle|pasaje|pje|psje|jr|jiron|paseo|camino|ruta|autopista|malecon|bulevar|boulevard|diagonal|alameda|carretera|costanera)\b/,
+  ALTURA = /^(.*[^\d\s])\s+(\d{1,5})\s?[a-z]?$/i,
+  PLUS = /^[23456789cfghjmpqrvwx]{4,8}\+[23456789cfghjmpqrvwx]{2,3}\s*/i;
+function partirDireccion(tx) {
+  const l = [];
+  let k = -1; // qué parte es la calle con su número
+  for (const parte of (tx || '').split(/[,;\r\n]+/)) {
+    let p = parte
+      .replace(PLUS, '')
+      .replace(/\s+(n[°º]\.?|nro\.?|#)\s*(?=\d)/i, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!p) continue;
+    if (l.length) {
+      if (/^\d+$/.test(p)) {
+        if (k < 0 && p.length < 6 && !/\d/.test(l[l.length - 1])) k = l.push(`${l.pop()} ${p}`) - 1; // «San Ignacio, 500»
+        continue;
+      }
+      const n = llano(p);
+      if (PAIS.test(n) || UNIDAD.test(n) || REGION.test(n)) continue;
+      p = p.replace(/^[a-z]?\d{4,8}[a-z]{0,3}\s+(?=\D)/i, ''); // código postal: «8340518 Santiago», «Lima 15001»
+      if (k >= 0 || !VIA.test(n)) p = p.replace(k >= 0 ? /\s+\d{4,7}$/ : /\s+\d{5,7}$/, '');
+    }
+    if (l.some((x) => llano(x) === llano(p))) continue;
+    l.push(p);
+    if (k < 0 && ALTURA.test(p)) k = l.length - 1;
+  }
+  const [, calle = '', numero = ''] = (k >= 0 && l[k].match(ALTURA)) || [];
+  return { limpia: l.join(', '), nombre: k ? l[0] || '' : '', calle, numero, zona: l[Math.max(k, 0) + 1] || '' };
+}
+// Lo que conviene preguntarle al buscador, de lo más exacto a lo más amplio
+function busquedas({ limpia, nombre, calle, numero, zona }) {
+  const con = (x) => [x, zona].filter(Boolean).join(', '),
+    l = nombre ? [con(nombre), nombre] : [];
+  if (numero) l.push(con(`${calle} ${numero}`), ...(VIA.test(llano(calle)) ? [] : [con(`Avenida ${calle} ${numero}`)]), con(calle));
+  else l.push(limpia);
+  const b = nombre.replace(/^(barrio|b[°ºo]\.?)\s+/i, ''); // muchos barrios figuran como «B°»
+  if (b !== nombre) l.push(b);
+  return l.filter((x, i) => x && l.indexOf(x) === i);
+}
+// Cuánto se parece un resultado a lo que se escribió; 0 = nada
+const PALABRA_VIA = /^(av|avda|avenida|calle|pasaje|jr|jiron|de|del|la|el|los|las|y)$/;
+const trozos = (s) => (llano(s).match(/[a-z\d]+/g) || []).filter((x) => !PALABRA_VIA.test(x));
+const contiene = (a, b) => {
+  const x = trozos(a),
+    y = trozos(b);
+  return !!y.length && y.every((z) => x.includes(z));
+};
+function parecido(x, { nombre, calle, numero, zona }) {
+  let p = 0;
+  if (nombre && contiene(x.nom, nombre)) p = trozos(x.nom).length === trozos(nombre).length ? 3 : 2;
+  if (numero && contiene(x.via, calle)) p = Math.max(p, x.num === numero ? 3 : x.aprox ? 1.5 : 0);
+  if (p && zona && contiene(`${x.dir} ${x.sub}`, zona)) p += 1;
+  return p && p + (x.mayor ? 0.5 : x.nom ? 0 : 0.25);
+}
+// ¿Es ese lugar, para marcarlo sin preguntar? La misma calle y número en otra comuna no alcanza.
+function esSeguro(x, d) {
+  const sinNombre = { ...d, nombre: '' },
+    p = parecido(x, sinNombre);
+  return parecido(x, { ...d, numero: '' }) >= 1.5 || (p >= 1.5 && (!d.zona || p > parecido(x, { ...sinNombre, zona: '' })));
+}
+
+export {
+  ESTACION,
+  busquedas,
+  claseLugar,
+  comoFigura,
+  direccionDe,
+  esSeguro,
+  kmEntre,
+  mejorCiudad,
+  mejorEstacion,
+  parecido,
+  partirDireccion,
+  quedaEn,
+};

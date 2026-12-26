@@ -2,7 +2,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { claseLugar, comoFigura, direccionDe, kmEntre, mejorCiudad, mejorEstacion } from '../lib/viajar/ubicar.js';
+import {
+  busquedas,
+  claseLugar,
+  comoFigura,
+  direccionDe,
+  esSeguro,
+  kmEntre,
+  mejorCiudad,
+  mejorEstacion,
+  parecido,
+  partirDireccion,
+} from '../lib/viajar/ubicar.js';
 
 const { ciudades, estaciones } = JSON.parse(readFileSync(new URL('./ubicar.datos.json', import.meta.url), 'utf8'));
 
@@ -83,4 +94,60 @@ test('el tipo de lugar sale de cómo figura en el mapa', () => {
   };
   for (const [k, v] of Object.entries(casos)) assert.equal(claseLugar(...k.split(':')), v, k);
   assert.equal(claseLugar(undefined, undefined), 'otro');
+});
+
+test('las direcciones copiadas de Google Maps quedan sin lo que el mapa no entiende', () => {
+  const limpia = (x) => partirDireccion(x).limpia;
+  for (const [tx, queda] of [
+    ['San Ignacio 500, Y 300, Quilicura, Región Metropolitana, Chile', 'San Ignacio 500, Quilicura'],
+    [
+      "Av. Libertador Bernardo O'Higgins 1449, 8340518 Santiago, Región Metropolitana, Chile",
+      "Av. Libertador Bernardo O'Higgins 1449, Santiago",
+    ],
+    ['Matucana 501, 8500000 Santiago, Quinta Normal, Región Metropolitana, Chile', 'Matucana 501, Santiago, Quinta Normal'],
+    ['Av. Simón Bolívar 1515, Pueblo Libre 15084, Perú', 'Av. Simón Bolívar 1515, Pueblo Libre'],
+    ['Av. Javier Prado Este 4200, Local 12, Santiago de Surco 15023, Perú', 'Av. Javier Prado Este 4200, Santiago de Surco'],
+    ['Plaza Mayor, Lima 15001, Perú', 'Plaza Mayor, Lima'],
+    ['25 de Mayo 300, A4400 Salta, Argentina', '25 de Mayo 300, Salta'],
+    ['H7GM+3C Quilicura, Chile', 'Quilicura'],
+    ['San Ignacio N° 500, Quilicura', 'San Ignacio 500, Quilicura'],
+    ['San Ignacio, 500, Quilicura', 'San Ignacio 500, Quilicura'],
+    [
+      'Arauco Premium Outlet Buenaventura\nSan Ignacio 500, Y 300, Quilicura',
+      'Arauco Premium Outlet Buenaventura, San Ignacio 500, Quilicura',
+    ],
+    ['Museo Larco', 'Museo Larco'],
+    ['Merced 838', 'Merced 838'],
+    ['', ''],
+  ])
+    assert.equal(limpia(tx), queda, tx);
+});
+
+test('separa nombre, calle, número y comuna, y prueba también con «Avenida»', () => {
+  const d = partirDireccion('Arauco Premium Outlet Buenaventura, San Ignacio 5000, Y 300, Quilicura, Chile');
+  assert.deepEqual([d.nombre, d.calle, d.numero, d.zona], ['Arauco Premium Outlet Buenaventura', 'San Ignacio', '5000', 'Quilicura']);
+  assert.deepEqual(busquedas(partirDireccion('San Ignacio 500, Y 300, Quilicura, Región Metropolitana, Chile')), [
+    'San Ignacio 500, Quilicura',
+    'Avenida San Ignacio 500, Quilicura',
+    'San Ignacio, Quilicura',
+  ]);
+  assert.deepEqual(busquedas(partirDireccion('Museo Larco')), ['Museo Larco']);
+  assert.deepEqual(busquedas(partirDireccion('Barrio Lastarria, Santiago')), [
+    'Barrio Lastarria, Santiago',
+    'Barrio Lastarria',
+    'Lastarria',
+  ]);
+});
+
+test('entre lo que hay en una dirección, primero el shopping de esa comuna', () => {
+  const d = partirDireccion('San Ignacio 500, Y 300, Quilicura, Región Metropolitana, Chile'),
+    x = (nom, via, num, sub, mayor) => ({ nom, via, num, sub, dir: '', mayor });
+  const outlet = parecido(x('Arauco Premium Outlet Buenaventura', 'Avenida San Ignacio', '500', 'Quilicura, Santiago', true), d),
+    local = parecido(x('Tarragona', 'Avenida San Ignacio', '500', 'Quilicura, Santiago', false), d),
+    otraComuna = parecido(x('Tesla Supercharger', 'San Ignacio', '500', 'Lampa, Chicauma', false), d);
+  assert.ok(outlet > local && local > otraComuna);
+  assert.equal(esSeguro(x('Outlet', 'Avenida San Ignacio', '500', 'Quilicura', true), d), true);
+  assert.equal(esSeguro(x('Tesla Supercharger', 'San Ignacio', '500', 'Lampa, Chicauma', false), d), false); // se pregunta
+  assert.equal(parecido(x('Café', 'San Ignacio', '720', 'Quilicura', false), d), 0); // otro número no es
+  assert.equal(parecido(x('Museo Larco Café', '', '', 'Lima', false), partirDireccion('Museo de Oro')), 0);
 });

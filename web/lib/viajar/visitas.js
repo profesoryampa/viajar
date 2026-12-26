@@ -2,15 +2,17 @@
    sirven con un toque para «Cómo llegar», el metro, el mapa, el itinerario y la pantalla Hoy.
    Viven en t.lugares: { id, c: ciudad, nombre, direccion, pos: {lat, lon}, clase, nota, hecho }. */
 import { cityList } from './calculos';
+import { geocode } from './clima';
 import { misma } from './conexiones';
 import { confirmar } from './dialogos';
-import { $, V, enc, h, save, trip, uid } from './estado';
+import { $, S, V, enc, h, save, trip, uid } from './estado';
 import { addDays, fDate, fLong, hoy } from './fechas';
 import { openForm } from './formularios';
 import { diaSem } from './hospedaje';
 import { paradasDe } from './inicio';
 import { enKm, irA } from './llegar';
-import { Lugares } from './lugares';
+import { Lugares, lugYa } from './lugares';
+import { Pasaje } from './pasaje';
 import { A } from './registro';
 import { kmEntre } from './ubicar';
 import { globo, sinT, situacion } from './uso';
@@ -130,12 +132,25 @@ function autocompletar(f, x) {
     else tocado.delete(e.target.name);
     if (e.target.name === 'direccion') avisoDir('');
   });
+  // La dirección sirve para ubicarlo aunque no hayan usado el buscador
+  el.direccion.addEventListener('change', () => {
+    const b = f.querySelector('.lug'),
+      tx = el.direccion.value.trim();
+    if (tx.length < 5 || b.dataset.pos || (el.busca.value.trim() && el.busca.value.trim() !== b.dataset.buscado)) return;
+    el.busca.value = tx;
+    lugYa(b);
+  });
+  f.addEventListener('lugarsin', (e) => {
+    poner('direccion', e.detail.dir);
+    avisoDir('');
+  });
   f.addEventListener('lugar', async (e) => {
     const p = e.detail,
       n = ++turno;
+    if (!p.nom && p.dir && el.nombre.classList.contains('auto')) el.nombre.value = ''; // era el de otro lugar
     poner('nombre', p.nom);
     poner('clase', p.clase);
-    if (!p.nom && !p.dir && el.direccion.value.trim()) return; // solo corrieron el punto en el mapa
+    if (!p.nom && !p.dir && !p.lejos && el.direccion.value.trim()) return; // solo corrieron el punto en el mapa
     if (p.dir && p.calle) {
       poner('direccion', p.dir);
       return revisarDir();
@@ -148,6 +163,27 @@ function autocompletar(f, x) {
     revisarDir();
   });
 }
+// Lo guardaron sin marcarlo en el mapa: se busca igual, y si aparece sin dudas queda ubicado
+async function ubicarSolo(viaje, id) {
+  const buscarlo = () => ((S.trips.find((t) => t.id === viaje) || {}).lugares || []).find((y) => y.id === id), // pudo cambiar mientras tanto
+    x = buscarlo(),
+    g = await geocode(Pasaje.canon(x.c)).catch(() => null);
+  for (const tx of g ? [x.direccion, x.nombre].filter(Boolean) : []) {
+    const [p] = await Lugares.buscarMas(tx, g, RADIO).catch(() => []);
+    if (!p || !p.seguro || p.aprox) continue;
+    const dir = x.direccion || (await Lugares.direccion(p).catch(() => '')) || p.dir,
+      y = buscarlo();
+    if (!y || y.pos) return;
+    Object.assign(y, { pos: { lat: p.lat, lon: p.lon }, direccion: y.direccion || dir });
+    if (y.clase === 'paseo' && p.clase !== 'otro') y.clase = p.clase; // «paseo» es lo que viene puesto
+    save();
+    render();
+    globo(`📍 ${h(y.nombre)} quedó marcado en el mapa.`);
+    return;
+  }
+  const y = buscarlo();
+  if (y && !y.pos) globo(`No encontré ${h(y.nombre)} en el mapa: en «Editar» pueden marcarlo.`);
+}
 function lugarForm(t, c, x) {
   openForm(
     x ? 'Editar lugar' : `Nuevo lugar en ${c}`,
@@ -157,8 +193,8 @@ function lugarForm(t, c, x) {
         type: 'lugar',
         ciudad: c,
         radio: RADIO,
-        l: x ? 'Buscar otra vez, si está mal ubicado' : 'Busquen el lugar y elijan de la lista',
-        ph: 'Nombre, calle y número, o enlace de Google Maps',
+        l: x ? 'Buscar otra vez, si está mal ubicado' : 'Escriban el nombre o peguen la dirección de Google Maps',
+        ph: 'Ej. Museo Larco, o San Ignacio 500, Quilicura',
       },
       { k: 'nombre', l: 'Nombre exacto', req: 1, ph: 'Ej. Museo Larco' },
       { k: 'direccion', l: 'Dirección exacta', ph: 'Se completa sola al elegir el lugar' },
@@ -184,13 +220,12 @@ function lugarForm(t, c, x) {
         const i = agendado(t, x);
         if (i) Object.assign(i, { direccion: d.direccion, direccionPos: d.pos }, i.nombre === x.nombre ? { nombre: d.nombre } : {});
         Object.assign(x, d);
+        if (!d.pos) ubicarSolo(t.id, x.id);
       } else {
-        t.lugares = [...(t.lugares || []), { id: uid(), c, ...d }];
-        globo(
-          d.pos
-            ? `✓ ${h(d.nombre)} quedó en la lista.`
-            : `${h(d.nombre)} quedó en la lista, pero falta ubicarlo: en «Editar», elíjanlo del buscador o márquenlo en el mapa.`,
-        );
+        const n = { id: uid(), c, ...d };
+        t.lugares = [...(t.lugares || []), n];
+        globo(`✓ ${h(d.nombre)} quedó en la lista.${d.pos ? '' : ' Lo busco en el mapa…'}`);
+        if (!d.pos) ubicarSolo(t.id, n.id);
       }
       return seguir;
     },
@@ -199,6 +234,11 @@ function lugarForm(t, c, x) {
   );
   autocompletar($('#dlg form'), x);
   if (!x) $('#lug-busca').focus();
+  else if (!x.pos) {
+    // quedó sin ubicar: se busca al abrirlo, y con guardar ya queda marcado
+    $('#lug-busca').value = [x.nombre, x.direccion].filter(Boolean).join(', ');
+    lugYa($('#dlg .lug'));
+  }
 }
 
 /* ---- Pasarlo al itinerario ---- */

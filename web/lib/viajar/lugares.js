@@ -3,11 +3,12 @@
 import * as L from 'leaflet';
 import { geocode } from './clima';
 import { enc, h } from './estado';
+import { conPantalla } from './mapagrande';
 import { PIN } from './marcador';
 import { Pasaje } from './pasaje';
 import { norm } from './transporte';
 import { Traslados } from './traslados';
-import { claseLugar, direccionDe } from './ubicar';
+import { busquedas, claseLugar, direccionDe, esSeguro, kmEntre, parecido, partirDireccion } from './ubicar';
 
 const Lugares = (() => {
   const RADIO = 0.45,
@@ -49,11 +50,11 @@ const Lugares = (() => {
     }
     return null;
   }
-  let caido = 0; // si no responde, por un minuto se ofrece directamente el otro buscador
+  let caido = 0; // si no responde, por diez minutos se ofrece directamente el otro buscador
   const traer = async (u, signal) => {
-    if (Date.now() - caido < 6e4) throw new Error('caido');
+    if (Date.now() - caido < 6e5) throw new Error('caido');
     const c = new AbortController(),
-      k = setTimeout(() => c.abort(), 6000),
+      k = setTimeout(() => c.abort(), 4000),
       f = () => c.abort();
     if (signal) signal.addEventListener('abort', f);
     try {
@@ -135,6 +136,13 @@ const Lugares = (() => {
         }),
         calle: p.osm_key === 'highway' || (!!p.street && !p.revisar), // si es segura, o hay que buscarla con direccion()
         clase: claseLugar(p.osm_key, p.osm_value),
+        via: p.street || (p.osm_key === 'highway' ? p.name : ''),
+        num: p.housenumber || '',
+        // un shopping, un museo o una plaza: si la dirección es la suya, es lo que buscan, y no un local de adentro
+        mayor:
+          /^(shop:mall|landuse:retail|tourism:|historic:|leisure:|natural:|amenity:(place_of_worship|theatre|arts_centre|marketplace))/.test(
+            `${p.osm_key}:${p.osm_value}`,
+          ),
         osm: p.osm_id && p.osm_type ? p.osm_type + p.osm_id : '',
       }
     );
@@ -164,19 +172,47 @@ const Lugares = (() => {
         .map((x) => x[2])
         .slice(0, 5);
     },
+    // Prueba de lo más exacto a lo más amplio y se detiene cuando lo encuentra. El primero sale con `seguro` si es ese lugar.
     async buscarMas(tx, c, r = RADIO) {
       const v = new Set(),
+        d = partirDireccion(tx),
+        l = [],
         ir = (q) =>
           Traslados.pedir(
             `${NOM}search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${c.lon - r},${c.lat + r},${c.lon + r},${c.lat - r}&q=${encodeURIComponent(q)}`,
           );
-      let l = await ir(tx);
-      const sin = tx.replace(/^\s*(barrio|b[°ºo]\.?)\s+/i, '');
-      if (!l.length && sin !== tx) l = await ir(sin); // muchos barrios figuran como «B°»
-      return l
-        .map((r) => deNom(r, tx))
-        .filter((x) => x && !v.has(x.t + x.sub) && v.add(x.t + x.sub))
-        .slice(0, 5);
+      for (const q of busquedas(d)) {
+        const rs = await ir(q).catch((e) => {
+          if (l.length) return [];
+          throw e;
+        });
+        for (const x of rs.map((y) => deNom(y, d.limpia)))
+          if (x && !v.has(x.t + x.sub) && v.add(x.t + x.sub)) l.push({ ...x, p: parecido(x, d) });
+        const tope = Math.max(0, ...l.map((x) => x.p));
+        if (tope >= (d.numero && d.zona ? 4 : 3) || (l.length && !d.numero)) break;
+      }
+      l.sort((a, b) => b.p - a.p);
+      const m = l[0];
+      if (!m) return l;
+      m.seguro = esSeguro(m, d);
+      if (d.numero && !parecido(m, { ...d, numero: '' })) {
+        // apareció por la dirección. Si ahí hay un shopping se dejan de lado sus locales; si hay un local cualquiera, no se
+        // da por hecho que sea el que buscan
+        if (m.mayor) return l.filter((x) => x === m || x.num !== m.num || x.via !== m.via).slice(0, 5);
+        if (m.seguro && m.nom) l.splice(0, 1, { ...m, nom: '', t: `${m.via} ${m.num}`.trim(), sub: '' }, { ...m, seguro: false });
+      }
+      return l.slice(0, 5);
+    },
+    // Dónde queda el barrio o la comuna, para mostrar el mapa ahí si no aparece la dirección
+    async zona(tx, c, r = RADIO) {
+      const { zona } = partirDireccion(tx);
+      if (!zona) return null;
+      const x = (
+        await Traslados.pedir(
+          `${NOM}search?format=json&limit=1&bounded=1&viewbox=${c.lon - r},${c.lat + r},${c.lon + r},${c.lat - r}&q=${encodeURIComponent(zona)}`,
+        )
+      )[0];
+      return x ? { lat: +x.lat, lon: +x.lon, nombre: zona } : null;
     },
     async nombrar(p) {
       let l;
@@ -229,11 +265,11 @@ let lugMapa = null,
   lugT = 0,
   lugCorte = null;
 function lugarCampo(f, v, pos) {
-  return `<div class="lug" data-lug="${f.k}" data-ciudad="${h(f.ciudad || '')}" ${f.radio ? `data-radio="${f.radio}"` : ''} data-pos="${h(pos ? JSON.stringify(pos) : '')}"><label for="lug-${f.k}">${f.l}</label>
+  return `<div class="lug" data-lug="${f.k}" data-ciudad="${h(f.ciudad || '')}" ${f.radio ? `data-radio="${f.radio}"` : ''} data-pos="${h(pos ? JSON.stringify(pos) : '')}" data-fijo="${pos ? 1 : ''}"><label for="lug-${f.k}">${f.l}</label>
     <input id="lug-${f.k}" name="${f.k}" value="${h(v)}" autocomplete="off" placeholder="${h(f.ph || '')}">
     <div class="sug" hidden></div><div class="small lugMsg" role="status">${pos ? '✓ Ubicación confirmada' : ''}</div>
     <div class="row"><button type="button" data-a="lugMapa">🗺️ Marcar en el mapa</button><button type="button" data-a="lugAca">📍 Estoy acá</button><button type="button" data-a="lugGoogle">Buscar en Google Maps ↗</button></div>
-    <div class="lugAyuda small mute" hidden>En Google Maps mantengan apretado el lugar (en la compu, clic derecho), copien los números que aparecen, como −24.7892, −65.4103, y péguenlos acá arriba. También sirve el enlace largo de la barra del navegador.</div>
+    <div class="lugAyuda small mute" hidden>En Google Maps copien la dirección y péguenla acá arriba: se marca sola en el mapa. Si no aparece, mantengan apretado el lugar (en la compu, clic derecho) y copien los números, como −24.7892, −65.4103. También sirve el enlace largo de la barra del navegador.</div>
     <div class="lugMap" hidden></div></div>`;
 }
 const lugCaja = (e) => e.closest('.lug'),
@@ -242,6 +278,7 @@ const lugCaja = (e) => e.closest('.lug'),
     const m = b.querySelector('.lugMsg');
     m.textContent = t;
     m.classList.toggle('neg', !!mal);
+    if (lugMapa && lugMapa.b === b) lugMapa.cartel.avisar(t);
   };
 const lugRadio = (b) => +b.dataset.radio || undefined;
 const lugPos = (b) => (b.dataset.pos ? JSON.parse(b.dataset.pos) : null);
@@ -263,8 +300,9 @@ function lugPoner(b, p, msg) {
   b.querySelector('.lugAyuda').hidden = true;
   lugIn(b).value = p.txt;
   b.dataset.pos = JSON.stringify({ lat: p.lat, lon: p.lon });
-  lugMsg(b, msg || '✓ Ubicación confirmada. Si no es justo ahí, corran el punto en el mapa.');
+  b.dataset.fijo = p.libre ? '' : 1; // el texto lo escribieron o lo eligieron: no cambia al acomodar el punto
   lugVer(b, p);
+  lugMsg(b, msg || '✓ Ubicación confirmada. Si no es justo ahí, corran el punto en el mapa.');
   b.dispatchEvent(new CustomEvent('lugar', { bubbles: true, detail: p })); // para completar el resto del formulario
 }
 async function lugPunto(b, p, nombre) {
@@ -275,7 +313,15 @@ async function lugPunto(b, p, nombre) {
     lugMsg(b, `Ese punto queda lejos de ${b.dataset.ciudad || c.nombre}: elijan uno en la ciudad.`, 1);
     return;
   }
-  lugPoner(b, { ...p, txt: nombre || 'Punto en el mapa', nom: nombre || '' });
+  const antes = lugPos(b),
+    lejos = !!antes && kmEntre(antes, p) > 0.3,
+    tx = lugIn(b).value.trim(),
+    buscada = !antes && tx && b.dataset.buscado === tx && partirDireccion(tx).numero; // la escribieron, pero no figura en el mapa
+  if (!nombre && tx && (buscada || (antes && !lejos && b.dataset.fijo))) {
+    lugPoner(b, { ...p, txt: tx, nom: '' }, '✓ Punto marcado en el mapa.');
+    return;
+  }
+  lugPoner(b, { ...p, txt: nombre || 'Punto en el mapa', nom: nombre || '', lejos, libre: !nombre });
   if (nombre) return;
   const n = lugN,
     t = await Lugares.nombrar(p).catch(() => '');
@@ -293,9 +339,10 @@ function lugVer(b, p, zoom = 16) {
   if (!lugMapa) {
     const m = L.map(d).setView([p.lat, p.lon], zoom);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
-    lugMapa = { b, m, k: null };
+    lugMapa = { b, m, k: null, cartel: conPantalla(m, 'Toquen el mapa donde está el lugar.') };
     m.on('click', (e) => lugPunto(b, { lat: +e.latlng.lat.toFixed(6), lon: +e.latlng.wrap().lng.toFixed(6) }));
-  } else lugMapa.m.setView([p.lat, p.lon], Math.max(zoom, lugMapa.m.getZoom()));
+  } else if (!b.dataset.pos || !lugMapa.k || !lugMapa.m.getBounds().contains([p.lat, p.lon]))
+    lugMapa.m.setView([p.lat, p.lon], Math.max(zoom, lugMapa.m.getZoom()));
   if (b.dataset.pos) {
     if (lugMapa.k) lugMapa.k.setLatLng([p.lat, p.lon]);
     else {
@@ -308,7 +355,7 @@ function lugVer(b, p, zoom = 16) {
   }
   return true;
 }
-async function lugEscribe(b) {
+async function lugEscribe(b, pegado) {
   const n = ++lugN,
     vivo = () => n === lugN && b.isConnected,
     tx = lugIn(b).value.trim();
@@ -331,11 +378,16 @@ async function lugEscribe(b) {
     q = g.resto;
     if (!q) {
       b.querySelector('.lugAyuda').hidden = false;
-      lugMsg(b, 'Ese enlace corto no trae la ubicación. Peguen los números del lugar, como se explica abajo.', 1);
+      lugMsg(b, 'Ese enlace corto no trae la ubicación. Peguen la dirección o los números del lugar, como se explica abajo.', 1);
       return;
     }
   }
+  q = partirDireccion(q).limpia;
   if (q.length < 3) return;
+  if (pegado) {
+    lugYa(b);
+    return;
+  }
   lugT = setTimeout(async () => {
     try {
       const c = await lugCiudad(b);
@@ -352,49 +404,124 @@ async function lugEscribe(b) {
     } catch {
       if (!vivo()) return;
       lugMsg(b, '');
-      lugSug(b, `<button type="button" data-a="lugBuscar">🔎 Buscar «${h(q)}»</button>`);
+      lugSug(b, `<button type="button" class="primary" data-a="lugBuscar">🔎 Buscar «${h(q)}» y marcarlo en el mapa</button>`);
     }
   }, 400);
 }
-function lugLista(b, r) {
+// Buscar de una vez lo que escribieron o pegaron, marcarlo en el mapa y mostrar aparte lo parecido
+async function lugYa(b, tx = lugIn(b).value.trim()) {
+  const n = ++lugN,
+    vivo = () => n === lugN && b.isConnected,
+    g = Lugares.deGoogle(tx),
+    q = g && g.corto ? g.resto : tx,
+    d = partirDireccion(q);
+  clearTimeout(lugT);
+  if (lugCorte) lugCorte.abort();
+  b.dataset.buscado = tx;
+  lugSug(b, '');
+  lugMsg(b, 'Buscando en el mapa…');
+  let c;
+  try {
+    c = await lugCiudad(b);
+    if (!vivo()) return;
+    if (!c) {
+      lugMsg(b, 'Primero completen la ciudad.', 1);
+      return;
+    }
+    const [p, ...otros] = await Lugares.buscarMas(q, c, lugRadio(b));
+    if (!vivo()) return;
+    if (p && p.seguro) {
+      const que = [p.t, p.sub].filter(Boolean).join(', ');
+      lugPoner(
+        b,
+        d.numero ? { ...p, txt: tx } : p,
+        p.aprox
+          ? `✓ Marqué la calle (${que}), pero la altura no figura en el mapa: corran el punto hasta el lugar.`
+          : `✓ Marcado en el mapa: ${que}. Si no es justo ahí, corran el punto.`,
+      );
+      if (otros.length) lugLista(b, otros, '¿No es ese? También encontré:');
+      return;
+    }
+    if (p) {
+      lugLista(b, [p, ...otros], 'No estoy seguro de cuál es. Elíjanlo y se marca en el mapa:');
+      return;
+    }
+  } catch {
+    if (vivo()) lugMsg(b, 'No pude buscar ahora. Pueden marcarlo en el mapa o guardar la dirección así como está.');
+    return;
+  }
+  // No figura: se guarda lo que escribieron y se abre el mapa en el barrio para que lo marquen
+  if (d.numero)
+    b.dispatchEvent(
+      new CustomEvent('lugarsin', { bubbles: true, detail: { dir: [`${d.calle} ${d.numero}`, d.zona].filter(Boolean).join(', ') } }),
+    );
+  const z = await Lugares.zona(q, c, lugRadio(b)).catch(() => null);
+  if (!vivo()) return;
+  lugVer(b, z || c, z ? 15 : 13);
+  lugMsg(
+    b,
+    `No encontré ese lugar en el mapa. ${z ? `Esto es ${z.nombre}: t` : 'T'}oquen el punto donde queda, o peguen sus números de Google Maps.`,
+  );
+}
+function lugLista(b, r, titulo = '') {
   if (!r.length) {
     lugSug(b, '');
     lugMsg(b, 'No encontré ese lugar. Márquenlo en el mapa o búsquenlo en Google Maps.');
     return;
   }
-  lugMsg(b, '');
+  if (!titulo) lugMsg(b, '');
+  else if (!lugPos(b)) lugMsg(b, titulo);
   lugSug(
     b,
-    r
-      .map(
-        (x) =>
-          `<button type="button" data-a="lugElegir" data-p="${h(JSON.stringify(x))}">📍 <b>${h(x.t)}</b>${x.sub ? `<span class="small mute"> ${h(x.sub)}</span>` : ''}</button>`,
-      )
-      .join(''),
+    (titulo && lugPos(b) ? `<div class="small mute">${titulo}</div>` : '') +
+      r
+        .map(
+          (x) =>
+            `<button type="button" data-a="lugElegir" data-p="${h(JSON.stringify(x))}">📍 <b>${h(x.t)}</b>${x.sub ? `<span class="small mute"> ${h(x.sub)}</span>` : ''}</button>`,
+        )
+        .join(''),
   );
 }
 document.addEventListener('input', (e) => {
   const b = e.target.closest && e.target.closest('.lug');
-  if (b) lugEscribe(b);
+  if (b) lugEscribe(b, /^insertFrom(Paste|Drop)/.test(e.inputType || ''));
+});
+// Al copiar de Google Maps el nombre y la dirección vienen en renglones distintos: se separan con una coma
+document.addEventListener('paste', (e) => {
+  const x = e.target.closest && e.target.closest('.lug input'),
+    tx = x && e.clipboardData ? e.clipboardData.getData('text').trim() : '';
+  if (!/[\r\n]/.test(tx)) return;
+  e.preventDefault();
+  x.setRangeText(tx.replace(/\s*[\r\n]+\s*/g, ', '), x.selectionStart, x.selectionEnd, 'end');
+  x.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+});
+// ¿Queda algo por buscar? Escribieron un lugar y todavía no está marcado
+const lugFalta = (b) => {
+  const tx = lugIn(b).value.trim();
+  return tx.length > 2 && !b.dataset.pos && b.dataset.buscado !== tx && !Lugares.deGoogle(tx);
+};
+// Enter busca el lugar en vez de guardar el formulario a medio hacer
+document.addEventListener('keydown', (e) => {
+  const b = e.key === 'Enter' && !e.isComposing && e.target.closest && e.target.matches('.lug input') && lugCaja(e.target);
+  if (!b || !lugFalta(b)) return;
+  e.preventDefault();
+  const s = b.querySelector('.sug [data-a=lugElegir]');
+  if (s) s.click();
+  else lugYa(b);
+});
+// Si pasan a otro campo sin haber elegido, se busca solo. La espera deja que llegue el toque a una sugerencia o a un botón
+document.addEventListener('change', (e) => {
+  const b = e.target.closest && e.target.closest('.lug');
+  if (!b) return;
+  setTimeout(async () => {
+    const dlg = b.closest('dialog'),
+      libre = () => b.isConnected && (!dlg || dlg.open) && lugFalta(b) && !b.querySelector('.sug [data-a=lugElegir]');
+    if (libre() && (await lugCiudad(b).catch(() => null)) && libre()) lugYa(b);
+  }, 300);
 });
 const A_LUG = {
   lugBuscar(d, el) {
-    const b = lugCaja(el),
-      n = ++lugN,
-      tx = lugIn(b).value.trim(),
-      g = Lugares.deGoogle(tx),
-      vivo = () => n === lugN && b.isConnected;
-    lugSug(b, '');
-    lugMsg(b, 'Buscando…');
-    (async () => {
-      try {
-        const c = await lugCiudad(b),
-          r = await Lugares.buscarMas(g && g.corto ? g.resto : tx, c, lugRadio(b));
-        if (vivo()) lugLista(b, r);
-      } catch {
-        if (vivo()) lugMsg(b, 'No pude buscar ahora. Pueden marcarlo en el mapa o guardar la dirección así como está.');
-      }
-    })();
+    lugYa(lugCaja(el));
     return false;
   },
   lugElegir(d, el) {
@@ -462,4 +589,4 @@ const A_LUG = {
   },
 };
 
-export { A_LUG, Lugares, lugPos, lugarCampo };
+export { A_LUG, Lugares, lugPos, lugYa, lugarCampo };
