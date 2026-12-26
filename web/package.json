@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test --test-reporter=spec supabase/pruebas/esquema.test.mjs pruebas/ubicar.test.mjs",
+    "test": "node --test --test-reporter=spec supabase/pruebas/esquema.test.mjs pruebas/ubicar.test.mjs pruebas/salas.test.mjs",
     "tipos": "tsc --noEmit",
     "formato": "prettier --write app components lib proxy.ts next.config.ts public/sw.js supabase/pruebas"
   },

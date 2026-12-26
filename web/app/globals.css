@@ -1258,6 +1258,23 @@ th.n {
   padding: 6px 0;
   cursor: pointer;
 }
+.salas > div {
+  margin-top: 6px;
+}
+.salas ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.salas li {
+  margin: 4px 0;
+}
+.salas summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.salas details .small > div {
+  margin-top: 4px;
+}
 .aviso {
   border-left: 4px solid var(--sun);
 }

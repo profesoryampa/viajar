@@ -20,6 +20,7 @@ import { Pasaje } from './pasaje';
 import { syncRuta, tabRuta } from './recorrido';
 import { resHtml } from './reservas';
 import { olvidarRevision, tabRevisor } from './revisor';
+import { salaHtml, tabSalas } from './salasver';
 import { abajoHtml, docsHtml, itemResumen, loadHoy, paisDe, sinT, situacion, tabMas } from './uso';
 
 /* ============ Vistas ============ */
@@ -105,6 +106,7 @@ function viewTrip(t) {
     offline: tabOffline,
     juntos: tabJuntos,
     fronteras: tabFron,
+    salas: tabSalas,
   };
   const sub = {
       recorrido: 'Recorrido',
@@ -114,6 +116,7 @@ function viewTrip(t) {
       offline: 'Usar sin internet',
       juntos: 'Viajar juntos',
       fronteras: 'Fronteras y formularios',
+      salas: 'Salas VIP',
     }[V.tab],
     ed = ['mas', 'recorrido', 'resumen'].includes(V.tab);
   return `${sub ? '<button class="ghost" data-a="tab" data-id="mas">‹ Más</button>' : ''}<div class="row" style="margin-bottom:12px"><div class="grow"><h1>${sub || h(t.nombre)}</h1>
@@ -253,7 +256,7 @@ function itemCard(t, it) {
   ${pagoHtml(t, it)}${p && p.est && it.opciones.length > 1 ? '<div class="small mute" style="margin-top:4px">Todavía no elegiste: en el presupuesto cuenta la más barata.</div>' : ''}
   <div class="row" style="margin-top:10px"><button data-a="addOpt" data-id="${it.id}">+ ${it.opciones.length ? 'Comparar otra opción' : 'Cargar precio'}</button>${it.estado !== 'pagado' ? `<button data-a="yaPago" data-id="${it.id}">💳 Ya está pago</button>` : ''}
     <button class="ghost right" data-a="editItem" data-id="${it.id}">Editar</button><button class="ghost danger" data-a="delItem" data-id="${it.id}">Borrar</button></div>
-  <div class="links" style="margin-top:8px"><span class="mute small">Buscar precios: </span>${searchLinks(t, it)}</div>${it.clase === 'tramo' && !URBANO.includes(it.tipo) ? (it.tipo === 'avion' ? `<div class="tras" data-eq="${it.id}"></div>` : '') + fronHtml(t, it) + chkHtml(t, it) + `<div class="tras" data-tras="${it.id}"></div>` : ''}${it.clase === 'actividad' ? '' : docsHtml(it)}</div></div>`;
+  <div class="links" style="margin-top:8px"><span class="mute small">Buscar precios: </span>${searchLinks(t, it)}</div>${it.clase === 'tramo' && !URBANO.includes(it.tipo) ? (it.tipo === 'avion' ? `<div class="tras" data-eq="${it.id}"></div>` : '') + fronHtml(t, it) + chkHtml(t, it) + salaHtml(it) + `<div class="tras" data-tras="${it.id}"></div>` : ''}${it.clase === 'actividad' ? '' : docsHtml(it)}</div></div>`;
 }
 
 export { itemCard, itemTitle, render };
