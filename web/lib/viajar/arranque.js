@@ -10,6 +10,7 @@ import { A_FRON } from './fronteras';
 import { A_HOSP } from './hospedaje';
 import { A_INICIO } from './inicio';
 import { A_JUNTOS } from './juntos';
+import { A_LLEGAR } from './llegar';
 import { A_LUG } from './lugares';
 import { A_OFF } from './offline';
 import { A_PAGOS } from './pagos';
@@ -38,6 +39,7 @@ Object.assign(A, {
   ...A_ESC,
   ...A_PAGOS,
   ...A_SUBTE,
+  ...A_LLEGAR,
   ...A_LUG,
   ...A_RES,
   ...A_SEP,

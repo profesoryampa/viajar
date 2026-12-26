@@ -9,7 +9,7 @@ import { paradaId } from './dias';
 import { avisar, confirmar } from './dialogos';
 import { Docs } from './docs';
 import { eqForm } from './equipaje';
-import { $, ESTADOS, S, V, enc, ponerV, save, trip, uid, uidViaje } from './estado';
+import { $, ESTADOS, S, V, ponerV, save, trip, uid, uidViaje } from './estado';
 import { addDays, hoy, iso } from './fechas';
 import { escFila, openForm, tripForm } from './formularios';
 import { Nube } from './nube';
@@ -186,20 +186,6 @@ const A_BASE = {
       (t.ciudades = t.ciudades || []).push(o.c);
       V.city = o.c;
     });
-    return false;
-  },
-  ruta(d) {
-    const o = $('#rDesde').value.trim(),
-      a = $('#rHasta').value.trim();
-    if (!o || !a) {
-      avisar('Falta completar el recorrido', { texto: 'Escribí desde dónde salís y hasta dónde vas.', tipo: 'info' });
-      return false;
-    }
-    window.open(
-      `https://www.google.com/maps/dir/?api=1&origin=${enc(o + ', ' + V.city)}&destination=${enc(a + ', ' + V.city)}&travelmode=${d.id}`,
-      '_blank',
-      'noopener',
-    );
     return false;
   },
   swap() {

@@ -1480,6 +1480,19 @@ th.n {
   border-radius: 50%;
   box-shadow: 0 1px 4px #0006;
 }
+.pin.ab {
+  background: #2563eb;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+#rOut > div,
+#rOut > a {
+  margin-top: 8px;
+}
+#rOut > a {
+  display: inline-block;
+}
 .scan {
   border: 1.5px dashed var(--acc);
   border-radius: 12px;

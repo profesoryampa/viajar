@@ -151,6 +151,13 @@ const Traslados = (() => {
     const p = mon === 'ARS' || mon === 'CLP' ? 500 : mon === 'USD' ? 1 : 1;
     return Math.max(p, Math.round(x / p) * p);
   };
+  // Minutos con tránsito y precio orientativo de un Uber, a partir de la ruta sin tránsito
+  function enAuto(nombre, pais, r) {
+    const min = Math.max(3, Math.round(r.min * (GRANDES.includes(Pasaje.canon(nombre)) ? 1.7 : 1.35))),
+      [mon, b, k, m] = TARIFA[pais] || OTRA,
+      p = b + k * r.km + m * min;
+    return { min, mon, costo: redondo(p, mon), cmin: redondo(p * 0.75, mon), cmax: redondo(p * 1.35, mon) };
+  }
   const restar = (f, h, min) => {
     const d = new Date(f + 'T' + h + ':00');
     d.setMinutes(d.getMinutes() - min);
@@ -194,9 +201,7 @@ const Traslados = (() => {
     if (!desde) desde = { txt: `Zona céntrica de ${it.origen}`, lat: c.lat, lon: c.lon, conf: false };
     const r = await camino(desde, est);
     if (!r || r.km > 120) return null;
-    const min = Math.max(3, Math.round(r.min * (GRANDES.includes(Pasaje.canon(it.origen)) ? 1.7 : 1.35))),
-      [mon, b, k, m] = TARIFA[c.p] || OTRA,
-      p = b + k * r.km + m * min;
+    const { min, mon, costo, cmin, cmax } = enAuto(it.origen, c.p, r);
     const antic = (ANT[it.tipo] || [30, 60])[inter ? 1 : 0],
       sal = it.fecha && it.hora ? restar(it.fecha, it.hora, antic + min) : null;
     return {
@@ -209,9 +214,9 @@ const Traslados = (() => {
       antic,
       salir: sal,
       mon,
-      costo: redondo(p, mon),
-      cmin: redondo(p * 0.75, mon),
-      cmax: redondo(p * 1.35, mon),
+      costo,
+      cmin,
+      cmax,
       pegado: r.km < 0.6,
     };
   }
@@ -264,7 +269,7 @@ const Traslados = (() => {
       dias: Math.round((new Date(abre).setHours(12, 0, 0, 0) - new Date(ahora).setHours(12, 0, 0, 0)) / 864e5),
     };
   }
-  return { calcular, alHospedaje, checkin, internacional, lugar, donde, pedir, EST, ANT };
+  return { calcular, alHospedaje, checkin, internacional, lugar, donde, estacion, enAuto, pedir, EST, ANT };
 })();
 
 export { Traslados };

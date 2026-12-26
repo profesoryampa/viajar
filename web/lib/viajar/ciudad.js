@@ -11,6 +11,7 @@ import { fDate, fLong, fmt, hoy } from './fechas';
 import { enHoras } from './formularios';
 import { fronDe, fronFaltan, fronFechas } from './fronteras';
 import { loadHosp } from './hospedaje';
+import { llegarHtml, pintar } from './llegar';
 import { PIN } from './marcador';
 import { capasCiudad } from './offline';
 import { formaTx, formasHtml } from './pagos';
@@ -241,10 +242,7 @@ function tabCiudades(t) {
     <textarea rows="3" data-c="nota" placeholder="Mis notas: precio del boleto, dónde cargar la tarjeta, cuánto salió el Uber del aeropuerto…">${h(nota)}</textarea>
     <div class="links" style="margin-top:8px"><a href="https://moovitapp.com/" target="_blank" rel="noopener">Moovit ↗</a><a href="https://www.google.com/search?q=${enc('cómo pagar transporte público en ' + c)}" target="_blank" rel="noopener">Buscar cómo se paga ↗</a><a href="https://m.uber.com/" target="_blank" rel="noopener">Uber ↗</a><a href="https://cabify.com/" target="_blank" rel="noopener">Cabify ↗</a></div></div>
   </div>
-  ${subteCiudad(t, c)}<div class="card"><h3>Cómo llegar</h3>
-    <div class="f2"><input id="rDesde" placeholder="Desde (ej. aeropuerto, terminal, hostel)"><input id="rHasta" placeholder="Hasta (ej. centro, museo)"></div>
-    <div class="row" style="margin-top:8px"><button class="primary" data-a="ruta" data-id="transit">🚇 En transporte público</button><button data-a="ruta" data-id="walking">🚶 A pie</button><button data-a="ruta" data-id="driving">🚕 En auto / Uber</button></div>
-    <div id="map"></div><button style="margin-top:8px" data-a="dondeEstoy">📍 ¿Dónde estoy?</button><div class="small mute" style="margin-top:6px">El mapa muestra líneas de subte, tren y bus. Las rutas se abren en Google Maps.</div></div>`
+  ${subteCiudad(t, c)}${llegarHtml(t, c)}`
   );
 }
 let map = null;
@@ -280,6 +278,7 @@ async function loadCity(t) {
     L.control.layers({ 'Transporte público': tp, Calles: osm }).addTo(map);
     L.marker([g.lat, g.lon], { icon: PIN }).addTo(map).bindPopup(g.nombre);
     capasCiudad(t, c, g, map).catch(() => {});
+    pintar();
   }
   try {
     const w = await weather(g);

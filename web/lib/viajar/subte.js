@@ -398,4 +398,4 @@ const A_SUBTE = {
   },
 };
 
-export { A_SUBTE, subteCiudad, subteDe, subteTras };
+export { A_SUBTE, Subte, avisoSubte, pasosSubte, subteCiudad, subteDe, subteTras };
