@@ -106,7 +106,8 @@ let turno = 0;
 // Al elegir un lugar en el buscador se completan el nombre, la dirección y el tipo, sin pisar lo que escribieron
 function autocompletar(f, x) {
   const el = f.elements,
-    tocado = new Set(x ? ['nombre', 'clase'] : []),
+    // sin ubicar, la dirección la escribieron a mano: se busca con ella, no se la cambia
+    tocado = new Set(x ? ['nombre', 'clase', ...(x.direccion && !x.pos ? ['direccion'] : [])] : []),
     poner = (k, v) => {
       if (!v || tocado.has(k)) return;
       el[k].value = v;
@@ -146,7 +147,7 @@ function autocompletar(f, x) {
     const b = f.querySelector('.lug'),
       tx = el.direccion.value.trim();
     if (tx.length < 5 || b.dataset.pos || (el.busca.value.trim() && el.busca.value.trim() !== b.dataset.buscado)) return;
-    el.busca.value = tx;
+    el.busca.value = [el.nombre.value.trim(), tx].filter(Boolean).join(', ');
     lugYa(b);
   });
   f.addEventListener('lugarsin', (e) => {
@@ -169,6 +170,7 @@ function autocompletar(f, x) {
     avisoDir('Buscando la dirección…');
     const { dir, cercana } = await Lugares.detalle(p).catch(() => ({}));
     if (n !== turno || !f.isConnected) return;
+    if (cercana && x && x.pos && x.direccion && kmEntre(x.pos, p) < 0.5) return avisoDir(''); // es el mismo: ya tiene una mejor
     poner('direccion', dir || p.dir);
     if (!cercana) return revisarDir();
     avisoDir(`El enlace no trae la calle. La más cercana al punto es ${cercana}. Si es otra, cópienla de Google Maps. `);
@@ -187,8 +189,10 @@ function autocompletar(f, x) {
 async function ubicarSolo(viaje, id) {
   const buscarlo = () => ((S.trips.find((t) => t.id === viaje) || {}).lugares || []).find((y) => y.id === id), // pudo cambiar mientras tanto
     x = buscarlo(),
-    g = await geocode(Pasaje.canon(x.c)).catch(() => null);
-  for (const tx of g ? [x.direccion, x.nombre].filter(Boolean) : []) {
+    g = await geocode(Pasaje.canon(x.c)).catch(() => null),
+    // primero las dos cosas juntas: con el nombre solo aparecen los de otras localidades
+    textos = new Set([[x.nombre, x.direccion].filter(Boolean).join(', '), x.direccion, x.nombre].filter(Boolean));
+  for (const tx of g ? textos : []) {
     const [p] = await Lugares.buscarMas(tx, g, RADIO).catch(() => []);
     if (!p || !p.seguro || p.aprox) continue;
     const dir = x.direccion || (await Lugares.direccion(p).catch(() => '')) || p.dir,

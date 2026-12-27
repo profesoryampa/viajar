@@ -225,8 +225,10 @@ const Lugares = (() => {
       const propia = g['addr:street'] || '',
         numero = g['addr:housenumber'] || '',
         abierto = p.clase === 'verde';
+      // un lugar grande puede tocar dos municipios: el del enlace es el de su punto
+      if (p.enlace && p.osm && !propia) a = (await ver(`reverse?${q}zoom=18&lat=${p.lat}&lon=${p.lon}`)).address || a;
       let calle = propia || (abierto ? '' : via(a));
-      if (!calle && !abierto && p.osm) {
+      if (!calle && !abierto && p.osm && !p.enlace) {
         const b = (await ver(`reverse?${q}zoom=18&lat=${p.lat}&lon=${p.lon}`)).address || {};
         calle = via(b);
         if (!a.city && !a.town) a = b;
@@ -483,14 +485,17 @@ async function lugYa(b, tx = lugIn(b).value.trim(), g = null) {
     const [p, ...otros] = await Lugares.buscarMas(tx, c, lugRadio(b));
     if (!vivo()) return;
     if (p && p.seguro) {
-      const que = g ? tx : [p.t, p.sub].filter(Boolean).join(', ');
+      // si escribieron la calle y el mapa tiene otra, vale la que escribieron
+      const calle = d.calle && !parecido(p, { calle: d.calle, numero: d.numero }),
+        z = g || (calle ? { dir: conTexto({}, tx).dir } : null),
+        que = z ? tx : [p.t, p.sub].filter(Boolean).join(', ');
       lugPoner(
         b,
         {
           ...p,
-          ...(d.numero || g ? { txt: tx } : {}),
-          ...(g && g.nombre ? { nom: g.nombre } : {}),
-          ...(g && g.dir ? { dir: g.dir, calle: true } : {}),
+          ...(d.numero || z ? { txt: tx } : {}),
+          ...(z && z.nombre ? { nom: z.nombre } : {}),
+          ...(z && z.dir ? { dir: z.dir, calle: true } : {}),
         },
         p.aprox
           ? `✓ Marqué la calle (${que}), pero la altura no figura en el mapa: corran el punto hasta el lugar.`
