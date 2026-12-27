@@ -19,6 +19,7 @@ import { A_SEP } from './pasajeros';
 import { A_RES, C_RES } from './reservas';
 import { A_PDF } from './resumenpdf';
 import { A_REV } from './revisor';
+import { A_CEL } from './roamingver';
 import { A_SUBTE } from './subte';
 import { A_USO, C_USO } from './uso';
 import { A_VIS } from './visitas';
@@ -49,6 +50,7 @@ Object.assign(A, {
   ...A_SEP,
   ...A_HOSP,
   ...A_FRON,
+  ...A_CEL,
   ...A_PDF,
   ...A_COPIA,
   ...A_OFF,

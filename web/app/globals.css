@@ -1316,6 +1316,9 @@ th.n {
 .salas > div {
   margin-top: 6px;
 }
+.salas .badge {
+  white-space: nowrap;
+}
 .salas ul {
   margin: 6px 0;
   padding-left: 20px;

@@ -87,6 +87,11 @@ const A_BASE = {
       delete i.cobro;
     });
     delete n.prep;
+    // la empresa de cada persona sirve para el próximo viaje; lo resuelto y los packs, no
+    Object.values(n.cel || {}).forEach((c) => {
+      delete c.ok;
+      delete c.pk;
+    });
     (n.lugares || []).forEach((x) => delete x.hecho);
     S.trips.push(n);
   },

@@ -20,6 +20,7 @@ import { Pasaje } from './pasaje';
 import { syncRuta, tabRuta } from './recorrido';
 import { resHtml } from './reservas';
 import { olvidarRevision, tabRevisor } from './revisor';
+import { avisosCel, tabRoaming } from './roamingver';
 import { salaHtml, tabSalas } from './salasver';
 import { btnIr } from './visitas';
 import { abajoHtml, docsHtml, itemResumen, loadHoy, paisDe, sinT, situacion, tabMas } from './uso';
@@ -79,6 +80,7 @@ function viewHome() {
     avisoCopia() +
     avisosFron(S.trips) +
     avisosChk(S.trips) +
+    avisosCel(S.trips) +
     `<div class="row"><div class="grow"><h1>Mis viajes</h1><div class="mute">Armá cada viaje tramo por tramo y compará precios.</div></div>
     <button class="primary" data-a="newTrip">+ Nuevo viaje</button></div>
   <div style="height:14px"></div>
@@ -108,6 +110,7 @@ function viewTrip(t) {
     juntos: tabJuntos,
     fronteras: tabFron,
     salas: tabSalas,
+    roaming: tabRoaming,
   };
   const sub = {
       recorrido: 'Recorrido',
@@ -118,12 +121,13 @@ function viewTrip(t) {
       juntos: 'Viajar juntos',
       fronteras: 'Fronteras y formularios',
       salas: 'Salas VIP',
+      roaming: 'Celular y roaming',
     }[V.tab],
     ed = ['mas', 'recorrido', 'resumen'].includes(V.tab);
   return `${sub ? '<button class="ghost" data-a="tab" data-id="mas">‹ Más</button>' : ''}<div class="row" style="margin-bottom:12px"><div class="grow"><h1>${sub || h(t.nombre)}</h1>
     <div class="mute small">${sub ? h(t.nombre) + ' · ' : ''}${t.desde ? fDate(t.desde) + ' → ' + fDate(t.hasta, { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + (nDias(t.desde, t.hasta) + 1) + ' días' : 'Sin fechas'}${t.viajeros.length ? ' · ' + h(t.viajeros.join(', ')) : ''}</div></div>
     ${ed ? '<button data-a="editTrip">Editar viaje</button>' : ''}</div>
-  ${['hoy', 'itinerario'].includes(V.tab) ? avisosFron([t]) + avisosChk([t]) : ''}${tabs[V.tab](t)}`;
+  ${['hoy', 'itinerario'].includes(V.tab) ? avisosFron([t]) + avisosChk([t]) + avisosCel([t]) : ''}${tabs[V.tab](t)}`;
 }
 function tabResumen(t) {
   const T = totals(t),

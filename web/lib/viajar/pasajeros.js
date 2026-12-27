@@ -158,6 +158,7 @@ function renombrarViajeros(t, antes, ahora) {
   });
   if (!Object.keys(m).length) return;
   const n = (v) => m[v] || v;
+  if (t.cel) t.cel = Object.fromEntries(Object.entries(t.cel).map(([v, c]) => [n(v), c]));
   for (const it of t.items) {
     if (it.sep)
       it.sep.forEach((s) => {

@@ -19,6 +19,7 @@ import { formaTx, formasHtml } from './pagos';
 import { Pasaje } from './pasaje';
 import { escala } from './recorrido';
 import { aReal, icsZ } from './revisor';
+import { celEventos } from './roamingver';
 import { subteCiudad } from './subte';
 import { ficha } from './transporte';
 import { Traslados } from './traslados';
@@ -117,6 +118,10 @@ async function recordatorios(t) {
       'END:VALARM',
       'END:VEVENT',
     );
+  for (const e of celEventos(t)) {
+    const ini = aReal(new Date(e.ini), e.ciudad);
+    if (ini > new Date()) add(e.id, ini, e.tit, e.det, 0);
+  }
   for (const it of sorted(t.items)) {
     if (it.clase !== 'tramo' || URBANO.includes(it.tipo) || !it.fecha || it.fecha < hoy()) continue;
     const fr = fronFechas(it);

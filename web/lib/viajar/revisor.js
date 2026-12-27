@@ -9,6 +9,7 @@ import { enHoras, tripForm } from './formularios';
 import { geoDe } from './inicio';
 import { calcRuta, cargado, nochesForm, syncRuta } from './recorrido';
 import { A } from './registro';
+import { celRevisar } from './roamingver';
 import { Traslados } from './traslados';
 import { cuandoLlega, cuandoSale, globo, paisDe, viajes } from './uso';
 import { itemTitle } from './vistas';
@@ -410,6 +411,7 @@ function revisar(t) {
             : ''),
     });
   }
+  celRevisar(t).forEach((x) => add('ama', '', '', x.tx, { cel: true, por: x.por }));
   const f = hoy(),
     sh = vs.filter((x) => !x.hora && x.estado !== 'pagado' && x.fecha >= f);
   // lo que ya pasó no se avisa
@@ -464,6 +466,10 @@ const A_REV = {
     if (x.fechas) {
       tripForm(t);
       return false;
+    }
+    if (x.cel) {
+      V.tab = 'roaming';
+      return;
     }
     if (x.hosp) {
       const p = x.p;
