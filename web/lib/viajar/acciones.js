@@ -299,7 +299,13 @@ const A_BASE = {
     openForm(
       '¿De dónde salen?',
       [
-        { k: 'partida', type: 'lugar', ciudad: it.origen, l: `Dirección o lugar en ${it.origen}`, ph: 'Escriban o peguen de Google Maps' },
+        {
+          k: 'partida',
+          type: 'lugar',
+          ciudad: it.origen,
+          l: `Dirección o lugar en ${it.origen}`,
+          ph: 'Escriban, o peguen el enlace de Google Maps',
+        },
         {
           k: 'lugarSale',
           l: it.tipo === 'avion' ? 'Aeropuerto (si no es el habitual)' : 'Terminal o estación (si no es la habitual)',

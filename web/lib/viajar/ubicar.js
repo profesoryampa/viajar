@@ -84,9 +84,10 @@ function mejorEstacion(lugares, tipo, ciudad, centro) {
 
 /* ---- Lugares para visitar ---- */
 // La dirección como se la da a un taxista: calle y número, barrio o comuna si se llama distinto, y ciudad
-const direccionDe = ({ calle, numero, comuna, ciudad }) =>
-  [[calle, calle && numero].filter(Boolean).join(' '), comuna, ciudad]
+const direccionDe = ({ calle, numero, comuna, ciudad, provincia }) =>
+  [[calle, calle && numero].filter(Boolean).join(' '), comuna, ciudad, provincia]
     .filter(Boolean)
+    .map((x) => x.replace(/^(departamento|distrito|partido) (de )?(?=\S)/i, '')) // «Departamento Guaymallén»
     .filter((x, i, a) => a.findIndex((y) => llano(y) === llano(x)) === i)
     .join(', ');
 // Qué clase de lugar es, según cómo figura en OpenStreetMap
@@ -109,6 +110,7 @@ const PAIS = /^(argentina|chile|peru|bolivia|uruguay|paraguay|brasil|brazil)$/,
   VIA =
     /^(av|avda|avenida|calle|pasaje|pje|psje|jr|jiron|paseo|camino|ruta|autopista|malecon|bulevar|boulevard|diagonal|alameda|carretera|costanera)\b/,
   ALTURA = /^(.*[^\d\s])\s+(\d{1,5})\s?[a-z]?$/i,
+  SIN_ALTURA = /^(.*\S)\s+s\/n[°º]?$/i, // «Juan B. Alberdi s/n»
   PLUS = /^[23456789cfghjmpqrvwx]{4,8}\+[23456789cfghjmpqrvwx]{2,3}\s*/i;
 function partirDireccion(tx) {
   const l = [];
@@ -132,9 +134,9 @@ function partirDireccion(tx) {
     }
     if (l.some((x) => llano(x) === llano(p))) continue;
     l.push(p);
-    if (k < 0 && ALTURA.test(p)) k = l.length - 1;
+    if (k < 0 && (ALTURA.test(p) || SIN_ALTURA.test(p))) k = l.length - 1;
   }
-  const [, calle = '', numero = ''] = (k >= 0 && l[k].match(ALTURA)) || [];
+  const [, calle = '', numero = ''] = (k >= 0 && (l[k].match(ALTURA) || l[k].match(SIN_ALTURA))) || [];
   return { limpia: l.join(', '), nombre: k ? l[0] || '' : '', calle, numero, zona: l[Math.max(k, 0) + 1] || '' };
 }
 // Lo que conviene preguntarle al buscador, de lo más exacto a lo más amplio
@@ -142,7 +144,7 @@ function busquedas({ limpia, nombre, calle, numero, zona }) {
   const con = (x) => [x, zona].filter(Boolean).join(', '),
     l = nombre ? [con(nombre), nombre] : [];
   if (numero) l.push(con(`${calle} ${numero}`), ...(VIA.test(llano(calle)) ? [] : [con(`Avenida ${calle} ${numero}`)]), con(calle));
-  else l.push(limpia);
+  else l.push(calle ? con(calle) : limpia);
   const b = nombre.replace(/^(barrio|b[°ºo]\.?)\s+/i, ''); // muchos barrios figuran como «B°»
   if (b !== nombre) l.push(b);
   return l.filter((x, i) => x && l.indexOf(x) === i);

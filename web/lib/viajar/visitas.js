@@ -5,6 +5,7 @@ import { cityList } from './calculos';
 import { geocode } from './clima';
 import { misma } from './conexiones';
 import { confirmar } from './dialogos';
+import { deGoogle } from './enlace';
 import { $, S, V, enc, h, save, trip, uid } from './estado';
 import { addDays, fDate, fLong, hoy } from './fechas';
 import { openForm } from './formularios';
@@ -118,7 +119,7 @@ function autocompletar(f, x) {
     revisarDir = () => {
       const x = el.direccion.value;
       avisoDir(
-        !x || /\d/.test(x.split(',')[0])
+        !x || /\d|s\/n/i.test(x.split(',')[0])
           ? ''
           : el.clase.value === 'verde'
             ? 'No tiene calle y número: la app usa su ubicación en el mapa.'
@@ -127,6 +128,14 @@ function autocompletar(f, x) {
     };
   f.addEventListener('input', (e) => {
     if (!e.target.name || e.target.name === 'busca') return;
+    if (e.target.name !== 'nota' && (deGoogle(e.target.value) || {}).enlace) {
+      // pegaron el enlace en otro campo: va al buscador, que lo abre
+      el.busca.value = e.target.value;
+      e.target.value = '';
+      tocado.delete(e.target.name);
+      el.busca.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+      return;
+    }
     e.target.classList.remove('auto');
     if (e.target.value.trim()) tocado.add(e.target.name);
     else tocado.delete(e.target.name);
@@ -141,6 +150,7 @@ function autocompletar(f, x) {
     lugYa(b);
   });
   f.addEventListener('lugarsin', (e) => {
+    poner('nombre', e.detail.nom);
     poner('direccion', e.detail.dir);
     avisoDir('');
   });
@@ -157,10 +167,20 @@ function autocompletar(f, x) {
     }
     if (tocado.has('direccion')) return;
     avisoDir('Buscando la dirección…');
-    const d = await Lugares.direccion(p).catch(() => '');
+    const { dir, cercana } = await Lugares.detalle(p).catch(() => ({}));
     if (n !== turno || !f.isConnected) return;
-    poner('direccion', d || p.dir);
-    revisarDir();
+    poner('direccion', dir || p.dir);
+    if (!cercana) return revisarDir();
+    avisoDir(`El enlace no trae la calle. La más cercana al punto es ${cercana}. Si es otra, cópienla de Google Maps. `);
+    const s = document.createElement('button');
+    s.type = 'button';
+    s.textContent = `Agregar ${cercana}`;
+    s.onclick = () => {
+      el.direccion.value = [cercana, el.direccion.value].filter(Boolean).join(', ');
+      avisoDir('');
+      el.direccion.focus();
+    };
+    f.querySelector('#visDir').append(s);
   });
 }
 // Lo guardaron sin marcarlo en el mapa: se busca igual, y si aparece sin dudas queda ubicado
@@ -193,8 +213,10 @@ function lugarForm(t, c, x) {
         type: 'lugar',
         ciudad: c,
         radio: RADIO,
-        l: x ? 'Buscar otra vez, si está mal ubicado' : 'Escriban el nombre o peguen la dirección de Google Maps',
-        ph: 'Ej. Museo Larco, o San Ignacio 500, Quilicura',
+        l: x
+          ? 'Si está mal ubicado, búsquenlo otra vez o peguen su enlace de Google Maps'
+          : 'Escriban el nombre, o peguen el enlace o la dirección de Google Maps',
+        ph: 'Ej. Museo Larco, o https://maps.app.goo.gl/…',
       },
       { k: 'nombre', l: 'Nombre exacto', req: 1, ph: 'Ej. Museo Larco' },
       { k: 'direccion', l: 'Dirección exacta', ph: 'Se completa sola al elegir el lugar' },

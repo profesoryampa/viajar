@@ -2,9 +2,11 @@
    ubicación actual o lo copiado de Google Maps. Usa Photon (datos de OpenStreetMap), gratuito y sin clave. */
 import * as L from 'leaflet';
 import { geocode } from './clima';
+import { conTexto, deGoogle } from './enlace';
 import { enc, h } from './estado';
 import { conPantalla } from './mapagrande';
 import { PIN } from './marcador';
+import { pedir as pedirApi } from './nube';
 import { Pasaje } from './pasaje';
 import { norm } from './transporte';
 import { Traslados } from './traslados';
@@ -14,42 +16,6 @@ const Lugares = (() => {
   const RADIO = 0.45,
     API = 'https://photon.komoot.io/';
   const cerca = (p, c, r = RADIO) => Math.abs(p.lat - c.lat) <= r && Math.abs(p.lon - c.lon) <= r;
-  const valido = (a, b) => (Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: +(+a).toFixed(6), lon: +(+b).toFixed(6) } : null);
-  // Enlace o coordenadas de Google Maps → {lat,lon,nombre} | {corto,resto} | null
-  function deGoogle(tx) {
-    let s = tx.trim();
-    try {
-      s = decodeURIComponent(s.replace(/\+/g, ' '));
-    } catch {}
-    const n = '(-?\\d{1,3}\\.\\d+)',
-      url = /https?:\/\/\S*(google\.[a-z.]+\/maps|maps\.google\.|goo\.gl|share\.google)/i.test(s);
-    if (url) {
-      const m =
-        s.match(new RegExp(`!3d${n}!4d${n}`)) ||
-        s.match(new RegExp(`[?&](?:q|query|ll|destination|daddr)=(?:loc:)?${n}, ?${n}`)) ||
-        s.match(new RegExp(`@${n},${n}`));
-      if (m) {
-        const p = valido(m[1], m[2]),
-          x = s.match(/\/place\/([^/@]+)/);
-        return p && { ...p, nombre: x && !/^[-\d.,°'" NSEOW]+$/.test(x[1]) ? x[1].trim() : '' };
-      }
-      return {
-        corto: true,
-        resto: tx
-          .replace(/https?:\/\/\S+/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim(),
-      };
-    }
-    const m = s.match(new RegExp(`^\\(?${n}\\s*[,; ]\\s*${n}\\)?$`));
-    if (m) return valido(m[1], m[2]);
-    const g = s.match(/^(\d+)°(\d+)['′]([\d.]+)["″]\s*([NS])[ ,]+(\d+)°(\d+)['′]([\d.]+)["″]\s*([EWO])$/i);
-    if (g) {
-      const v = (a, b, c, z) => (+a + b / 60 + c / 3600) * (/[SWO]/i.test(z) ? -1 : 1);
-      return valido(v(g[1], g[2], g[3], g[4]), v(g[5], g[6], g[7], g[8]));
-    }
-    return null;
-  }
   let caido = 0; // si no responde, por diez minutos se ofrece directamente el otro buscador
   const traer = async (u, signal) => {
     if (Date.now() - caido < 6e5) throw new Error('caido');
@@ -149,7 +115,6 @@ const Lugares = (() => {
   }
   return {
     cerca,
-    deGoogle,
     async buscar(tx, c, signal, r = RADIO) {
       const pedir = (q) =>
         traer(
@@ -225,16 +190,33 @@ const Lugares = (() => {
       }
       return l ? l.txt : '';
     },
+    // El mismo lugar en OpenStreetMap, para saber qué es y su dirección: se llama igual y está al lado del punto
+    async cercano(p, nombre) {
+      const r = 0.006,
+        rs = await Traslados.pedir(
+          `${NOM}search?format=json&addressdetails=1&limit=5&bounded=1&viewbox=${p.lon - r},${p.lat + r},${p.lon + r},${p.lat - r}&q=${encodeURIComponent(nombre)}`,
+          4000,
+        ),
+        igual = (x) => parecido(x, { nombre }) || (/\S\s+\S/.test(x.nom) && parecido({ ...x, nom: nombre }, { nombre: x.nom }));
+      return (
+        rs
+          .map((y) => deNom(y))
+          .filter((x) => x && x.nom && kmEntre(x, p) < 0.5 && igual(x))
+          .sort((a, b) => kmEntre(a, p) - kmEntre(b, p))[0] || null
+      );
+    },
     // La dirección que el lugar tiene cargada en OpenStreetMap. Nominatim la reemplaza por la calle más cercana, que en un
-    // shopping puede ser un pasillo: esa solo se usa si no hay otra, sin número y nunca para un cerro o una playa
-    async direccion(p) {
+    // shopping puede ser un pasillo: esa solo se usa si no hay otra, sin número y nunca para un cerro o una playa.
+    // Si vino de un enlace de Google, la calle más cercana va aparte en `cercana`, para preguntar antes de ponerla.
+    async detalle(p) {
       const q = 'format=json&addressdetails=1&accept-language=es&',
         ver = async (u) => [await Traslados.pedir(NOM + u)].flat()[0] || {},
         r = await ver(p.osm ? `lookup?${q}osm_ids=${p.osm}` : `reverse?${q}zoom=18&lat=${p.lat}&lon=${p.lon}`),
-        via = (x) => x.road || x.pedestrian || x.footway || '';
+        via = (x) => x.road || x.pedestrian || x.footway || '',
+        esEse = !!p.osm || !p.enlace; // si no, lo que hay en ese punto es un vecino
       let a = r.address || {},
         g = {};
-      if (r.osm_id) {
+      if (r.osm_id && esEse) {
         const x = await fetch(`https://api.openstreetmap.org/api/0.6/${r.osm_type}/${r.osm_id}.json`, { signal: AbortSignal.timeout(6000) })
           .then((y) => (y.ok ? y.json() : {}))
           .catch(() => ({}));
@@ -249,12 +231,20 @@ const Lugares = (() => {
         calle = via(b);
         if (!a.city && !a.town) a = b;
       }
-      return direccionDe({
-        calle,
-        numero,
-        comuna: a.city_district || a.suburb || a.neighbourhood,
-        ciudad: a.city || a.town || a.village || a.county,
-      });
+      const cercana = p.enlace && !propia ? calle : '';
+      return {
+        cercana,
+        dir: direccionDe({
+          calle: cercana ? '' : calle,
+          numero,
+          comuna: a.city_district || a.suburb || a.neighbourhood,
+          ciudad: a.city || a.town || a.village || a.county,
+          provincia: p.enlace && a.country_code === 'ar' ? a.state : '',
+        }),
+      };
+    },
+    async direccion(p) {
+      return (await this.detalle(p)).dir;
     },
   };
 })();
@@ -269,7 +259,7 @@ function lugarCampo(f, v, pos) {
     <input id="lug-${f.k}" name="${f.k}" value="${h(v)}" autocomplete="off" placeholder="${h(f.ph || '')}">
     <div class="sug" hidden></div><div class="small lugMsg" role="status">${pos ? '✓ Ubicación confirmada' : ''}</div>
     <div class="row"><button type="button" data-a="lugMapa">🗺️ Marcar en el mapa</button><button type="button" data-a="lugAca">📍 Estoy acá</button><button type="button" data-a="lugGoogle">Buscar en Google Maps ↗</button></div>
-    <div class="lugAyuda small mute" hidden>En Google Maps copien la dirección y péguenla acá arriba: se marca sola en el mapa. Si no aparece, mantengan apretado el lugar (en la compu, clic derecho) y copien los números, como −24.7892, −65.4103. También sirve el enlace largo de la barra del navegador.</div>
+    <div class="lugAyuda small mute" hidden>En Google Maps toquen <b>Compartir</b> y después <b>Copiar enlace</b>, y péguenlo acá arriba: se marca solo en el mapa. También sirven la dirección copiada o los números del punto, como −24.7892, −65.4103.</div>
     <div class="lugMap" hidden></div></div>`;
 }
 const lugCaja = (e) => e.closest('.lug'),
@@ -368,21 +358,14 @@ async function lugEscribe(b, pegado) {
     lugMapa.k.remove();
     lugMapa.k = null;
   }
-  const g = Lugares.deGoogle(tx);
-  let q = tx;
-  if (g && !g.corto) {
-    lugPunto(b, g, g.nombre);
+  const g = deGoogle(tx);
+  if (g) {
+    if (!g.enlace) lugPunto(b, g);
+    else if (pegado) lugEnlace(b, g);
+    else lugT = setTimeout(() => lugEnlace(b, g), 600); // algunos teclados pegan como si escribieran
     return;
   }
-  if (g) {
-    q = g.resto;
-    if (!q) {
-      b.querySelector('.lugAyuda').hidden = false;
-      lugMsg(b, 'Ese enlace corto no trae la ubicación. Peguen la dirección o los números del lugar, como se explica abajo.', 1);
-      return;
-    }
-  }
-  q = partirDireccion(q).limpia;
+  const q = partirDireccion(tx).limpia;
   if (q.length < 3) return;
   if (pegado) {
     lugYa(b);
@@ -408,13 +391,82 @@ async function lugEscribe(b, pegado) {
     }
   }, 400);
 }
-// Buscar de una vez lo que escribieron o pegaron, marcarlo en el mapa y mostrar aparte lo parecido
-async function lugYa(b, tx = lugIn(b).value.trim()) {
+// Un enlace de Google Maps: el nombre y el punto los pone el enlace; qué es y su dirección, OpenStreetMap
+async function lugEnlace(b, g) {
   const n = ++lugN,
     vivo = () => n === lugN && b.isConnected,
-    g = Lugares.deGoogle(tx),
-    q = g && g.corto ? g.resto : tx,
-    d = partirDireccion(q);
+    falla = (tx) => {
+      b.querySelector('.lugAyuda').hidden = false;
+      lugMsg(b, tx, 1);
+    };
+  clearTimeout(lugT);
+  if (lugCorte) lugCorte.abort();
+  lugSug(b, '');
+  if (g.corto) {
+    lugMsg(b, 'Abriendo el enlace de Google Maps…');
+    const r = await pedirApi('enlace', { metodo: 'POST', cuerpo: { url: g.url }, limite: 15000 }).catch(() => null);
+    if (!vivo()) return;
+    const x = r && r.ok && r.j && deGoogle(r.j.url);
+    if (!x || x.corto || x.vacio) {
+      if (g.resto) lugYa(b, g.resto);
+      else
+        falla(r ? `${(r.j && r.j.error) || 'No pude abrir ese enlace'}.` : 'Para abrir el enlace hace falta internet. Prueben de nuevo.');
+      return;
+    }
+    g = conTexto(x, g.resto);
+  }
+  if (g.vacio) {
+    falla('Ese enlace no dice qué lugar es. Abran el lugar en Google Maps y copien el enlace desde «Compartir».');
+    return;
+  }
+  const todo = [g.nombre, g.dir].filter(Boolean).join(', ');
+  if (g.lat === undefined) {
+    // compartido desde el celular: dice qué es, pero no trae el punto
+    lugIn(b).value = todo;
+    lugYa(b, todo, g);
+    return;
+  }
+  if (!todo) {
+    lugPunto(b, g);
+    return;
+  }
+  lugMsg(b, 'Marcando el lugar en el mapa…');
+  const c = await lugCiudad(b).catch(() => null);
+  if (!vivo()) return;
+  if (c && !Lugares.cerca(g, c, lugRadio(b))) {
+    lugMsg(
+      b,
+      `Ese enlace es de «${g.nombre || g.dir}», que queda a ${Math.round(kmEntre(c, g))} km de ${b.dataset.ciudad || c.nombre}. Cárguenlo desde la ciudad que corresponde.`,
+      1,
+    );
+    return;
+  }
+  const o = g.nombre ? await Lugares.cercano(g, g.nombre).catch(() => null) : null;
+  if (!vivo()) return;
+  lugPoner(
+    b,
+    {
+      lat: g.lat,
+      lon: g.lon,
+      txt: b.dataset.lug === 'busca' ? g.nombre || g.dir : todo,
+      nom: g.nombre,
+      dir: g.dir,
+      calle: !!g.dir,
+      clase: o ? o.clase : '',
+      osm: o ? o.osm : '',
+      enlace: true,
+    },
+    `✓ Marcado en el mapa: ${g.nombre || g.dir}, en el punto exacto de Google Maps.`,
+  );
+}
+// Buscar de una vez lo que escribieron o pegaron, marcarlo en el mapa y mostrar aparte lo parecido.
+// `g` es lo que dijo un enlace de Google sin el punto: su nombre y su dirección mandan
+async function lugYa(b, tx = lugIn(b).value.trim(), g = null) {
+  const e = !g && deGoogle(tx);
+  if (e && e.enlace) return lugEnlace(b, e);
+  const n = ++lugN,
+    vivo = () => n === lugN && b.isConnected,
+    d = partirDireccion(tx);
   clearTimeout(lugT);
   if (lugCorte) lugCorte.abort();
   b.dataset.buscado = tx;
@@ -428,13 +480,18 @@ async function lugYa(b, tx = lugIn(b).value.trim()) {
       lugMsg(b, 'Primero completen la ciudad.', 1);
       return;
     }
-    const [p, ...otros] = await Lugares.buscarMas(q, c, lugRadio(b));
+    const [p, ...otros] = await Lugares.buscarMas(tx, c, lugRadio(b));
     if (!vivo()) return;
     if (p && p.seguro) {
-      const que = [p.t, p.sub].filter(Boolean).join(', ');
+      const que = g ? tx : [p.t, p.sub].filter(Boolean).join(', ');
       lugPoner(
         b,
-        d.numero ? { ...p, txt: tx } : p,
+        {
+          ...p,
+          ...(d.numero || g ? { txt: tx } : {}),
+          ...(g && g.nombre ? { nom: g.nombre } : {}),
+          ...(g && g.dir ? { dir: g.dir, calle: true } : {}),
+        },
         p.aprox
           ? `✓ Marqué la calle (${que}), pero la altura no figura en el mapa: corran el punto hasta el lugar.`
           : `✓ Marcado en el mapa: ${que}. Si no es justo ahí, corran el punto.`,
@@ -451,11 +508,14 @@ async function lugYa(b, tx = lugIn(b).value.trim()) {
     return;
   }
   // No figura: se guarda lo que escribieron y se abre el mapa en el barrio para que lo marquen
-  if (d.numero)
+  if (d.numero || g)
     b.dispatchEvent(
-      new CustomEvent('lugarsin', { bubbles: true, detail: { dir: [`${d.calle} ${d.numero}`, d.zona].filter(Boolean).join(', ') } }),
+      new CustomEvent('lugarsin', {
+        bubbles: true,
+        detail: g ? { nom: g.nombre, dir: g.dir } : { dir: [`${d.calle} ${d.numero}`, d.zona].filter(Boolean).join(', ') },
+      }),
     );
-  const z = await Lugares.zona(q, c, lugRadio(b)).catch(() => null);
+  const z = await Lugares.zona(tx, c, lugRadio(b)).catch(() => null);
   if (!vivo()) return;
   lugVer(b, z || c, z ? 15 : 13);
   lugMsg(
@@ -498,7 +558,7 @@ document.addEventListener('paste', (e) => {
 // ¿Queda algo por buscar? Escribieron un lugar y todavía no está marcado
 const lugFalta = (b) => {
   const tx = lugIn(b).value.trim();
-  return tx.length > 2 && !b.dataset.pos && b.dataset.buscado !== tx && !Lugares.deGoogle(tx);
+  return tx.length > 2 && !b.dataset.pos && b.dataset.buscado !== tx && !deGoogle(tx);
 };
 // Enter busca el lugar en vez de guardar el formulario a medio hacer
 document.addEventListener('keydown', (e) => {
