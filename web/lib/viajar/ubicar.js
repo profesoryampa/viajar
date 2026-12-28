@@ -92,13 +92,23 @@ const direccionDe = ({ calle, numero, comuna, ciudad, provincia }) =>
     .join(', ');
 // Qué clase de lugar es, según cómo figura en OpenStreetMap
 const CLASE_DE = [
+  [
+    'traslado',
+    /^railway:(station|halt|stop|tram_stop|platform|subway_entrance)|^public_transport:|^aeroway:|^amenity:(bus_station|ferry_terminal|taxi|car_rental)|^highway:bus_stop|^building:(train_station|transportation)|^(landuse|industrial):port/,
+  ],
   ['compras', /^shop:|^landuse:retail|^amenity:marketplace/],
   ['comida', /^amenity:(restaurant|cafe|fast_food|bar|pub|food_court|ice_cream)/],
   ['museo', /^tourism:(museum|gallery)|^historic:|^amenity:(place_of_worship|arts_centre|theatre)|^building:(church|cathedral)/],
   ['verde', /^natural:|^leisure:(park|garden|nature_reserve|beach_resort)|^boundary:/],
   ['paseo', /^tourism:(attraction|viewpoint|theme_park|zoo|aquarium)|^aerialway:|^man_made:|^leisure:|^place:square/],
 ];
-const claseLugar = (k, v) => (CLASE_DE.find((x) => x[1].test(`${k}:${v}`)) || ['otro'])[0];
+// Algunas terminales y puertos figuran como predio industrial, o vienen de un enlace que solo trae el nombre
+const POR_NOMBRE = /^(terminal|terrapuerto|aeropuerto|aeroparque|puerto (de|del|comercial|maritimo)|estacion (?!de servicio))\b/;
+const claseLugar = (k, v, nombre) => {
+  const c = CLASE_DE.find((x) => x[1].test(`${k}:${v}`));
+  if (c) return c[0];
+  return !/^(highway|place)$/.test(k) && POR_NOMBRE.test(llano(nombre || '')) ? 'traslado' : 'otro';
+};
 
 /* ---- Direcciones copiadas de Google Maps ---- */
 // Google escribe «San Ignacio 500, Y 300, Quilicura, Región Metropolitana, Chile». Con el código postal, la región o el local,

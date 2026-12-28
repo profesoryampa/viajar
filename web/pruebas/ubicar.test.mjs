@@ -90,10 +90,24 @@ test('el tipo de lugar sale de cómo figura en el mapa', () => {
     'natural:beach': 'verde',
     'leisure:park': 'verde',
     'tourism:viewpoint': 'paseo',
+    'amenity:bus_station': 'traslado',
+    'railway:station': 'traslado',
+    'building:train_station': 'traslado',
+    'amenity:ferry_terminal': 'traslado',
+    'aeroway:aerodrome': 'traslado',
+    'highway:bus_stop': 'traslado',
+    'highway:residential': 'otro',
     'amenity:bank': 'otro',
   };
   for (const [k, v] of Object.entries(casos)) assert.equal(claseLugar(...k.split(':')), v, k);
   assert.equal(claseLugar(undefined, undefined), 'otro');
+  // por el nombre, solo si el mapa no dice qué es
+  assert.equal(claseLugar('landuse', 'industrial', 'Puerto de Iquique'), 'traslado');
+  assert.equal(claseLugar('', '', 'Terminal De Ómnibus de Mendoza'), 'traslado');
+  assert.equal(claseLugar('', '', 'Estación Baquedano'), 'traslado');
+  assert.equal(claseLugar('amenity', 'fuel', 'Estación de servicio YPF'), 'otro');
+  assert.equal(claseLugar('highway', 'residential', 'Puerto de Palos'), 'otro');
+  assert.equal(claseLugar('amenity', 'restaurant', 'Puerto del Sol'), 'comida');
 });
 
 test('las direcciones copiadas de Google Maps quedan sin lo que el mapa no entiende', () => {

@@ -25,6 +25,7 @@ const CLASES = [
   ['verde', '🌳', 'Parque, playa o cerro'],
   ['compras', '🛍️', 'Compras'],
   ['comida', '🍽️', 'Comida'],
+  ['traslado', '🚉', 'Traslado (bus, tren, puerto, avión)'],
   ['otro', '📍', 'Otro'],
 ];
 const RADIO = 1.5; // en grados: unos 150 km, para que entren las excursiones cercanas

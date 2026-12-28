@@ -101,7 +101,7 @@ const Lugares = (() => {
           ciudad: p.city || p.county,
         }),
         calle: p.osm_key === 'highway' || (!!p.street && !p.revisar), // si es segura, o hay que buscarla con direccion()
-        clase: claseLugar(p.osm_key, p.osm_value),
+        clase: claseLugar(p.osm_key, p.osm_value, p.name),
         via: p.street || (p.osm_key === 'highway' ? p.name : ''),
         num: p.housenumber || '',
         // un shopping, un museo o una plaza: si la dirección es la suya, es lo que buscan, y no un local de adentro
@@ -454,7 +454,7 @@ async function lugEnlace(b, g) {
       nom: g.nombre,
       dir: g.dir,
       calle: !!g.dir,
-      clase: o ? o.clase : '',
+      clase: o ? o.clase : claseLugar('', '', g.nombre).replace('otro', ''),
       osm: o ? o.osm : '',
       enlace: true,
     },
